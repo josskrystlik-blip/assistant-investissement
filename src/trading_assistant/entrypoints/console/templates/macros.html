@@ -1,0 +1,11 @@
+{% macro state(value) -%}
+{% set labels = {"DRAFT": "Brouillon", "PENDING_APPROVAL": "En attente", "APPROVED": "Approuvée", "REJECTED": "Refusée", "EXPIRED": "Expirée", "EXECUTED": "Exécutée", "CANCELLED": "Annulée", "FAILED": "Échec"} -%}
+<span class="state {{ value|lower }}">{{ labels[value] }}</span>
+{%- endmacro %}
+{% macro mode(value) %}{{ "Réel" if value == "REAL" else "Simulation" }}{% endmacro %}
+{% macro side(value) %}{{ "Acheter" if value == "BUY" else "Vendre" }}{% endmacro %}
+{% macro euros(money) %}{{ money.amount|decimal }} €{% endmacro %}
+{% macro time(value) %}<time datetime="{{ value|iso }}">{{ value|iso }}</time>{% endmacro %}
+{% macro halted(halt) -%}
+<div class="notice bad"><strong>Arrêt d'urgence actif</strong> depuis {{ time(halt.occurred_at) }} : <bdi>{{ halt.reason }}</bdi>. Rien ne peut être proposé ni approuvé.</div>
+{%- endmacro %}

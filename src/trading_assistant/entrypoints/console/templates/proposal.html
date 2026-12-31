@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Proposition{% endblock %}
+{% block content %}
+{% if halt %}{{ m.halted(halt) }}{% endif %}
+{% set why = record.proposal.justification %}
+<p><span class="tag {{ order.mode|lower }}">{{ m.mode(order.mode) }}</span> {{ m.state(record.state) }}</p>
+<h1>{{ m.side(order.side) }} {{ order.quantity.value|decimal }} × <bdi>{{ name }}</bdi></h1>
+<dl>
+  <dt>Instrument</dt><dd><bdi>{{ name }}</bdi> <code>{{ order.symbol }}</code></dd>
+  <dt>Sens</dt><dd>{{ m.side(order.side) }}</dd>
+  <dt>Quantité</dt><dd>{{ order.quantity.value|decimal }}</dd>
+  <dt>Prix limite</dt><dd>{{ order.limit_price|decimal }} €</dd>
+  <dt>Montant maximum</dt><dd><strong>{{ m.euros(order.max_amount) }}</strong></dd>
+  <dt>Frais estimés</dt><dd>{{ m.euros(order.estimated_costs) }}</dd>
+  <dt>Compte</dt><dd><bdi>{{ order.account }}</bdi></dd>
+  <dt>Valable jusqu'à</dt><dd>{{ m.time(order.valid_until) }}</dd>
+</dl>
+{% if review %}
+{% if order.mode == "REAL" %}
+<p class="notice">Approuver n'envoie aucun ordre. Vous devrez le passer vous-même dans Trade Republic.</p>
+{% else %}
+<p class="notice">Simulation : aucun argent réel n'est engagé.</p>
+{% endif %}
+{% if not review.verdict.accepted %}<p class="notice bad">Les règles de risque refusent maintenant cette proposition.</p>{% endif %}
+<div class="actions">
+  {% if review.verdict.accepted and not halt %}
+  <button type="button" class="primary" data-sign="APPROVE" data-target="{{ record.proposal.id }}" data-seen="{{ seen }}">Approuver avec ma clé</button>
+  {% endif %}
+  <form data-post="/api/proposals/reject" data-id="{{ record.proposal.id }}">
+    <label>Raison du refus <input name="reason" required maxlength="200"></label>
+    <button>Refuser</button>
+  </form>
+</div>
+<h2>Règles de risque, vérifiées à l'instant</h2>
+<div class="scroll"><table>
+<thead><tr><th>Règle</th><th>Résultat</th><th>Mesuré</th><th>Limite</th></tr></thead>
+<tbody>
+{% for item in review.verdict.results %}
+<tr><td>{{ item.rule }} : {{ item.detail }}</td><td class="{{ item.outcome|lower }}">{{ {"PASSED": "Respectée", "FAILED": "Refus", "NOT_APPLICABLE": "Sans objet"}[item.outcome] }}</td><td>{{ item.measured or "" }}</td><td>{{ item.limit or "" }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="hint">Profil de limites version {{ review.profile.version }}{{ "" if review.profile.status == "CONFIRMED" else ", provisoire" }}.</p>
+{% elif record.state == "APPROVED" %}
+<form data-post="/api/proposals/cancel" data-id="{{ record.proposal.id }}">
+  <label>Raison de l'annulation <input name="reason" required maxlength="200"></label>
+  <button>Annuler cette approbation</button>
+</form>
+{% endif %}
+<h2>Pourquoi cette proposition</h2>
+<p class="hint">Texte écrit par <bdi>{{ record.proposal.created_by }}</bdi>. Il n'a pas été vérifié et n'influence pas les règles de risque.</p>
+<p class="prose">{{ why.summary }}</p>
+<h3>Risques cités</h3>
+<ul>{% for text in why.risks %}<li class="prose">{{ text }}</li>{% endfor %}</ul>
+{% if why.assumptions %}<h3>Hypothèses</h3><ul>{% for text in why.assumptions %}<li class="prose">{{ text }}</li>{% endfor %}</ul>{% endif %}
+{% if why.opinions %}<h3>Avis</h3><ul>{% for item in why.opinions %}<li class="prose"><strong><bdi>{{ item.agent }}</bdi></strong> ({{ {"FAVORABLE": "favorable", "NEUTRAL": "neutre", "UNFAVORABLE": "défavorable"}[item.stance] }}) : {{ item.summary }}</li>{% endfor %}</ul>{% endif %}
+<h2>Historique</h2>
+<ul>{% for event in record.events %}<li>{{ m.time(event.occurred_at) }} : {{ m.state(event.state) }} <bdi>{{ event.reason }}</bdi></li>{% endfor %}</ul>
+<p class="hint">Empreinte signée : <code class="digest">{{ record.proposal.digest }}</code></p>
+{% endblock %}

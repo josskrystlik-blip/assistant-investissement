@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Propositions{% endblock %}
+{% block content %}
+{% if halt %}
+{{ m.halted(halt) }}
+<button type="button" class="primary" data-sign="RESUME" data-target="{{ halt.id }}" data-seen="{{ halt_seen }}">Reprendre avec ma clé</button>
+{% endif %}
+<h1>À décider</h1>
+{% if waiting %}
+<ul class="cards">
+{% for record in waiting %}
+{% set order = record.proposal.operation %}
+<li><a href="/proposals/{{ record.proposal.id }}">
+  <span class="tag {{ order.mode|lower }}">{{ m.mode(order.mode) }}</span>
+  <strong>{{ m.side(order.side) }} {{ order.quantity.value|decimal }} × <bdi>{{ names[order.symbol] }}</bdi></strong>
+  <span>{{ m.euros(order.max_amount) }} {{ "au plus" if order.side == "BUY" else "de montant maximum" }}, jusqu'à {{ m.time(order.valid_until) }}</span>
+</a></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="empty">Aucune proposition n'attend votre décision.</p>
+{% endif %}
+<h2>Récentes</h2>
+{% if recent %}
+<div class="scroll"><table>
+<thead><tr><th>Ordre</th><th>Mode</th><th>État</th><th>Créée</th></tr></thead>
+<tbody>
+{% for record in recent %}
+{% set order = record.proposal.operation %}
+<tr><td><a href="/proposals/{{ record.proposal.id }}">{{ m.side(order.side) }} {{ order.quantity.value|decimal }} × <bdi>{{ names[order.symbol] }}</bdi></a></td><td>{{ m.mode(order.mode) }}</td><td>{{ m.state(record.state) }}</td><td>{{ m.time(record.proposal.created_at) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<p class="empty">Rien pour l'instant.</p>
+{% endif %}
+<h2>Sécurité</h2>
+<p>Limites de risque : {% if not profile %}aucune enregistrée{% elif profile.status == "CONFIRMED" %}<a href="/profile">confirmées, version {{ profile.version }}</a>{% else %}<a href="/profile">provisoires, version {{ profile.version }}</a>{% endif %}</p>
+<ul>{% for key in keys %}<li>Clé « <bdi>{{ key.label }}</bdi> », créée {{ m.time(key.created_at) }}</li>{% endfor %}</ul>
+{% if not halt %}
+<form class="danger" data-post="/api/halt">
+  <h3>Arrêt d'urgence</h3>
+  <p>Annule toutes les propositions ouvertes et bloque les suivantes. Un ordre déjà passé dans Trade Republic n'est pas concerné.</p>
+  <label>Raison <input name="reason" required maxlength="200"></label>
+  <button class="stop">Tout arrêter</button>
+</form>
+{% endif %}
+{% endblock %}

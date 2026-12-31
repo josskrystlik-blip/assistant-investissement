@@ -29,9 +29,11 @@ erDiagram
   PORTFOLIO ||--o{ PROPOSAL : vise
   PROPOSAL ||--|{ RISK_VERDICT : evaluee_par
   RISK_PROFILE ||--o{ RISK_VERDICT : parametre
-  PROPOSAL ||--o{ APPROVAL_CHALLENGE : defi
+  PROPOSAL ||--o{ CHALLENGE : defi
+  CHALLENGE ||--o| SIGNATURE : reponse
   PROPOSAL ||--o| APPROVAL : approuvee_par
-  CREDENTIAL ||--o{ APPROVAL : signe
+  CREDENTIAL ||--o{ SIGNATURE : signe
+  SIGNATURE ||--o| APPROVAL : prouve
   PROPOSAL ||--o{ PROPOSAL_EVENT : historise
   PROPOSAL ||--o| EXECUTION : aboutit
   EXECUTION ||--o{ RECONCILIATION : rapprochee
@@ -55,13 +57,17 @@ erDiagram
 | `news_item` | titre, URL, publié le, vu le, source | URL canonique unique |
 | `analysis` | agent, version, instrument, contenu, confiance, statut de validation | Conforme au schéma JSON |
 | `strategy_run` | stratégie, paramètres, périodes, coûts, métriques | Reproductible : version du code et des données |
-| `risk_profile` | version, limites, statut (PLACEHOLDER, CONFIRMED) | Ajout seul ; écrit par le compte de l'utilisateur seulement. La dernière version fait foi |
+| `risk_profile` | version, limites, statut (PLACEHOLDER, CONFIRMED), signature | Ajout seul ; CONFIRMED exige la signature de ces limites ; écrit par le compte de l'utilisateur seulement. La dernière version fait foi |
 | `proposal` | compte, mode, instrument, sens, quantité, prix limite, montant maximum, frais estimés, validité, justification, empreinte, `supersedes_id` | Ajout seul, donc jamais modifiée. Empreinte revérifiée à chaque lecture |
 | `risk_verdict` | proposition, version du profil, résultat, détail par règle, date | Ajout seul |
-| `credential` | clé publique, compteur, enrôlée le, révoquée le | Clé ajoutée ou révoquée par le compte d'administration seulement ; la console ne met à jour que le compteur |
-| `approval_challenge` | aléa, empreinte, expire le, utilisé le | Usage unique |
-| `approval` | proposition, empreinte, clé, signature, date | **Unique par proposition** |
-| `proposal_event` | numéro, état, acteur, motif, date | Ajout seul. Un déclencheur refuse toute transition imprévue, une attente sans verdict favorable et, jusqu'au lot L5, toute approbation |
+| `enrolment` | empreinte du code, expire le | Écrite par `ta_admin` seulement ; une clé au plus par invitation |
+| `credential` | clé publique, nom, compteur, invitation, signature d'autorisation | Exige une invitation valable et, si une clé active existe, sa signature |
+| `credential_revocation` | clé, raison, date | Écrite par `ta_admin` seulement |
+| `challenge` | but, cible, contenu exact, aléa, expire le | Valable deux minutes |
+| `signature` | défi, clé, réponse complète, compteur, date | Une seule par défi ; refusée si le défi est périmé ou la clé révoquée |
+| `approval` | proposition, empreinte, version des limites, signature, date | **Unique par proposition** ; écrite par `ta_approve` seulement ; exige la signature de cette empreinte et un dernier verdict favorable |
+| `halt_event` | arrêt ou reprise, raison, acteur, signature | La dernière ligne fait foi ; la reprise exige la signature de cet arrêt |
+| `proposal_event` | numéro, état, acteur, motif, date | Ajout seul. Un déclencheur refuse toute transition imprévue, une attente sans verdict favorable, une approbation non signée ou tardive, toute avancée pendant un arrêt et, jusqu'au lot L6, toute exécution |
 | `execution` | preuve (SIMULATED, DECLARED, RECONCILED), quantité, prix, frais | **Unique par proposition** |
 | `reconciliation` | exécution, transaction, écart, statut | Une transaction prouve au plus une exécution |
 | `audit_log` | séquence, acteur, action, contenu, empreinte précédente, empreinte | Ajout seul, chaîné |

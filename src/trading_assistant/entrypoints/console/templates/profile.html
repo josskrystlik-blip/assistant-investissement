@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Limites{% endblock %}
+{% block content %}
+{% set l = profile.limits %}
+{% macro money(v) %}{{ (v.amount|decimal) ~ " €" if v is not none else "non réglé" }}{% endmacro %}
+{% macro ratio(v) %}{{ ((v * 100)|decimal) ~ " %" if v is not none else "non réglé" }}{% endmacro %}
+{% macro length(v) %}{{ ((v.total_seconds() // 60)|int) ~ " min" if v is not none else "non réglé" }}{% endmacro %}
+<h1>Vos limites de risque</h1>
+<p>Version {{ profile.version }}, <strong>{{ "confirmée par votre signature" if profile.status == "CONFIRMED" else "provisoire" }}</strong>.</p>
+<dl>
+  <dt>Montant maximum par opération</dt><dd>{{ money(l.max_operation_amount) }}</dd>
+  <dt>Part maximum d'un instrument</dt><dd>{{ ratio(l.max_instrument_weight) }}</dd>
+  <dt>Part maximum des actions</dt><dd>{{ ratio(l.max_class_weights.get("STOCK")) }}</dd>
+  <dt>Part maximum des fonds et ETF</dt><dd>{{ ratio(l.max_class_weights.get("FUND")) }}</dd>
+  <dt>Part maximum des cryptos</dt><dd>{{ ratio(l.max_class_weights.get("CRYPTO")) }}</dd>
+  <dt>Part maximum des trois plus grandes lignes</dt><dd>{{ ratio(l.max_concentration) }}</dd>
+  <dt>Espèces à garder au minimum</dt><dd>{{ money(l.min_cash) }}</dd>
+  <dt>Baisse qui suspend les achats</dt><dd>{{ ratio(l.max_drawdown) }}</dd>
+  <dt>Volatilité annuelle maximum</dt><dd>{{ ratio(l.max_volatility) }}</dd>
+  <dt>Durée maximum d'une proposition</dt><dd>{{ length(l.max_validity) }}</dd>
+  <dt>Écart maximum au dernier cours</dt><dd>{{ ratio(l.max_price_deviation) }}</dd>
+  <dt>Âge maximum du dernier import</dt><dd>{{ length(l.max_portfolio_age) }}</dd>
+</dl>
+{% if can_confirm %}
+<p class="notice">En confirmant, vous déclarez avoir choisi ces valeurs vous-même. Elles s'appliqueront aux propositions réelles.</p>
+<button type="button" class="primary" data-sign="CONFIRM_PROFILE" data-target="{{ profile.version }}" data-seen="{{ seen }}">Confirmer avec ma clé</button>
+{% elif l.missing %}
+<p class="notice">Il reste des limites à régler avant de pouvoir confirmer. Modifiez votre fichier, puis relancez <code>risk-set</code>.</p>
+{% endif %}
+{% endblock %}

@@ -67,6 +67,11 @@ class PostgresProposalStore:
     def lock(self) -> None:
         self._connection.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _LOCK_KEY})
 
+    def is_halted(self) -> bool:
+        return bool(
+            self._connection.scalar(text("SELECT halted FROM halt_event ORDER BY id DESC LIMIT 1"))
+        )
+
     def target(self, portfolio: str, symbol: str) -> Target:
         found = self._connection.scalar(
             text("SELECT id FROM portfolio WHERE name = :name AND kind = 'REAL'"),
@@ -80,6 +85,10 @@ class PostgresProposalStore:
         if asset_class is None:
             raise ProposalError("instrument inconnu : l'ajouter avec instrument-add")
         return Target(str(found), asset_class)
+
+    def instrument_names(self) -> dict[str, str]:
+        rows = self._connection.execute(text("SELECT symbol, name FROM instrument"))
+        return {row.symbol: row.name for row in rows}
 
     def add(self, proposal: Proposal) -> None:
         order = proposal.operation

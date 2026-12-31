@@ -1,6 +1,6 @@
 # Règles de risque et propositions
 
-**Aucun ordre n'est passé par l'outil.** Une proposition acceptée par les règles attend votre approbation, qui arrivera avec la console (lot L5). Vous passerez ensuite l'ordre vous-même dans Trade Republic.
+**Aucun ordre n'est passé par l'outil.** Une proposition acceptée par les règles attend votre approbation, dans la console ([APPROVAL_GUIDE.md](APPROVAL_GUIDE.md)). Vous passez ensuite l'ordre vous-même dans Trade Republic.
 
 ## 1. Vos limites
 
@@ -11,7 +11,7 @@ docker compose run --rm -T portfolio risk-set - < mes-limites.json
 docker compose run --rm portfolio risk-show
 ```
 
-Sans autre option, le profil est provisoire (`PLACEHOLDER`) et ne sert qu'à la simulation. Ajoutez `--confirm` quand ces limites sont bien les vôtres. Chaque enregistrement crée une version ; la dernière fait foi.
+Le profil est d'abord provisoire (`PLACEHOLDER`) et ne sert qu'à la simulation. Quand ces limites sont bien les vôtres, confirmez-les avec votre clé, page « Limites » de la console. Chaque enregistrement crée une version ; la dernière fait foi.
 
 Les nombres s'écrivent entre guillemets, avec un point. Une part s'écrit `"0.25"` pour 25 %. Les durées sont en minutes, sans guillemets. **Une limite absente fait refuser toute proposition.**
 
