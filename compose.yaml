@@ -43,6 +43,20 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_approve, TA_DB_PASSWORD_FILE: /run/secrets/ta_approve }
     secrets: [ta_approve]
 
+  # docker compose run --rm -T import - --portfolio principal < export.csv
+  import:
+    <<: *app
+    entrypoint: [ta, import]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_worker, TA_DB_PASSWORD_FILE: /run/secrets/ta_worker }
+    secrets: [ta_worker]
+
+  # Réponses humaines et consultation : show, qualify, control.
+  portfolio:
+    <<: *app
+    entrypoint: [ta]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_approve, TA_DB_PASSWORD_FILE: /run/secrets/ta_approve }
+    secrets: [ta_approve]
+
 networks:
   internal:
     internal: true # aucune sortie vers Internet

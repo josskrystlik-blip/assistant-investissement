@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L1. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -30,13 +30,13 @@ Mise à jour : 31/12/2026, lot L1. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-015 | 2 | Récupérer les données du portefeuille par une voie autorisée | Portfolio | `TradeRepublicReadAdapter` | INT-010, INT-011 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §4.1 |
-| REQ-016 | 4 | Import CSV de secours | Portfolio | `CsvImportAdapter` | INT-012 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
-| REQ-017 | 4 | `BrokerAdapter` remplaçable sans toucher au métier | Portfolio | `portfolio/ports` | INT-013, ARCH-001 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
-| REQ-018 | 4 | Capacités déclarées, aucune capacité artificielle | Portfolio | `capabilities()` | UNIT-010 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
-| REQ-019 | 5.1 | Positions, espèces et historique exacts | Portfolio | `portfolio/domain/ledger` | UNIT-011, INT-014 | L2 | À faire | DATA_MODEL.md §4 |
-| REQ-020 | 16 | Actions, ETF et cryptos correctement représentés | Portfolio | `instrument` | UNIT-012, INT-015 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §5 |
-| REQ-021 | 5.2 | Imports idempotents et atomiques | Portfolio | `import_batch` | INT-016 | L2 | À faire | ARCHITECTURE.md §8 |
+| REQ-015 | 2 | Récupérer les données du portefeuille par une voie autorisée | Portfolio | `portfolio/adapters/trade_republic.py` | INT-010, INT-011 `test_portfolio_csv.py` | L2 | Implémentée | TRADING_PLATFORM_INTEGRATION.md §4.1 |
+| REQ-016 | 4 | Import CSV de secours | Portfolio | `portfolio/adapters/manual_csv.py` | INT-012 `test_portfolio_csv.py` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-017 | 4 | `BrokerAdapter` remplaçable sans toucher au métier | Portfolio | `portfolio/ports.py` | INT-013 `test_portfolio_csv.py`, ARCH-001 `make imports` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-018 | 4 | Capacités déclarées, aucune capacité artificielle | Portfolio | `capabilities()` | UNIT-010 `test_portfolio_csv.py` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-019 | 5.1 | Positions, espèces et historique exacts | Portfolio | `portfolio/domain/ledger.py`, `control.py` | UNIT-011 `test_portfolio_ledger.py`, INT-014 `test_portfolio_postgres.py` | L2 | Implémentée | DATA_MODEL.md §4 |
+| REQ-020 | 16 | Actions, ETF et cryptos correctement représentés | Portfolio | `portfolio/domain/instrument.py` | UNIT-012 `test_portfolio_ledger.py`, INT-015 `test_portfolio_postgres.py` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §5 |
+| REQ-021 | 5.2 | Imports idempotents et atomiques | Portfolio | `portfolio/application/service.py`, migration 0002 | INT-016 `test_portfolio_postgres.py` | L2 | Vérifiée | ARCHITECTURE.md §8 |
 | REQ-022 | 5.1 | Valorisation, répartition et performance | Portfolio | `portfolio/domain/performance` | UNIT-013 | L3 | À faire | DATA_MODEL.md §4 |
 | REQ-023 | 2, 5.1 | Suivi et réconciliation des opérations | Execution | `execution/application/reconcile` | INT-017, E2E-001 | L6 | À faire | ARCHITECTURE.md §8 |
 | REQ-024 | 4 | Simulation des ordres | Execution | `PaperTradingAdapter` | UNIT-014, FUNC-001 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
@@ -130,7 +130,7 @@ Mise à jour : 31/12/2026, lot L1. Pour les exigences « À faire », les chemin
 
 ## Exigences dépendant d'un élément externe
 
-- **Exactitude de l'import** : ne pourra être vérifiée qu'avec un export réel de l'utilisateur.
+- **Exactitude de l'import (REQ-015, REQ-019)** : « Implémentée » et non « Vérifiée » tant qu'un export réel de l'utilisateur n'a pas été rapproché de ses soldes.
 - **Fraîcheur et exactitude des prix** : dépendent d'un fournisseur sans garantie en version gratuite.
 - **Exécution réelle** : passée par l'humain, donc seulement constatée après coup par réconciliation.
 

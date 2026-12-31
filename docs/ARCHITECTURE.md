@@ -99,7 +99,7 @@ migrations/   deploy/   docs/   .claude/agents/
 | `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
 | `approval-mcp` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
 | `console` | `ta_approve` | Lecture ; enregistrement des approbations ; déclaration d'exécution |
-| `worker` | `ta_worker` | Prix, actualités, expiration, simulation, réconciliation |
+| `worker` | `ta_worker` | Import, prix, actualités, expiration, simulation, réconciliation |
 | `dashboard` | `ta_read` | Lecture seule |
 | migrations | `ta_admin` | Utilisé seulement au déploiement |
 
@@ -197,8 +197,9 @@ sequenceDiagram
   X-->>U: rapprochées, manquantes ou hors proposition
 ```
 
-- Clé d'idempotence : `transaction_id` et type de ligne. Réimporter le même fichier ne change rien.
-- L'import est atomique : une ligne inconnue bloque tout le fichier ou part en file « à qualifier », selon le type ; rien n'est ignoré en silence.
+- Clé d'idempotence : `transaction_id`, catégorie et type de ligne. Une transaction déjà connue dont un montant a changé refuse le fichier. Réimporter le même fichier ne change rien.
+- L'import est atomique. Colonne, catégorie ou valeur inattendue : tout le fichier est refusé. Type inconnu dans une catégorie connue : compté selon ses signes et mis « à qualifier ». Rien n'est ignoré en silence.
+- `ta_worker` importe ; `ta_approve` enregistre les réponses et les contrôles de l'utilisateur ; `ta_read` et `ta_propose` ne font que lire.
 - Le rapprochement compare instrument, sens, quantité, montant et date. Les plans d'investissement et le Saveback sont classés « hors proposition ».
 
 ## 9. Moteur de risque

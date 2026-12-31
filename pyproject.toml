@@ -41,7 +41,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["A", "ANN", "B", "C4", "DTZ", "E", "F", "I", "N", "PL", "PT", "RUF", "S", "SIM", "UP", "W"]
-ignore = ["RUF001", "RUF002", "RUF003"] # apostrophes et accents français
+ignore = ["RUF001", "RUF002", "RUF003", "SIM905"] # apostrophes et accents français ; listes de noms lisibles
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004", "S608"]
@@ -75,10 +75,21 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Le domaine ne connaît ni base, ni web, ni configuration"
 type = "forbidden"
-source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain"]
+source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application"]
 forbidden_modules = ["alembic", "psycopg", "pydantic", "pydantic_settings", "sqlalchemy", "structlog"]
 
 [[tool.importlinter.contracts]]
 name = "Couches de l'audit"
 type = "layers"
 layers = ["trading_assistant.entrypoints", "trading_assistant.audit.adapters", "trading_assistant.audit.application", "trading_assistant.audit.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Couches du portefeuille"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.portfolio.adapters", "trading_assistant.portfolio.application", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Le portefeuille n'utilise de l'audit que son service"
+type = "forbidden"
+source_modules = ["trading_assistant.portfolio"]
+forbidden_modules = ["trading_assistant.audit.adapters"]

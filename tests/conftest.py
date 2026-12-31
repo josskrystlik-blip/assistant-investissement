@@ -44,13 +44,24 @@ def engine() -> Iterator[Engine]:
         server.dispose()
 
 
+TABLES = (
+    "audit_log",
+    "portfolio",
+    "instrument",
+    "import_batch",
+    "movement",
+    "qualification",
+    "control_balance",
+    "control_position",
+)
+
+
 @pytest.fixture
 def clean_engine(engine: Engine) -> Engine:
-    """Vide le journal en coupant ses protections, ce que seul le super-utilisateur peut faire."""
+    """Vide les tables en coupant leurs protections : seul le super-utilisateur peut le faire."""
     with engine.begin() as connection:
-        connection.exec_driver_sql("ALTER TABLE audit_log DISABLE TRIGGER USER")
-        connection.exec_driver_sql("TRUNCATE audit_log")
-        connection.exec_driver_sql("ALTER TABLE audit_log ENABLE TRIGGER USER")
+        connection.exec_driver_sql("SET session_replication_role = replica")
+        connection.exec_driver_sql(f"TRUNCATE {', '.join(TABLES)}")
     return engine
 
 

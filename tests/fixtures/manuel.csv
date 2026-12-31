@@ -1,0 +1,5 @@
+transaction_id,datetime,account,operation,asset_class,symbol,name,shares,price,amount,fee,tax,currency,cost
+m-1,2026-01-05T09:00:00Z,DEFAULT,DEPOSIT,,,,,,1000,,,EUR,
+m-2,2026-01-06T09:00:00Z,DEFAULT,BUY,FUND,IE00BK5BQT80,FTSE All-World,2,100,-200,-1,,EUR,
+m-3,2026-01-07T09:00:00Z,DEFAULT,DELIVERY_IN,CRYPTO,ETH,Ethereum,0.5,,,,,EUR,900
+m-4,2026-01-08T09:00:00Z,DEFAULT,DELIVERY_OUT,CRYPTO,ETH,Ethereum,-0.25,,,,,EUR,

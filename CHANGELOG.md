@@ -3,5 +3,6 @@
 ## 0.1.0 (non publié)
 
 ### Ajouté
+- Lot L2 : import de l'export officiel et format de secours, positions, prix de revient, espèces par compte, points à qualifier, contrôle face aux valeurs de l'application ; commandes `ta import`, `show`, `qualify` et `control`.
 - Documents d'audit, de faisabilité et d'architecture (phases 0 à 2).
 - Socle du lot L1 : types exacts, journal d'audit chaîné, comptes SQL séparés, journaux masqués, intégration continue.

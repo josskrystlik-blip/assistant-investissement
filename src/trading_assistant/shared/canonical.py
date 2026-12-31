@@ -51,3 +51,8 @@ def canonical_json(value: JsonValue) -> str:
 
 def sha256_hex(value: JsonValue) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
+
+
+def sha256_bytes(content: bytes) -> str:
+    """Empreinte d'un fichier reçu tel quel."""
+    return hashlib.sha256(content).hexdigest()

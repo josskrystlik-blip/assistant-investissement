@@ -19,8 +19,11 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-013 | Tableau de bord Streamlit strictement en lecture | Rapide à construire, sans pouvoir | Boutons d'approbation dans Streamlit : surface d'attaque plus large. |
 | ADR-014 | Journal chaîné par SHA-256 | Altération détectable | Table simple : modification invisible. |
 | ADR-015 | Déploiement local par défaut | Aucune exposition sur Internet | Serveur distant : possible plus tard, après étude. |
-| ADR-016 | Suppression des IBAN, contreparties et achats par carte à l'import | Inutiles à l'analyse, sensibles | Tout conserver : risque sans bénéfice. |
+| ADR-016 | Suppression des IBAN, contreparties, commerces et descriptions à l'import. Date et montant des paiements par carte restent, car le solde en dépend | Inutiles à l'analyse, sensibles | Tout conserver : risque sans bénéfice. |
 | ADR-017 | `yfinance` au départ, derrière une interface | Gratuit pour construire et simuler | EODHD dès le début : 19,99 $/mois. À décider avant tout usage réel. |
+| ADR-018 | Un portefeuille n'accepte qu'un seul format de fichier | La même opération saisie à la main puis exportée serait comptée deux fois | Mélange avec rapprochement : risque d'erreur silencieuse. |
+| ADR-019 | Un type inconnu dans une catégorie connue est compté selon ses signes et bloque jusqu'à réponse de l'utilisateur | Le format n'est pas documenté : un refus total rendrait l'outil inutilisable au premier type rare | Refus du fichier : gardé pour une catégorie, une colonne ou une valeur inattendue. |
+| ADR-020 | Points à qualifier et blocages recalculés, seules les réponses sont stockées | Une règle corrigée s'applique à tout l'historique | Table `import_issue` : états périmés possibles. |
 
 ## Écarts avec la demande initiale
 

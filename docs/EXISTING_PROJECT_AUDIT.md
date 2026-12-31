@@ -98,6 +98,7 @@ Nous reprenons des idées, pas des textes. Si un texte était repris, il faudrai
 | gastmaier/pytr-mcp | `94b66c08` (24/08/2026) | README, liste des outils |
 | TommasoLovergine/traderepublic-mcp-py | `9ad7c363` (20/07/2026) | README, liste des outils |
 | blastik/trade-republic-importer-addon | `2713845f` (30/12/2026) | Format CSV, types, jeu d'essai |
+| portfolio-performance/portfolio (EPL-1.0) | `74857b07` (lu le 31/12/2026) | Importateur du CSV Trade Republic et ses fichiers de test : types et signes, aucun code repris |
 | wshobson/maverick-mcp | `a6e17ace` (25/12/2026) | README, dépendances |
 | atilaahmettaner/tradingmcp | `898ccd33` (06/12/2026) | Dépendances, recherche d'appels sensibles |
 | tradermonty/claude-trading-skills | `6be10bcb` (31/12/2026) | Liste des Skills, 4 fiches lues |

@@ -39,7 +39,7 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-07 | Donnée de marché ou position inventée par un LLM | Les chiffres citent un instantané enregistré ; le backend recalcule et rejette tout écart | Faible |
 | T-08 | Console altérée : elle affiche A et fait signer B | Console minimale, sans script tiers, politique de contenu stricte, contenu recalculé côté serveur | Moyen ; l'humain compare avec l'application Trade Republic |
 | T-09 | Erreur de recopie dans Trade Republic | Fiche d'ordre avec ISIN, puis réconciliation avec l'export suivant | Moyen, détecté après coup |
-| T-10 | Fichier CSV piégé ou modifié | Taille et colonnes strictes, aucune formule exécutée, empreinte du fichier, import atomique | Faible |
+| T-10 | Fichier CSV piégé ou modifié | Taille et colonnes strictes, aucune formule exécutée, empreinte du fichier, import atomique, erreurs sans contenu du fichier (`test_portfolio_csv.py`) | Faible |
 | T-11 | Fuite de données personnelles | Minimisation à l'import, chiffrement du disque et des sauvegardes, masquage dans les journaux, rien d'exposé sur Internet | Moyen |
 | T-12 | Dépendance compromise | Versions et empreintes figées, audit en CI, réseau sortant limité | Moyen |
 | T-13 | Prix ancien ou faux | Horodatage, seuil d'ancienneté bloquant, contrôle de vraisemblance | Moyen avec une source gratuite |
