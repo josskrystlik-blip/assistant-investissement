@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant d'investissement à validation humaine</title>
+<meta name="description" content="Un outil personnel qui reconstruit un portefeuille Trade Republic et contrôle des propositions d'ordre avec des règles fixes. Il ne passe aucun ordre.">
+<meta property="og:title" content="Assistant d'investissement à validation humaine">
+<meta property="og:description" content="Il contrôle des propositions d'ordre avec des règles fixes. Il ne passe aucun ordre.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f3b6c8' d='M5 4h10v11H5z'/%3E%3Cpath fill='%232a2478' d='M1 1h10v11H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#debut">Assistant d'investissement</a>
+  <nav aria-label="Liens principaux">
+    <a href="#etat">État du projet</a>
+    <a href="#installer">Installer</a>
+    <a href="https://github.com/josskrystlik-blip/assistant-investissement">Code sur GitHub</a>
+  </nav>
+</header>
+
+<main id="debut">
+  <section class="hero">
+    <div class="pitch">
+      <h1>L'outil contrôle. L'ordre, c'est vous qui le passez.</h1>
+      <p>Cet assistant personnel reconstruit un portefeuille Trade Republic à partir de l'export officiel, puis soumet chaque idée d'ordre à des règles fixes.</p>
+      <p>Il ne se connecte pas à Trade Republic. Dans cette première version, aucune proposition ne peut encore être approuvée.</p>
+    </div>
+
+    <form class="slip" id="demo" aria-labelledby="slip-title" novalidate>
+      <h2 id="slip-title">Proposition d'achat fictive</h2>
+      <dl class="order">
+        <div><dt>Quantité</dt><dd>2 parts</dd></div>
+        <div><dt>Prix limite</dt><dd>51,00 €</dd></div>
+        <div><dt>Dernier cours</dt><dd>50,00 €</dd></div>
+        <div><dt>À payer au plus, frais compris</dt><dd>103,00 €</dd></div>
+        <div><dt>Espèces disponibles</dt><dd>400,00 €</dd></div>
+      </dl>
+      <fieldset>
+        <legend>Fixez vos limites</legend>
+        <div class="rule">
+          <label for="amount">Montant maximum d'une opération, en euros</label>
+          <input id="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-result">
+          <output id="amount-result" for="amount">Limite non réglée</output>
+        </div>
+        <div class="rule">
+          <label for="cash">Espèces à garder après l'achat, en euros</label>
+          <input id="cash" inputmode="decimal" autocomplete="off" aria-describedby="cash-result">
+          <output id="cash-result" for="cash">Limite non réglée</output>
+        </div>
+        <div class="rule">
+          <label for="gap">Écart maximum avec le dernier cours, en %</label>
+          <input id="gap" inputmode="decimal" autocomplete="off" aria-describedby="gap-result">
+          <output id="gap-result" for="gap">Limite non réglée</output>
+        </div>
+      </fieldset>
+      <p class="verdict" id="verdict" role="status">Refusée</p>
+      <p class="note" id="verdict-note">Une limite absente fait refuser la proposition. L'outil ne suggère aucune valeur.</p>
+      <p class="small">Trois des quatorze règles, reproduites ici pour l'exemple. Rien n'est envoyé ni enregistré.</p>
+    </form>
+  </section>
+
+  <section class="path" aria-labelledby="path-title">
+    <h2 id="path-title">Le trajet d'un ordre</h2>
+    <ol>
+      <li><h3>Vous importez</h3><p>Vous exportez vos transactions depuis l'application. L'outil lit le fichier sur votre ordinateur et n'enregistre ni IBAN, ni contrepartie, ni commerce.</p></li>
+      <li><h3>Les règles filtrent</h3><p>Quatorze règles vérifient montant, répartition, espèces, volatilité et fraîcheur des cours. Une seule en échec suffit à refuser.</p></li>
+      <li class="later"><h3>Vous approuvez</h3><p>À venir. Vous signerez la proposition exacte avec une clé d'accès. En attendant, la base refuse toute approbation.</p></li>
+      <li class="later"><h3>Vous passez l'ordre</h3><p>À venir. L'outil préparera une fiche. Vous saisirez l'ordre vous-même dans l'application Trade Republic.</p></li>
+    </ol>
+  </section>
+
+  <section class="state" id="etat" aria-labelledby="state-title">
+    <h2 id="state-title">Où en est la version 0.1.0</h2>
+    <div class="cols">
+      <div>
+        <h3>Disponible</h3>
+        <ul>
+          <li>Positions, prix de revient et espèces par compte, pour les actions, ETF et cryptos</li>
+          <li>Cours de clôture quotidiens, valorisation, performance et indicateurs</li>
+          <li>Limites de risque choisies par vous, sans valeur suggérée</li>
+          <li>Propositions au contenu figé dès leur création</li>
+          <li>Journal d'audit chaîné, dont toute modification isolée se détecte</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pas encore</h3>
+        <ul>
+          <li>Approbation, simulation des ordres et fiche d'ordre</li>
+          <li>Agents d'analyse et actualités</li>
+          <li>Tableau de bord : tout se fait en ligne de commande</li>
+          <li>Stratégies et tests sur données passées</li>
+          <li>Import comparé à un compte réel de l'auteur : essayé seulement avec des fichiers fictifs et des exports publics</li>
+        </ul>
+      </div>
+    </div>
+    <p>Les 371 tests et l'installation avec Docker et PostgreSQL 18 réussissent dans les <a href="https://github.com/josskrystlik-blip/assistant-investissement/actions/workflows/ci.yml">contrôles automatiques</a>. La suite est décrite dans le <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/BACKLOG.md">plan de développement</a>.</p>
+  </section>
+
+  <section class="install" id="installer" aria-labelledby="install-title">
+    <h2 id="install-title">Installer sur votre ordinateur</h2>
+    <p>Il faut Git et Docker. Les données restent dans une base locale ; seuls les symboles suivis partent chez EODHD, si vous activez ses cours.</p>
+    <pre tabindex="0"><code>git clone https://github.com/josskrystlik-blip/assistant-investissement.git
+cd assistant-investissement
+./deploy/create-secrets.sh
+docker compose up -d --wait db
+docker compose run --rm migrate</code></pre>
+    <p>Continuez avec les guides : <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/IMPORT_GUIDE.md">importer son portefeuille</a>, <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/PRICES_GUIDE.md">suivre les cours</a> et <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/TRADING_RULES.md">régler ses limites</a>. Ne partagez jamais votre export : il contient votre IBAN et vos opérations.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Projet personnel, sans lien avec Trade Republic. Il ne donne pas de conseil en investissement. Les résultats passés ne garantissent rien.</p>
+  <p>Le code est public mais n'a pas encore de licence : sa réutilisation n'est pas autorisée par défaut. <a href="https://github.com/josskrystlik-blip/assistant-investissement/releases">Voir les versions</a></p>
+</footer>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cryptomonnaies). **Les agents proposent, des règles fixes filtrent, l'utilisateur approuve et passe lui-même l'ordre.** Aucun composant ne peut se connecter à Trade Republic.
 
+[Page de présentation](https://josskrystlik-blip.github.io/assistant-investissement/)
+
 État : lot L4. Le portefeuille se reconstruit, se valorise, et une proposition d'ordre passe par des règles de risque fixes. Il n'y a pas encore d'approbation, de simulation ni d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Ce qui existe
