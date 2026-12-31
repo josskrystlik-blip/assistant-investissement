@@ -60,6 +60,8 @@ def test_no_trade_republic_credential_in_the_settings() -> None:
     allowed = {"db_host", "db_port", "db_name", "db_user", "db_password", "db_password_file"} | {
         "eodhd_token",
         "eodhd_token_file",
+        "console_bind",
+        "console_port",
     }
     assert set(Settings.model_fields) == allowed
 

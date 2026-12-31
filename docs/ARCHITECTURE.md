@@ -98,12 +98,12 @@ migrations/   deploy/   docs/   .claude/agents/
 |---|---|---|
 | `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
 | `approval-mcp`, `decision` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
-| `console` | `ta_approve` | Lecture ; enregistrement des approbations ; déclaration d'exécution |
+| `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; déclaration d'exécution (lot L6) |
 | `worker` | `ta_worker` | Import, prix, actualités, expiration, simulation, réconciliation |
 | `dashboard` | `ta_read` | Lecture seule |
-| migrations | `ta_admin` | Utilisé seulement au déploiement |
+| migrations, `keys` | `ta_admin` | Déploiement ; invitation et révocation des clés d'accès |
 
-Seul le service `prices` a un réseau sortant. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
+Seul le service `prices` a un réseau sortant. La console publie son port sur `127.0.0.1` seulement, par un réseau sans accès à Internet. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
 
 ## 6. Cycle de vie d'une proposition
 
@@ -137,9 +137,13 @@ stateDiagram-v2
 
 ### Contenu signé
 
-Identifiant et version, portefeuille, mode (`PAPER` ou `REAL`), instrument (ISIN ou identifiant crypto), sens, quantité, type d'ordre, prix limite, **montant maximum frais compris**, devise, fin de validité, identifiant du verdict de risque.
+Identifiant, portefeuille, mode (`PAPER` ou `REAL`), instrument (ISIN ou identifiant crypto), sens, quantité, type d'ordre, prix limite, **montant maximum frais compris**, devise, fin de validité, justification. La version des limites de risque est signée avec l'empreinte de la proposition.
 
 Ce contenu est sérialisé de façon canonique (RFC 8785), puis son empreinte SHA-256 est combinée à un aléa à usage unique pour former le défi WebAuthn. La clé d'accès signe ce défi après vérification de l'utilisateur (empreinte, visage ou code de l'appareil).
+
+Le même mécanisme couvre la connexion, l'ajout d'une clé, la confirmation des limites et la reprise après un arrêt. Le but fait partie du contenu signé : une signature de connexion ne peut pas servir à approuver. À la réponse, l'objet est relu en base ; s'il a changé, la signature ne correspond plus. Le détail est dans `approval/domain/signing.py`.
+
+La base vérifie ce qu'elle peut (usage unique, objet, délais, clé active, dernier verdict favorable, absence d'arrêt). Elle ne sait pas vérifier la signature elle-même : `approval` le fait, et `signatures-verify` peut le refaire sur toutes les réponses conservées.
 
 ### Séquence
 

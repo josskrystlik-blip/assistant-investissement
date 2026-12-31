@@ -49,5 +49,20 @@ jobs:
       - run: docker compose run --rm -T portfolio risk-set - < tests/fixtures/profil-fictif.json
       # Le portefeuille d'essai n'est pas entièrement valorisé : la proposition doit être refusée.
       - run: sed 's/"principal"/"essai"/' tests/fixtures/proposition.json | docker compose run --rm -T decision propose - | grep "REFUSÉE"
+      - run: docker compose up -d --wait console
+      - run: curl -fsS http://localhost:8765/login | grep "Se connecter"
+      - run: test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8765/)" = 303
+      - run: test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/login)" = 403
+      - name: La console n'est publiée que sur cette machine et n'atteint pas Internet
+        run: |
+          docker compose port console 8765 | grep -x "127.0.0.1:8765"
+          reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
+          if docker compose exec -T console python -c "$reach"; then exit 1; fi
+          docker compose run --rm -T --entrypoint python prices -c "$reach"
+      - run: docker compose run --rm -T keys passkey-invite | grep "http://localhost:8765/enroll"
+      - run: "! docker compose run --rm -T portfolio passkey-invite"
+      - run: docker compose run --rm -T decision halt --reason essai | grep "Arrêt d'urgence actif"
+      - run: docker compose run --rm -T decision propose - < tests/fixtures/proposition.json 2>&1 | grep "TRADING_HALTED"
+      - run: docker compose run --rm -T portfolio signatures-verify
       - if: failure()
-        run: docker compose logs db
+        run: docker compose logs db console

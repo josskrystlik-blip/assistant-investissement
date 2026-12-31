@@ -206,6 +206,17 @@ WRITERS = {
         "ta_approve",
         "ta_worker",
     ),
+    "enrolment": (),
+    "challenge": ("ta_approve",),
+    "credential": ("ta_approve",),
+    "credential_revocation": (),
+    "signature": ("ta_approve",),
+    "approval": ("ta_approve",),
+    "halt_event": (
+        "ta_propose",
+        "ta_approve",
+        "ta_worker",
+    ),
 }
 
 

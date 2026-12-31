@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### Ajouté
+- Lot L5 : console locale d'approbation par clé d'accès, confirmation signée des limites, arrêt d'urgence, revérification des signatures ; commandes `ta-console`, `ta passkey-invite`, `passkeys`, `passkey-revoke`, `signatures-verify` et `halt`.
+
+### Supprimé
+- `risk-set --confirm` : les limites se confirment dans la console. Une confirmation antérieure, non signée, redevient provisoire.
+
 ## 0.1.0 (31/12/2026)
 
 ### Ajouté

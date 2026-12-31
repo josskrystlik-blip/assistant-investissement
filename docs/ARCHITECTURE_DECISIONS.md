@@ -30,8 +30,13 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-024 | Ordres à cours limité seulement | Sans limite, aucun montant maximum ne peut être garanti | Ordre au marché : le montant réel ne se connaît qu'après coup. |
 | ADR-025 | Contenu d'une proposition figé dès sa création, état déduit d'un journal d'événements | Aucune ligne à modifier, donc aucun droit de modification à accorder | Colonne d'état modifiable : à protéger en permanence. |
 | ADR-026 | Les règles d'exposition, de liquidités, de baisse et de volatilité ne s'appliquent pas aux ventes | Les appliquer empêcherait de réduire le risque | Règles identiques dans les deux sens : ventes bloquées au pire moment. |
-| ADR-027 | La base refuse toute approbation jusqu'au lot L5 | Aucune approbation sans signature, même par erreur de code | Contrôle dans le seul code Python. |
+| ADR-027 | La base refuse toute approbation jusqu'au lot L5 (remplacée : elle exige depuis une approbation signée) | Aucune approbation sans signature, même par erreur de code | Contrôle dans le seul code Python. |
 | ADR-028 | Écart de prix (R-11) et âge du portefeuille (R-10) ajoutés aux huit paramètres demandés | Ces contrôles ont besoin d'une limite, et le projet interdit d'en inventer une | Constantes dans le code : valeurs choisies à la place de l'utilisateur. |
+| ADR-029 | Chaque pouvoir (approuver, confirmer ses limites, reprendre, ajouter une clé) demande une signature neuve de son objet exact, valable deux minutes | Une session volée ne donne aucun pouvoir | Session suffisante après connexion : un programme local pourrait approuver. |
+| ADR-030 | La réponse complète de la clé est conservée | La signature se revérifie sans croire la base | Simple mention « approuvé » : falsifiable par qui écrit en base. |
+| ADR-031 | Invitation et révocation des clés par `ta_admin` seulement ; toute clé supplémentaire est aussi signée par une clé existante | Ni la console ni un agent ne peut introduire une clé | Enregistrement libre à la première visite : premier arrivé, premier servi. |
+| ADR-032 | Arrêter est permis à tous les comptes, reprendre exige une signature | L'arrêt va toujours dans le sens sûr | Signature pour arrêter : lent au pire moment. |
+| ADR-033 | Console rendue par le serveur, avec un seul script local et une politique de contenu stricte | Peu de code entre l'humain et ce qu'il signe | Cadre JavaScript : des centaines de dépendances sur l'écran le plus sensible. |
 
 ## Écarts avec la demande initiale
 

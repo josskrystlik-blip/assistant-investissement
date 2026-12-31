@@ -76,9 +76,36 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_approve, TA_DB_PASSWORD_FILE: /run/secrets/ta_approve }
     secrets: [ta_approve]
 
+  # Votre console d'approbation, sur http://localhost:8765 et sur cette machine seulement.
+  console:
+    <<: *app
+    command: [ta-console]
+    environment:
+      TA_DB_HOST: db
+      TA_DB_USER: ta_approve
+      TA_DB_PASSWORD_FILE: /run/secrets/ta_approve
+      TA_CONSOLE_BIND: 0.0.0.0 # dans le conteneur ; la publication ci-dessous est locale
+    secrets: [ta_approve]
+    networks: [internal, console]
+    ports: ["127.0.0.1:8765:8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8765/login', timeout=3)"]
+      interval: 3s
+      retries: 20
+
+  # Réservé à l'utilisateur, jamais aux agents : passkey-invite, passkeys, passkey-revoke.
+  keys:
+    <<: *app
+    entrypoint: [ta]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_admin, TA_DB_PASSWORD_FILE: /run/secrets/ta_admin }
+    secrets: [ta_admin]
+
 networks:
   internal:
     internal: true # aucune sortie vers Internet
+  # Publie le port de la console sur la machine, sans lui ouvrir Internet.
+  console:
+    driver_opts: { com.docker.network.bridge.enable_ip_masquerade: "false" }
   outbound: {}
 
 volumes:

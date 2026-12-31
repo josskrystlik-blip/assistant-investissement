@@ -21,11 +21,20 @@ class RiskProfileService:
             raise RiskProfileError("aucun profil de risque enregistré")
         return profile
 
-    def record(self, limits: RiskLimits, *, confirmed: bool) -> RiskProfile:
-        if confirmed and limits.missing:
+    def record(self, limits: RiskLimits) -> RiskProfile:
+        """Enregistre des limites provisoires : elles ne valent que pour la simulation."""
+        return self._add(ProfileStatus.PLACEHOLDER, limits, None)
+
+    def confirm(self, limits: RiskLimits, signature_id: str) -> RiskProfile:
+        """Réservé au module `approval`, qui a vérifié la signature. La base l'exige aussi."""
+        if limits.missing:
             raise RiskProfileError("à régler avant de confirmer : " + ", ".join(limits.missing))
-        status = ProfileStatus.CONFIRMED if confirmed else ProfileStatus.PLACEHOLDER
-        profile = self._store.add(status, limits, self._clock.now())
+        return self._add(ProfileStatus.CONFIRMED, limits, signature_id)
+
+    def _add(
+        self, status: ProfileStatus, limits: RiskLimits, signature_id: str | None
+    ) -> RiskProfile:
+        profile = self._store.add(status, limits, self._clock.now(), signature_id)
         self._audit.record(
             self._actor,
             "RISK_PROFILE_RECORDED",

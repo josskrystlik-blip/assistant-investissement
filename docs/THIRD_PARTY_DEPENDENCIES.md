@@ -1,6 +1,6 @@
 # Dépendances tierces
 
-Mise à jour : 31/12/2026, lot L1. Une dépendance n'est installée qu'au lot qui l'utilise. **Installées** : alembic, psycopg, pydantic, pydantic-settings, sqlalchemy, structlog et les outils de développement sauf schemathesis et bt.
+Mise à jour : 31/12/2026, lot L5. Une dépendance n'est installée qu'au lot qui l'utilise. **Installées** : alembic, fastapi, httpx, jinja2, psycopg, pydantic, pydantic-settings, sqlalchemy, structlog, uvicorn, webauthn et les outils de développement sauf schemathesis et bt.
 
 ## 1. Vérification effectuée
 
@@ -16,7 +16,8 @@ Mise à jour : 31/12/2026, lot L1. Une dépendance n'est installée qu'au lot qu
 |---|---|---|---|
 | Python | 3.12 | PSF | Version demandée ; minimum exigé par NumPy 2.6 |
 | PostgreSQL | 18, image figée par empreinte | PostgreSQL | Transactions, contraintes, droits par rôle |
-| fastapi | 0.170.9 | MIT | API interne et console d'approbation |
+| fastapi | 0.170.1 | MIT | Console d'approbation. Amène `opentelemetry-api`, inactif : aucun envoi n'est configuré |
+| jinja2 | 3.1.6 | BSD-3 | Pages de la console, avec échappement automatique |
 | uvicorn | 0.58.0 | BSD-3 | Serveur ASGI |
 | pydantic | 2.14.4 | MIT | Contrats stricts, y compris réponses des agents |
 | pydantic-settings | 2.16.4 | MIT | Configuration externalisée |

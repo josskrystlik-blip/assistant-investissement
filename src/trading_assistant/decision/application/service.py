@@ -1,6 +1,7 @@
 """Cas d'usage des propositions.
 
-Il n'existe ici aucune méthode d'approbation : elle arrivera avec la console et sa signature.
+`mark_approved` ne suffit pas à approuver : la base refuse cet état sans approbation signée, que
+seul le module `approval` enregistre.
 """
 
 import uuid
@@ -13,16 +14,26 @@ from trading_assistant.decision.domain.proposal import Event, Proposal, Proposal
 from trading_assistant.decision.domain.state import OPEN, State, check_transition
 from trading_assistant.decision.ports import GathersFacts, OrderRequest, ProposalStore
 from trading_assistant.risk.domain.operation import CURRENCY, Operation
+from trading_assistant.risk.domain.profile import RiskProfile
 from trading_assistant.risk.domain.rules import Verdict, evaluate
 from trading_assistant.risk.ports import RiskProfileStore
 from trading_assistant.shared.clock import Clock
-from trading_assistant.shared.errors import ProposalError, RiskProfileError
+from trading_assistant.shared.errors import HaltedError, ProposalError, RiskProfileError
 from trading_assistant.shared.money import Money, Quantity
 
 
 @dataclass(frozen=True, slots=True)
 class Decision:
     record: ProposalRecord
+    verdict: Verdict
+
+
+@dataclass(frozen=True, slots=True)
+class Review:
+    """Nouveau contrôle d'une proposition en attente, au moment de la consulter ou d'approuver."""
+
+    record: ProposalRecord
+    profile: RiskProfile
     verdict: Verdict
 
 
@@ -46,10 +57,10 @@ class DecisionService:
     def propose(self, request: OrderRequest) -> Decision:
         """Contrôle la demande : elle attend une approbation ou elle est refusée."""
         self._store.lock()
+        if self._store.is_halted():
+            raise HaltedError("arrêt d'urgence actif")
         self._expire()
-        profile = self._profiles.current()
-        if profile is None:
-            raise RiskProfileError("aucun profil de risque enregistré")
+        profile = self._profile()
         target = self._store.target(request.portfolio, request.symbol)
         now = self._clock.now()
         operation = Operation(
@@ -75,14 +86,7 @@ class DecisionService:
             created_at=now,
             supersedes_id=request.supersedes_id,
         )
-        pending = [
-            record.proposal.operation
-            for record in self._store.open()
-            if record.proposal.portfolio_id == target.portfolio_id
-            and record.proposal.operation.mode is request.mode
-        ]
-        facts = self._facts.gather(request.portfolio, operation, pending, now)
-        verdict = evaluate(operation, profile, facts)
+        verdict = self._evaluate(proposal, profile)
 
         self._store.add(proposal)
         draft = Event(State.DRAFT, self._actor, "proposition créée", now)
@@ -103,6 +107,47 @@ class DecisionService:
         target_state = State.REJECTED if failed else State.PENDING_APPROVAL
         record = self._move(ProposalRecord(proposal, (draft,)), target_state, reason)
         return Decision(record, verdict)
+
+    def _profile(self) -> RiskProfile:
+        profile = self._profiles.current()
+        if profile is None:
+            raise RiskProfileError("aucun profil de risque enregistré")
+        return profile
+
+    def _evaluate(self, proposal: Proposal, profile: RiskProfile) -> Verdict:
+        operation = proposal.operation
+        others = [
+            record.proposal.operation
+            for record in self._store.open()
+            if record.proposal.portfolio_id == proposal.portfolio_id
+            and record.proposal.operation.mode is operation.mode
+            and record.proposal.id != proposal.id
+        ]
+        facts = self._facts.gather(proposal.portfolio_id, operation, others, self._clock.now())
+        return evaluate(operation, profile, facts)
+
+    def get(self, proposal_id: str) -> ProposalRecord:
+        return self._store.get(proposal_id)
+
+    def review(self, proposal_id: str) -> Review:
+        self._store.lock()
+        record = self._store.get(proposal_id)
+        if record.state is not State.PENDING_APPROVAL:
+            raise ProposalError("cette proposition n'attend pas d'approbation")
+        profile = self._profile()
+        return Review(record, profile, self._evaluate(record.proposal, profile))
+
+    def record_review(self, review: Review) -> None:
+        self._store.add_verdict(
+            review.record.proposal.id, review.profile, review.verdict, self._clock.now()
+        )
+
+    def mark_approved(self, record: ProposalRecord) -> ProposalRecord:
+        return self._move(record, State.APPROVED, "approbation signée")
+
+    def cancel_all(self, reason: str) -> Sequence[ProposalRecord]:
+        self._store.lock()
+        return [self._move(record, State.CANCELLED, reason) for record in self._store.open()]
 
     def reject(self, proposal_id: str, reason: str) -> ProposalRecord:
         return self._close(proposal_id, State.REJECTED, reason)

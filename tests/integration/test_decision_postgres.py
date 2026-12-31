@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError, ProgrammingError
 
+from tests.authenticator import SignedUser
 from tests.builders import eur
 from tests.conftest import become
 from tests.integration.test_portfolio_postgres import EXPORT, HELD, load
@@ -23,6 +24,7 @@ from trading_assistant.decision.application.service import Decision, DecisionSer
 from trading_assistant.decision.domain.proposal import Opinion, Stance
 from trading_assistant.decision.domain.state import State
 from trading_assistant.decision.ports import OrderRequest
+from trading_assistant.entrypoints import wiring
 from trading_assistant.entrypoints.cli import decision as cli_decision
 from trading_assistant.entrypoints.cli import main as cli
 from trading_assistant.market_data.adapters.postgres import PostgresMarketDataStore
@@ -40,7 +42,6 @@ from trading_assistant.shared.clock import FixedClock
 from trading_assistant.shared.errors import (
     ForbiddenTransitionError,
     InvalidValueError,
-    PortfolioError,
     ProposalError,
     RiskProfileError,
 )
@@ -67,12 +68,12 @@ def decisions(connection: Connection, now: datetime = NOW) -> DecisionService:
     )
 
 
-def set_profile(engine: Engine, limits: RiskLimits = LIMITS, *, confirmed: bool = False) -> None:
+def set_profile(engine: Engine, limits: RiskLimits = LIMITS) -> None:
     with engine.begin() as connection:
         become(connection, "ta_approve")
         RiskProfileService(
             PostgresRiskProfileStore(connection), audit(connection, NOW), FixedClock(NOW), "test"
-        ).record(limits, confirmed=confirmed)
+        ).record(limits)
 
 
 def set_prices(engine: Engine, symbol: str, close: int) -> None:
@@ -145,13 +146,29 @@ def test_unanimous_agents_cannot_pass_a_limit(ready: Engine) -> None:
     assert rules(decision) == ["R-01"]
 
 
+def old_confirmation(engine: Engine) -> None:
+    """Confirmation enregistrée par la version précédente, avant les signatures."""
+    with engine.begin() as connection:
+        connection.exec_driver_sql("SET LOCAL session_replication_role = replica")
+        connection.exec_driver_sql(
+            "INSERT INTO risk_profile (status, limits, recorded_at)"
+            " SELECT 'CONFIRMED', limits, recorded_at FROM risk_profile"
+        )
+
+
 def test_real_mode_stays_closed_until_everything_is_confirmed(ready: Engine) -> None:
     real = replace(REQUEST, mode=Mode.REAL)
     decision = propose(ready, real)
     assert rules(decision) == ["R-00", "R-10"]
-    with pytest.raises(RiskProfileError, match="min_cash"):
-        set_profile(ready, replace(LIMITS, min_cash=None), confirmed=True)
-    set_profile(ready, confirmed=True)
+    old_confirmation(ready)  # sans signature, elle ne compte pas
+    assert rules(propose(ready, real)) == ["R-00", "R-10"]
+    with ready.begin() as connection:
+        user = SignedUser(connection)
+        with pytest.raises(RiskProfileError, match="min_cash"):
+            wiring.risk_profiles(connection, FixedClock(NOW), "x").confirm(
+                replace(LIMITS, min_cash=None), "x"
+            )
+        user.confirm_profile()
     assert rules(propose(ready, real)) == ["R-10"]
     with ready.begin() as connection:
         become(connection, "ta_approve")
@@ -245,8 +262,8 @@ def test_requests_without_ground_are_refused(environment: Engine) -> None:
         facts = PortfolioFacts(
             PostgresPortfolioStore(connection), PostgresMarketDataStore(connection)
         )
-        with pytest.raises(PortfolioError):
-            facts.gather("autre", operation, [], NOW)
+        empty = facts.gather("00000000-0000-4000-8000-000000000000", operation, [], NOW)
+        assert empty.last_import_at is None
 
 
 EVENT = "INSERT INTO proposal_event VALUES ('{id}', {number}, '{state}', 'x', 'x', '{at}')"
@@ -265,7 +282,7 @@ def test_the_database_refuses_what_the_code_forbids(ready: Engine) -> None:
             return str(caught.value.orig)
 
     for role in ("ta_propose", "ta_approve", "ta_worker"):
-        assert "sans signature" in attempt(role, pending, 3, "APPROVED")
+        assert "aucune approbation signée" in attempt(role, pending, 3, "APPROVED")
         for state in ("EXECUTED", "FAILED", "DRAFT", "PENDING_APPROVAL", "AUTRE"):
             assert "transition interdite" in attempt(role, pending, 3, state)
         assert "encore valable" in attempt(role, pending, 3, "EXPIRED")
@@ -310,8 +327,15 @@ def test_agents_cannot_touch_the_limits(ready: Engine) -> None:
             with pytest.raises(ProgrammingError, match="permission denied"):
                 connection.exec_driver_sql(
                     "INSERT INTO risk_profile (status, limits, recorded_at)"
-                    " VALUES ('CONFIRMED', '{}', now())"
+                    " VALUES ('PLACEHOLDER', '{}', now())"
                 )
+    with ready.connect() as connection:
+        become(connection, "ta_approve")
+        with pytest.raises(DBAPIError, match="confirmation sans signature"):
+            connection.exec_driver_sql(
+                "INSERT INTO risk_profile (status, limits, recorded_at)"
+                " VALUES ('CONFIRMED', '{}', now())"
+            )
 
 
 def test_a_tampered_proposal_is_refused(ready: Engine) -> None:
@@ -342,7 +366,9 @@ def test_commands(
     profile = str(FIXTURES / "profil-fictif.json")
     assert "version" in run("risk-set", profile)[1]
     assert ": PLACEHOLDER" in run("risk-show")[1]
-    assert ": CONFIRMED" in run("risk-set", profile, "--confirm")[1]
+    with pytest.raises(SystemExit):
+        run("risk-set", profile, "--confirm")
+    capsys.readouterr()
     assert run("instrument-add", "CRYPTO", "BTC", "Bitcoin")[0] == 0
     assert run("instrument-add", "STOCK", "BTC", "Bitcoin")[0] == 1
 

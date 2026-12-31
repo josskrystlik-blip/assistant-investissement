@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -11,19 +11,19 @@ Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/` | SEC-001, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
-| REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/` | SEC-002, SEC-003 | L5, L7 | À faire | SECURITY_INITIAL_ASSESSMENT.md §4 |
+| REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/`, migration 0005 | SEC-001 `test_approval_postgres.py` ; E2E-001 au lot L6 | L5 | En cours | ARCHITECTURE.md §7 |
+| REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/`, droits SQL | SEC-002 `test_approval_postgres.py` ; SEC-003 au lot L7 | L5, L7 | En cours | SECURITY_INITIAL_ASSESSMENT.md §4 |
 | REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `risk/domain/operation.py`, `decision/domain/proposal.py` | UNIT-001 `test_proposal.py`, `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §3 |
-| REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `decision/domain/proposal.py` (empreinte) ; signature au lot L5 | UNIT-002 `test_proposal.py` ; SEC-004 à venir | L5 | En cours | ARCHITECTURE.md §6 |
+| REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `decision/domain/proposal.py`, `approval/domain/signing.py` | UNIT-002 `test_proposal.py`, SEC-004 `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §6 |
 | REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | `execution/ports` | SEC-005 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
 | REQ-006 | 7 | États contrôlés, aucune transition non prévue | Decision | `decision/domain/state.py`, migration 0004 | UNIT-003 `test_proposal.py`, INT-001 `test_decision_postgres.py` | L4 | Vérifiée | ARCHITECTURE.md §6 |
-| REQ-007 | 7 | Proposition approuvée non modifiable | Decision | migration 0004, ajout seul | INT-002 `test_decision_postgres.py`, `test_portfolio_postgres.py` ; SEC-004 au lot L5 | L4 | Implémentée | DATA_MODEL.md §3 |
-| REQ-008 | 8 | Utilisateur authentifié par une action explicite sur une interface de confiance | Approval | `entrypoints/console` | SEC-006, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
-| REQ-009 | 8 | Approbation liée cryptographiquement à la proposition exacte | Approval | `approval/adapters/webauthn` | SEC-007 | L5 | À faire | ARCHITECTURE.md §7 |
-| REQ-010 | 8 | Protection contre le rejeu | Approval | `approval_challenge` | SEC-008 | L5 | À faire | DATA_MODEL.md §3 |
-| REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | R-13 ; unicité de l'approbation au lot L5 | UNIT-004 `test_risk.py`, `test_decision_postgres.py` ; SEC-009 à venir | L5 | En cours | DATA_MODEL.md §3 |
-| REQ-012 | 5.1, 7 | Expiration des propositions | Decision | `decision/application/service.py` ; passage automatique à venir | UNIT-005, INT-003 `test_decision_postgres.py` | L5 | En cours | ARCHITECTURE.md §6 |
-| REQ-013 | 5.1 | Historique des validations | Approval | `proposal_event` | INT-004 | L5 | À faire | DATA_MODEL.md §3 |
+| REQ-007 | 7 | Proposition approuvée non modifiable | Decision | migrations 0004 et 0005, ajout seul | INT-002 `test_portfolio_postgres.py`, SEC-004 `test_approval_postgres.py` | L4 | Vérifiée | DATA_MODEL.md §3 |
+| REQ-008 | 8 | Utilisateur authentifié par une action explicite sur une interface de confiance | Approval | `entrypoints/console`, `approval/` | SEC-006 `test_console.py`, `test_approval_postgres.py` | L5 | Implémentée | ARCHITECTURE.md §7 |
+| REQ-009 | 8 | Approbation liée cryptographiquement à la proposition exacte | Approval | `approval/adapters/webauthn.py` | SEC-007 `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §7 |
+| REQ-010 | 8 | Protection contre le rejeu | Approval | `challenge`, `signature` | SEC-008 `test_approval_postgres.py` | L5 | Vérifiée | DATA_MODEL.md §3 |
+| REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | R-13 ; clé primaire d'`approval` | UNIT-004 `test_risk.py`, SEC-009 `test_approval_postgres.py` | L5 | Vérifiée | DATA_MODEL.md §3 |
+| REQ-012 | 5.1, 7 | Expiration des propositions | Decision | `decision/application/service.py`, à chaque page et proposition | UNIT-005, INT-003 `test_decision_postgres.py`, `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §6 |
+| REQ-013 | 5.1 | Historique des validations | Approval | `proposal_event`, `approval`, `signature`, journal d'audit | INT-004 `test_approval_postgres.py` | L5 | Vérifiée | DATA_MODEL.md §3 |
 | REQ-014 | 11 | Aucune double exécution d'une proposition | Execution | contrainte unique `execution` | SEC-010 | L6 | À faire | DATA_MODEL.md §3 |
 
 ## Portefeuille et intégration
@@ -106,7 +106,7 @@ Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemin
 | REQ-058 | 12 | Chiffrement des données sensibles et sauvegardes | Exploitation | `deploy/` | OPS-001 | L11 | À faire | ARCHITECTURE.md §13 |
 | REQ-059 | 12 | Restauration éprouvée | Exploitation | `docs/OPERATIONS.md` | OPS-002 | L11 | À faire | ARCHITECTURE.md §13 |
 | REQ-060 | 12, 16 | Journal d'audit complet et altération détectable | Audit | `audit/`, migration 0001 | SEC-034 `test_database_rights.py`, `test_audit_chain.py`, `test_audit_postgres.py` | L1 | Vérifiée | DATA_MODEL.md §3 |
-| REQ-061 | 12 | Sessions protégées et interfaces locales | Console | `entrypoints/console` | SEC-035 | L5 | À faire | SECURITY_INITIAL_ASSESSMENT.md §7 |
+| REQ-061 | 12 | Sessions protégées et interfaces locales | Console | `entrypoints/console/guard.py`, `session.py` | SEC-035 `test_console.py` | L5 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
 | REQ-062 | 12 | Composants communautaires isolés, dépendances documentées | Transverse | `uv.lock`, pip-audit | CI-001 `make audit` | L1 | Vérifiée | THIRD_PARTY_DEPENDENCIES.md §6 |
 | REQ-063 | 12 | Aucun contournement de l'authentification Trade Republic | Transverse | liste de paquets interdits | CI-002 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
 
@@ -117,7 +117,7 @@ Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemin
 | REQ-064 | 5.2 | Architecture hexagonale vérifiée | Transverse | import-linter | ARCH-001 `make imports` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
-| REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk` et `decision` | CI-004 `make test` ; approbation au lot L5 | L1, L4 | En cours | BACKLOG.md §5 |
+| REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk`, `decision` et `approval` | CI-004 `make test` | L1, L4, L5 | Vérifiée | BACKLOG.md §5 |
 | REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 | L6 | À faire | BACKLOG.md §5 |
 | REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
 | REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |
@@ -130,6 +130,7 @@ Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemin
 
 ## Exigences dépendant d'un élément externe
 
+- **Clé d'accès réelle (REQ-008)** : « Implémentée » et non « Vérifiée » tant que l'utilisateur n'a pas essayé son propre appareil. Les essais utilisent une clé logicielle et la clé virtuelle de Chromium.
 - **Exactitude de l'import (REQ-015, REQ-019)** : « Implémentée » et non « Vérifiée » tant qu'un export réel de l'utilisateur n'a pas été rapproché de ses soldes.
 - **Fraîcheur et exactitude des prix** : dépendent d'un fournisseur sans garantie en version gratuite.
 - **Exécution réelle** : passée par l'humain, donc seulement constatée après coup par réconciliation.

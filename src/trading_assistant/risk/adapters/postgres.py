@@ -16,20 +16,31 @@ class PostgresRiskProfileStore:
     def current(self) -> RiskProfile | None:
         row = self._connection.execute(
             text(
-                "SELECT version, status, limits::text FROM risk_profile"
+                "SELECT version, status, limits::text, signature_id FROM risk_profile"
                 " ORDER BY version DESC LIMIT 1"
             )
         ).one_or_none()
         if row is None:
             return None
-        return RiskProfile(row.version, ProfileStatus(row.status), read_limits(row.limits))
+        status = ProfileStatus(row.status)
+        if row.signature_id is None:  # confirmation antérieure à la console : non signée
+            status = ProfileStatus.PLACEHOLDER
+        return RiskProfile(row.version, status, read_limits(row.limits))
 
-    def add(self, status: ProfileStatus, limits: RiskLimits, at: datetime) -> RiskProfile:
+    def add(
+        self, status: ProfileStatus, limits: RiskLimits, at: datetime, signature_id: str | None
+    ) -> RiskProfile:
         version = self._connection.execute(
             text("""
-                INSERT INTO risk_profile (status, limits, recorded_at)
-                VALUES (:status, CAST(:limits AS jsonb), :at) RETURNING version
+                INSERT INTO risk_profile (status, limits, recorded_at, signature_id)
+                VALUES (:status, CAST(:limits AS jsonb), :at, CAST(:signature AS uuid))
+                RETURNING version
             """),
-            {"status": status.value, "limits": canonical_json(limits.as_json()), "at": at},
+            {
+                "status": status.value,
+                "limits": canonical_json(limits.as_json()),
+                "at": at,
+                "signature": signature_id,
+            },
         ).scalar_one()
         return RiskProfile(version, status, limits)

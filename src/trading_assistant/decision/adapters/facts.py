@@ -17,7 +17,6 @@ from trading_assistant.portfolio.ports import PortfolioStore
 from trading_assistant.risk.domain.operation import ZERO, Operation
 from trading_assistant.risk.domain.rules import Facts, Holding
 from trading_assistant.shared.data_state import DataState
-from trading_assistant.shared.errors import PortfolioError
 
 _VOLATILITY_STEP = Decimal("0.000001")
 
@@ -28,13 +27,10 @@ class PortfolioFacts:
         self._market = market
 
     def gather(
-        self, portfolio: str, operation: Operation, pending: Sequence[Operation], now: datetime
+        self, portfolio_id: str, operation: Operation, pending: Sequence[Operation], now: datetime
     ) -> Facts:
-        found = self._portfolios.find(portfolio)
-        if found is None:
-            raise PortfolioError("portefeuille inconnu")
-        movements = self._portfolios.movements(found.id)
-        answers = self._portfolios.qualifications(found.id)
+        movements = self._portfolios.movements(portfolio_id)
+        answers = self._portfolios.qualifications(portfolio_id)
         symbols = {m.instrument.symbol for m in movements if m.instrument} | {operation.symbol}
         today = now.date()
         histories = {
@@ -65,7 +61,7 @@ class PortfolioFacts:
             if c.account == operation.account and c.balance.currency == ZERO.currency
         )
         history = histories.get(operation.symbol)
-        imports = (batch.imported_at for batch in self._portfolios.batches(found.id))
+        imports = (batch.imported_at for batch in self._portfolios.batches(portfolio_id))
         return Facts(
             now=now,
             has_listing=history is not None,
@@ -90,7 +86,7 @@ class PortfolioFacts:
             ),
             blockers=tuple(
                 code.value
-                for code in blockers(movements, answers, self._portfolios.controls(found.id))
+                for code in blockers(movements, answers, self._portfolios.controls(portfolio_id))
             ),
             last_import_at=max(imports, default=None),
             pending=tuple(pending),

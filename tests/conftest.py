@@ -61,6 +61,13 @@ TABLES = (
     "proposal",
     "risk_verdict",
     "proposal_event",
+    "enrolment",
+    "challenge",
+    "credential",
+    "credential_revocation",
+    "signature",
+    "approval",
+    "halt_event",
 )
 
 

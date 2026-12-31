@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Console d'approbation</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Console d'approbation</a>
+  {% block nav %}
+  <nav>
+    <a href="/">Propositions</a>
+    <a href="/profile">Limites</a>
+    <button type="button" class="quiet" data-post="/api/logout">Se déconnecter</button>
+  </nav>
+  {% endblock %}
+</header>
+<main>
+<p id="message" class="notice bad" role="alert" hidden></p>
+{% block content %}{% endblock %}
+</main>
+<footer>Cette console n'envoie aucun ordre. Vous passez vous-même vos ordres dans Trade Republic.</footer>
+</body>
+</html>

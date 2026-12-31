@@ -4,19 +4,15 @@ import argparse
 
 from sqlalchemy import Connection
 
-from trading_assistant.audit.adapters.postgres import PostgresAuditStore
-from trading_assistant.audit.application.service import AuditLog
-from trading_assistant.decision.adapters.facts import PortfolioFacts
 from trading_assistant.decision.adapters.postgres import PostgresProposalStore
 from trading_assistant.decision.adapters.request_json import read_request
 from trading_assistant.decision.application.service import DecisionService
 from trading_assistant.decision.domain.proposal import ProposalRecord
+from trading_assistant.entrypoints import wiring
 from trading_assistant.entrypoints.cli import market
-from trading_assistant.market_data.adapters.postgres import PostgresMarketDataStore
 from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.application.service import PortfolioService
 from trading_assistant.portfolio.domain.instrument import AssetClass, Instrument
-from trading_assistant.risk.adapters.postgres import PostgresRiskProfileStore
 from trading_assistant.risk.adapters.profile_json import read_limits
 from trading_assistant.risk.application.service import RiskProfileService
 from trading_assistant.risk.domain.profile import ASSET_CLASSES, RiskProfile
@@ -29,26 +25,12 @@ _ACTOR = "utilisateur-cli"
 _RECENT = 20
 
 
-def _audit(connection: Connection) -> AuditLog:
-    return AuditLog(PostgresAuditStore(connection), _CLOCK)
-
-
 def _profiles(connection: Connection) -> RiskProfileService:
-    return RiskProfileService(
-        PostgresRiskProfileStore(connection), _audit(connection), _CLOCK, _ACTOR
-    )
+    return wiring.risk_profiles(connection, _CLOCK, _ACTOR)
 
 
 def _service(connection: Connection) -> DecisionService:
-    facts = PortfolioFacts(PostgresPortfolioStore(connection), PostgresMarketDataStore(connection))
-    return DecisionService(
-        PostgresProposalStore(connection),
-        PostgresRiskProfileStore(connection),
-        facts,
-        _audit(connection),
-        _CLOCK,
-        _ACTOR,
-    )
+    return wiring.decisions(connection, _CLOCK, _ACTOR)
 
 
 def _show_profile(profile: RiskProfile) -> None:
@@ -61,7 +43,8 @@ def _show_profile(profile: RiskProfile) -> None:
 
 def _profile_set(connection: Connection, arguments: argparse.Namespace) -> int:
     limits = read_limits(market.read_input(arguments.file))
-    _show_profile(_profiles(connection).record(limits, confirmed=arguments.confirm))
+    _show_profile(_profiles(connection).record(limits))
+    market.write("Limites provisoires. Pour les confirmer : page « Limites » de la console.")
     return 0
 
 
@@ -73,7 +56,9 @@ def _profile_show(connection: Connection, _arguments: argparse.Namespace) -> int
 def _instrument_add(connection: Connection, arguments: argparse.Namespace) -> int:
     instrument = Instrument(AssetClass(arguments.asset_class), arguments.symbol, arguments.name)
     portfolios = PostgresPortfolioStore(connection)
-    PortfolioService(portfolios, _audit(connection), _CLOCK, _ACTOR).add_instrument(instrument)
+    PortfolioService(
+        portfolios, wiring.audit_log(connection, _CLOCK), _CLOCK, _ACTOR
+    ).add_instrument(instrument)
     market.write(f"{instrument.symbol} est connu. Étape suivante : listing-search.")
     return 0
 
@@ -149,9 +134,6 @@ def add_commands(commands: market.Commands) -> None:
     file_help = "chemin du fichier JSON, ou - pour l'entrée standard"
     profile_set = commands.add_parser("risk-set", help="enregistrer ses limites de risque")
     profile_set.add_argument("file", help=file_help)
-    profile_set.add_argument(
-        "--confirm", action="store_true", help="ces limites sont les miennes, et non un essai"
-    )
     profile_set.set_defaults(run=_profile_set)
     profile_show = commands.add_parser("risk-show", help="afficher ses limites de risque")
     profile_show.set_defaults(run=_profile_show)

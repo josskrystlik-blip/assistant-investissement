@@ -1,6 +1,6 @@
 # Évaluation initiale de sécurité
 
-Date : 31/12/2026. Ce document couvre l'architecture proposée ; rien n'est encore implémenté.
+Date : 31/12/2026. Évaluation écrite avant le code et mise à jour à chaque lot.
 
 ## 1. Conclusion
 
@@ -47,7 +47,11 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-15 | Claude Code modifie le code de sécurité | Environnement de développement séparé de l'exploitation ; revue humaine ; tests de sécurité obligatoires | Moyen |
 | T-16 | Lecture de données par un canal annexe | Conteneurs et comptes séparés ; pas d'accès des agents aux fichiers de secrets | Moyen |
 
-Depuis le lot L4, la base refuse aussi toute approbation tant que la signature n'existe pas. **Limite connue** : `risk-set --confirm` se protège par le compte SQL, pas par une passkey. Un programme qui a accès à Docker sur la machine, Claude Code compris, pourrait donc enregistrer un profil. À fermer au lot L5, avec la console.
+**État au lot L5.** T-01 à T-03, T-05 et T-08 ont leur parade en place, essayée dans `test_approval_postgres.py` et `test_console.py`. Confirmer ses limites demande désormais une signature. Risques qui restent, à accepter par écrit au lot L11 :
+
+- **Contrôle de la machine** : un programme qui dispose de Docker ou des fichiers de `deploy/secrets`, Claude Code compris, peut révoquer la clé et en inviter une autre, ou modifier la base en administrateur. Il ne doit donc pas avoir ces accès. La page d'accueil liste les clés, et le journal garde chaque invitation.
+- **Mot de passe de la console seul** : il permettrait d'écrire une fausse réponse en base, que `signatures-verify` détecte. Le lot L6 refera cette vérification avant toute exécution.
+- **Nom `localhost` partagé** : un cookie ne distingue pas les ports. Un autre service local pourrait lire le jeton de session, donc consulter ou refuser, mais pas approuver.
 
 ## 5. Limite importante de Claude Code
 

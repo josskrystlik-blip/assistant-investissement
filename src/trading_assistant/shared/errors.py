@@ -55,3 +55,13 @@ class ProposalError(AppError):
 
 class ForbiddenTransitionError(ProposalError):
     code = "PROPOSAL_TRANSITION"
+
+
+class ApprovalError(AppError):
+    """Signature, clé ou session refusée."""
+
+    code = "APPROVAL_REFUSED"
+
+
+class HaltedError(AppError):
+    code = "TRADING_HALTED"
