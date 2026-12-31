@@ -7,12 +7,13 @@ Portfolio Performance ; seuls des faits en sont repris, aucun code.
 
 from collections.abc import Mapping, Sequence
 
-from trading_assistant.portfolio.adapters.csv_reading import Row, read_movements
+from trading_assistant.portfolio.adapters.csv_reading import read_instrument, read_movements
 from trading_assistant.portfolio.domain.instrument import AssetClass
 from trading_assistant.portfolio.domain.movement import ZERO_QUANTITY, Category, Movement
 from trading_assistant.portfolio.ports import Capability, CapabilityDetail, Origin
 from trading_assistant.shared.errors import ImportRefusedError
 from trading_assistant.shared.money import Money
+from trading_assistant.shared.strict_csv import Row
 
 COLUMNS = tuple(
     """
@@ -42,7 +43,7 @@ def _movement(row: Row) -> Movement:
         account=row.required("account_type"),
         category=category,
         type=row.required("type"),
-        instrument=row.instrument(),
+        instrument=read_instrument(row),
         # Sur une ligne d'espèces, `shares` rappelle seulement la quantité détenue.
         quantity=ZERO_QUANTITY if is_cash else row.quantity("shares"),
         amount=row.money("amount", currency),

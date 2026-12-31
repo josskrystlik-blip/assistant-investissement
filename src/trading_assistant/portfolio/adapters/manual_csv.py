@@ -2,11 +2,12 @@
 
 from collections.abc import Mapping, Sequence
 
-from trading_assistant.portfolio.adapters.csv_reading import Row, read_movements
+from trading_assistant.portfolio.adapters.csv_reading import read_instrument, read_movements
 from trading_assistant.portfolio.domain.instrument import AssetClass
 from trading_assistant.portfolio.domain.movement import Category, Movement
 from trading_assistant.portfolio.ports import Capability, CapabilityDetail, Origin
 from trading_assistant.shared.errors import ImportRefusedError
+from trading_assistant.shared.strict_csv import Row
 
 COLUMNS = tuple(
     """
@@ -45,7 +46,7 @@ def _movement(row: Row) -> Movement:
         account=row.required("account"),
         category=_CATEGORIES[operation],
         type=operation,
-        instrument=row.instrument(),
+        instrument=read_instrument(row),
         quantity=row.quantity("shares"),
         amount=amount,
         fee=row.money("fee", currency),

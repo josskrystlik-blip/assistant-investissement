@@ -10,3 +10,8 @@ for name in postgres ta_admin ta_read ta_propose ta_approve ta_worker; do
   openssl rand -hex 32 > "$name"
   chmod 644 "$name"
 done
+# Clé du fournisseur de prix : à remplir par l'utilisateur (docs/PRICES_GUIDE.md).
+if [ ! -e eodhd_token ]; then
+  : > eodhd_token
+  chmod 644 eodhd_token
+fi

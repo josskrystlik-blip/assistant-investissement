@@ -6,13 +6,14 @@ capacité d'exécution réelle, même déclarée absente.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Protocol
 
 from trading_assistant.portfolio.domain.control import ControlBalance
 from trading_assistant.portfolio.domain.instrument import AssetClass
 from trading_assistant.portfolio.domain.ledger import Qualification
+from trading_assistant.portfolio.domain.market import PriceHistory
 from trading_assistant.portfolio.domain.movement import Movement
 
 
@@ -59,6 +60,12 @@ class ImportBatch:
     imported_at: datetime
     row_count: int
     new_count: int
+
+
+class ReadsPrices(Protocol):
+    def histories(self, symbols: Sequence[str], today: date) -> Mapping[str, PriceHistory]:
+        """Séries des seuls instruments dont la cotation est confirmée."""
+        ...
 
 
 class PortfolioStore(Protocol):

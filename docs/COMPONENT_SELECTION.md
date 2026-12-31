@@ -24,7 +24,7 @@ Les bibliothèques génériques (FastAPI, PostgreSQL, etc.) sont traitées dans 
 
 | Composant | Licence | Statut | Justification |
 |---|---|---|---|
-| `ranaroussi/yfinance` | Apache-2.0 | ADAPT | Large couverture gratuite, mais accès non garanti par Yahoo et prévu pour un usage personnel. Uniquement derrière `MarketDataProvider`, remplaçable, jamais comme unique preuve d'un prix. |
+| `ranaroussi/yfinance` | Apache-2.0 | REJECT | Révisé au lot L3 : les conditions de Yahoo interdisent l'accès automatisé sans accord, et l'outil imite un navigateur. Remplacé par l'API d'EODHD, appelée avec `httpx`. |
 | `pmorissette/bt` | MIT | ADOPT (développement) | Sert à vérifier les résultats de notre moteur de backtest. Absent de l'image de production. |
 | `tradermonty/claude-trading-skills` : `lookahead-bias-tester`, `portfolio-ledger-reconciler` | MIT | ADAPT | Annoncés hors ligne, sans clé et sur la bibliothèque standard. Utiles comme contrôles indépendants dans nos tests. Relecture complète du code avant reprise. |
 | Même projet, autres Skills | MIT | INSPIRE ou REJECT | Très orientées marché américain ; une partie demande des clés de fournisseurs payants. |
@@ -62,5 +62,5 @@ Aucun n'est référencé par AI Trading Desk ; ils proviennent de nos recherches
 
 ## 4. Bilan
 
-- **Repris** : l'export officiel, la connaissance du format CSV, `yfinance` derrière une interface, `bt` pour les tests, deux Skills de contrôle après relecture.
+- **Repris** : l'export officiel, la connaissance du format CSV, `bt` pour les tests, deux Skills de contrôle après relecture.
 - **Écrit par nous** : portefeuille, risque, décision, approbation, simulation, réconciliation, serveurs MCP, tableau de bord. C'est le cœur de la sécurité et rien d'existant ne remplit les exigences.

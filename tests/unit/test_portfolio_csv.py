@@ -5,12 +5,12 @@ from pathlib import Path
 import pytest
 
 from tests.builders import eur
-from trading_assistant.portfolio.adapters import csv_reading
 from trading_assistant.portfolio.adapters.manual_csv import CsvImportAdapter
 from trading_assistant.portfolio.adapters.trade_republic import COLUMNS, TradeRepublicReadAdapter
 from trading_assistant.portfolio.domain.instrument import AssetClass
 from trading_assistant.portfolio.domain.ledger import rebuild
 from trading_assistant.portfolio.ports import Capability, Origin, ReadsTransactions
+from trading_assistant.shared import strict_csv
 from trading_assistant.shared.errors import ImportRefusedError
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
@@ -123,7 +123,7 @@ def test_a_bad_value_refuses_the_file_without_quoting_it(column: str, value: str
         (line() + b"a,b\n", "nombre de colonnes"),
         (line() + b'"a"b,\n', "CSV invalide"),
         (b"\xff\xfe", "UTF-8"),
-        (b"x" * (csv_reading.MAX_BYTES + 1), "volumineux"),
+        (b"x" * (strict_csv.MAX_BYTES + 1), "volumineux"),
     ],
 )
 def test_a_bad_file_is_refused(content: bytes, message: str) -> None:
@@ -132,7 +132,7 @@ def test_a_bad_file_is_refused(content: bytes, message: str) -> None:
 
 
 def test_too_many_rows(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(csv_reading, "MAX_ROWS", 2)
+    monkeypatch.setattr(strict_csv, "MAX_ROWS", 2)
     with pytest.raises(ImportRefusedError, match="trop de lignes"):
         OFFICIAL.read_transactions(EXPORT)
 

@@ -55,3 +55,14 @@ def test_password_comes_from_a_file_and_stays_hidden(tmp_path: Path) -> None:
     settings = Settings(db_user="ta_read", db_password_file=secret)
     assert settings.database_url().password == "valeur-fictive"  # noqa: S105
     assert "valeur-fictive" not in repr(settings) + str(settings.database_url())
+
+
+def test_the_price_key_comes_from_a_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "cle"
+    path.write_text("cle-fictive\n", encoding="utf-8")
+    monkeypatch.setenv("TA_DB_USER", "x")
+    monkeypatch.setenv("TA_EODHD_TOKEN_FILE", str(path))
+    key = Settings().eodhd_key()
+    assert key is not None
+    assert key.get_secret_value() == "cle-fictive"
+    assert "cle-fictive" not in repr(Settings())

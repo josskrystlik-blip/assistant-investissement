@@ -13,13 +13,15 @@ _SENSITIVE_KEY = re.compile(
     re.IGNORECASE,
 )
 _IBAN = re.compile(r"\b[A-Z]{2}[0-9]{2}(?: ?[A-Z0-9]){11,30}\b")
+_URL_TOKEN = re.compile(r"((?:api_)?(?:token|key)=)[^&\s'\"]+", re.IGNORECASE)
 _URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)[^@\s]+(@)")
 
 
 def _redact(value: object) -> object:
     match value:
         case str():
-            return _URL_PASSWORD.sub(rf"\1{MASK}\2", _IBAN.sub(MASK, value))
+            masked = _URL_PASSWORD.sub(rf"\1{MASK}\2", _IBAN.sub(MASK, value))
+            return _URL_TOKEN.sub(rf"\1{MASK}", masked)
         case Mapping():
             return {
                 key: MASK if _SENSITIVE_KEY.search(str(key)) else _redact(item)

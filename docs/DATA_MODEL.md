@@ -44,13 +44,14 @@ erDiagram
 |---|---|---|
 | `portfolio` | nom, `kind` (REAL, PAPER), format de fichier admis | Un achat simulé ne touche jamais un portefeuille REAL |
 | `instrument` | classe (STOCK, FUND, CRYPTO, BOND, DERIVATIVE, PRIVATE_FUND), symbole, nom | Symbole unique : ISIN valide, ou sigle pour les cryptos. FUND couvre les ETF, que l'export ne distingue pas |
-| `instrument_mapping` | fournisseur, symbole, place, confirmé le | Une seule correspondance active par fournisseur |
+| `listing_candidate` | recherche, symbole du fournisseur, nom, devise | Cotations proposées par le fournisseur |
+| `listing` | instrument, fournisseur, symbole, confirmé le | Écrit par le compte de l'utilisateur seulement. La dernière confirmation fait foi ; ajout seul |
 | `import_batch` | empreinte du fichier, version de format, date, nombre de lignes | Empreinte unique par portefeuille |
 | `movement` | id externe, référence courte, compte, catégorie, type, quantité, prix, montant, frais, taxe, devise, taux, coût déclaré | Unique (portefeuille, id externe, catégorie, type) ; ajout seul |
 | `qualification` | mouvement, coût éventuel, note | Une réponse définitive par mouvement. Les points ouverts sont recalculés ; un seul interdit les propositions réelles |
 | `control_balance` | compte, date, espèces ; quantités dans `control_position` | Comparé sans tolérance aux valeurs reconstruites à la même date |
-| `source_snapshot` | fournisseur, obtenu le, valable au, empreinte du contenu | Immuable |
-| `price_bar` | instrument, place, intervalle, OHLCV, ajusté ou non | Unique (instrument, place, intervalle, date, source) |
+| `source_snapshot` | nature (SEARCH, PRICES), instrument, fournisseur, symbole, obtenu le, empreinte du contenu | Immuable |
+| `price_bar` | relevé, jour, OHLC en euros tels que négociés, volume, division | Unique (relevé, jour). Un cours corrigé s'ajoute ; le plus récent fait foi |
 | `news_item` | titre, URL, publié le, vu le, source | URL canonique unique |
 | `analysis` | agent, version, instrument, contenu, confiance, statut de validation | Conforme au schéma JSON |
 | `strategy_run` | stratégie, paramètres, périodes, coûts, métriques | Reproductible : version du code et des données |
@@ -72,7 +73,8 @@ Positions, prix de revient et espèces sont **recalculés** depuis les transacti
 - **Quantité** : somme signée des quantités (achats, ventes, livraisons, migrations).
 - **Prix de revient** : coût moyen pondéré, frais et taxes d'achat inclus. Il reste « inconnu » tant qu'une entrée sans coût n'est pas qualifiée. C'est une convention d'affichage, pas un calcul fiscal.
 - **Espèces** : somme des montants, frais et taxes, tous signés, par compte et par devise. À confirmer sur un export de l'utilisateur.
-- **Performance** : pondérée par le temps (comparaison à un indice) et par les flux (résultat personnel).
+- **Valeur** : quantité multipliée par la dernière clôture connue, avec sa date et son état.
+- **Performance** : pondérée par le temps (comparaison à un indice) et par les flux (résultat personnel, à partir d'un an). Deux périmètres : `TOTAL`, espèces comprises, et `INVESTED`, titres seuls. Absente si un cours manque ou si un point reste à qualifier.
 
 ## 5. Conservation
 

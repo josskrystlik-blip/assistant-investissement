@@ -2,11 +2,12 @@
 
 Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cryptomonnaies). **Les agents proposent, des règles fixes filtrent, l'utilisateur approuve et passe lui-même l'ordre.** Aucun composant ne peut se connecter à Trade Republic.
 
-État : lot L2. Le portefeuille se reconstruit depuis l'export officiel, sans valorisation. Il n'y a pas encore de prix, de proposition ni d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
+État : lot L3. Le portefeuille se reconstruit depuis l'export officiel, puis se valorise avec des cours de clôture. Il n'y a pas encore de proposition ni d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Ce qui existe
 
 - Import de l'export officiel de Trade Republic, positions, prix de revient et espèces : voir [docs/IMPORT_GUIDE.md](docs/IMPORT_GUIDE.md).
+- Cours quotidiens, valorisation, répartition, performance et indicateurs : voir [docs/PRICES_GUIDE.md](docs/PRICES_GUIDE.md).
 - Types exacts pour les montants et les quantités, horloge injectable, erreurs à code stable.
 - Journal d'audit chaîné dans PostgreSQL, en ajout seul.
 - Comptes SQL séparés par service.

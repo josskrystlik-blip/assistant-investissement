@@ -188,6 +188,16 @@ def test_an_instrument_never_changes_class(clean_engine: Engine) -> None:
             )
 
 
+WRITERS = {
+    **dict.fromkeys(TABLES[1:5], "ta_worker"),
+    **dict.fromkeys(TABLES[5:8], "ta_approve"),
+    "source_snapshot": "ta_worker",
+    "listing_candidate": "ta_worker",
+    "listing": "ta_approve",
+    "price_bar": "ta_worker",
+}
+
+
 @pytest.mark.parametrize("table", TABLES[1:])
 def test_history_is_append_only_and_agents_only_read(clean_engine: Engine, table: str) -> None:
     for role in ("ta_read", "ta_propose", "ta_approve", "ta_worker"):
@@ -196,7 +206,6 @@ def test_history_is_append_only_and_agents_only_read(clean_engine: Engine, table
                 become(connection, role)
                 with pytest.raises(ProgrammingError, match="permission denied"):
                     connection.exec_driver_sql(statement)
-    writer = "ta_worker" if table in TABLES[1:5] else "ta_approve"
     with clean_engine.connect() as connection:
         rights = {
             role: connection.scalar(
@@ -211,26 +220,11 @@ def test_history_is_append_only_and_agents_only_read(clean_engine: Engine, table
             ),
             {"table": table},
         )
-        assert rights == {role: role == writer for role in rights}
+        assert rights == {role: role == WRITERS[table] for role in rights}
         assert updates is False
         become(connection, "ta_admin")
         with pytest.raises(DBAPIError, match="ajout seul"):
             connection.exec_driver_sql(f"DELETE FROM {table}")
-
-
-@pytest.fixture
-def environment(clean_engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Engine:
-    url = clean_engine.url
-    for name, value in {
-        "HOST": url.host,
-        "PORT": url.port,
-        "NAME": url.database,
-        "USER": url.username,
-        "PASSWORD": url.password,
-    }.items():
-        if value is not None:
-            monkeypatch.setenv(f"TA_DB_{name}", str(value))
-    return clean_engine
 
 
 @pytest.mark.usefixtures("environment")

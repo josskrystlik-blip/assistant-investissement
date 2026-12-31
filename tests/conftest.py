@@ -53,6 +53,10 @@ TABLES = (
     "qualification",
     "control_balance",
     "control_position",
+    "source_snapshot",
+    "listing_candidate",
+    "listing",
+    "price_bar",
 )
 
 
@@ -67,3 +71,18 @@ def clean_engine(engine: Engine) -> Engine:
 
 def become(connection: Connection, role: str) -> None:
     connection.exec_driver_sql(f"SET SESSION AUTHORIZATION {role}")
+
+
+@pytest.fixture
+def environment(clean_engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Engine:
+    url = clean_engine.url
+    for name, value in {
+        "HOST": url.host,
+        "PORT": url.port,
+        "NAME": url.database,
+        "USER": url.username,
+        "PASSWORD": url.password,
+    }.items():
+        if value is not None:
+            monkeypatch.setenv(f"TA_DB_{name}", str(value))
+    return clean_engine

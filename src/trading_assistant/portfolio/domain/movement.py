@@ -57,6 +57,15 @@ _CASH_ONLY = frozenset(
     VIBAN_TRANSFER_INBOUND VIBAN_TRANSFER_OUTBOUND WITHDRAWAL
     """.split()
 )
+# Produits et charges du placement. Tout autre mouvement d'espèces, inconnu compris, est un apport
+# ou un retrait : une prime ou un achat par carte ne doit pas passer pour une performance.
+_INVESTMENT_CASH = frozenset(
+    """
+    BOND_ACCRUED_INTEREST DISTRIBUTION DIVIDEND DIVIDEND_EQUIVALENT_PAYMENT EARNINGS FEE
+    FINAL_MATURITY INTEREST INTEREST_PAYMENT PRE_DETERMINED_TAX_BASE SEC_ACCOUNT TAX
+    TAX_OPTIMIZATION TILG
+    """.split()
+)
 _TREATMENTS = {
     (Category.TRADING, "BUY"): Treatment.BUY,
     (Category.TRADING, "SELL"): Treatment.SELL,
@@ -136,6 +145,11 @@ class Movement:
         if self.category is Category.CASH and self.type in _CASH_ONLY:
             return Treatment.CASH_ONLY
         return _TREATMENTS.get((self.category, self.type), Treatment.UNKNOWN)
+
+    @property
+    def is_external_cash(self) -> bool:
+        """Apport ou retrait d'argent, par opposition au résultat du placement."""
+        return self.category is Category.CASH and self.type not in _INVESTMENT_CASH
 
     @property
     def key(self) -> tuple[str, str, str]:

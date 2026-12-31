@@ -103,7 +103,7 @@ migrations/   deploy/   docs/   .claude/agents/
 | `dashboard` | `ta_read` | Lecture seule |
 | migrations | `ta_admin` | Utilisé seulement au déploiement |
 
-Le réseau sortant est limité au `worker`. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
+Seul le service `prices` a un réseau sortant. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
 
 ## 6. Cycle de vie d'une proposition
 
@@ -230,10 +230,14 @@ Ils sont exécutés comme sous-agents de Claude Code, avec une liste d'outils pr
 
 ## 11. Données de marché
 
-- Port `MarketDataProvider`, avec instrument, place de cotation, devise, horodatage, source et ajustements.
+- Port `MarketDataProvider`. Premier adaptateur : EODHD. Secours : cours saisis à la main.
+- Cours quotidiens en euros, tels que négociés, divisions à part. La séance du jour est ignorée tant qu'elle n'est pas terminée.
+- Seul le service `prices` sort vers Internet, avec le compte `ta_worker`, qui ne peut pas confirmer une cotation. Docker Compose ne limite pas cette sortie au seul domaine d'EODHD.
 - La correspondance entre ISIN et symbole est **confirmée une fois par l'utilisateur**.
 - Le prix affiché peut différer de celui de Trade Republic, car la place d'exécution n'est pas la même. L'écart est annoncé dans l'interface.
-- États de donnée : `FRESH`, `STALE`, `MISSING`, `UNCERTAIN`. Les trois derniers sont visibles et bloquent une proposition réelle.
+- États de donnée : `FRESH`, `STALE`, `MISSING`, `UNCERTAIN`. Les trois derniers sont visibles ; ils bloqueront une proposition réelle à partir du lot L4.
+- `UNCERTAIN` : variation de plus de 50 % en une séance parmi les dix dernières, clôture hors des bornes du jour, ou écart de plus de 25 % avec un prix payé par l'utilisateur. Ce sont des seuils de qualité des données, pas des limites de risque.
+- **Données fondamentales non fournies** : chez EODHD, elles commencent à 59,99 $ par mois.
 
 ## 12. Backtesting
 
