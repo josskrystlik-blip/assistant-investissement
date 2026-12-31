@@ -13,7 +13,7 @@ secrets:
 	git ls-files -z | xargs -0 uv run detect-secrets-hook --baseline .secrets.baseline
 test:
 	uv run pytest --cov
-	uv run coverage report --include='*/risk/*,*/decision/*,*/approval/*,*/execution/*' --fail-under=100
+	uv run coverage report --include='*/risk/*,*/decision/*,*/approval/*,*/execution/*,*/entrypoints/mcp/*' --fail-under=100
 audit:
 	uv export -q --frozen --no-emit-project -o /tmp/ta-requirements.txt
 	uv run pip-audit --disable-pip --require-hashes -r /tmp/ta-requirements.txt

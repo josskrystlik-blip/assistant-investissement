@@ -1,6 +1,6 @@
 # Backlog, planning et critères d'acceptation
 
-Statut : architecture validée le 31/12/2026. Lots L1 à L5 fusionnés. Lot L6 développé, en attente d'accord.
+Statut : architecture validée le 31/12/2026. Lots L1 à L5 fusionnés. Lot L6 approuvé. Lot L7 développé, en attente d'accord.
 
 ## 1. Ordre proposé
 
@@ -91,7 +91,8 @@ Entre J3 et J4, une période d'observation en simulation est nécessaire. **Sa d
 | Q-02 | Pouvez-vous fournir un export réel, nettoyé ? | Fin de L2 |
 | Q-03 | Compte ouvert en France ? Compte-titres seul, ou aussi PEA ? | L2 |
 | Q-04 | Sur quel ordinateur le système tournera-t-il ? Dispose-t-il de Docker et d'une clé d'accès (empreinte, visage ou clé physique) ? | L1, L5 |
-| Q-05 | Claude peut-il voir les montants réels ou seulement des pourcentages ? | L7 |
+| Q-05 | Claude peut-il voir les montants réels ou seulement des pourcentages ? | **Répondu le 31/12/2026** : pourcentages |
+| Q-11 | La quantité peut-elle être calculée par le code à partir d'une part visée ? | Hypothèse provisoire du lot L7 (ADR-041) |
 | Q-06 | Données gratuites au départ, ou EODHD à 19,99 $/mois ? | **Répondu le 31/12/2026** : EODHD, offre gratuite. À revoir avant l'usage réel |
 | Q-07 | Vos dix limites de risque (`docs/TRADING_RULES.md` §1) | Usage réel, pas la simulation |
 | Q-08 | Création d'un dépôt GitHub privé ? | L1 |

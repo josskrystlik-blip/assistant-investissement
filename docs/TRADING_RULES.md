@@ -77,9 +77,12 @@ Pour un instrument que vous n'avez jamais détenu, faites-le d'abord connaître,
 docker compose run --rm prices instrument-add CRYPTO BTC Bitcoin
 ```
 
+Claude propose autrement : il donne une part visée et le code calcule la quantité ([MCP_TOOLS.md](MCP_TOOLS.md) §3).
+
 ## 4. Ce que ces règles ne vérifient pas
 
 - Si Trade Republic propose l'instrument, accepte cette quantité ou ce type d'ordre : vérifiez dans l'application.
+- Si la quantité est entière : Trade Republic refuse les fractions de titre dans un ordre à cours limité. Seul le calcul à partir d'une part visée en tient compte.
 - Si un titre est éligible au PEA.
 - Les frais réels : `estimated_costs` est une estimation donnée par l'auteur de la proposition.
 - Les corrélations entre actifs, et l'exposition par pays ou par secteur.

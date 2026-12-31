@@ -87,7 +87,7 @@ src/trading_assistant/
   risk/  decision/  approval/  execution/  audit/
     (chaque module : domain/  application/  ports.py  adapters/)
   entrypoints/
-    read_mcp/  approval_mcp/  console/  dashboard/  worker/  cli/
+    mcp/  console/  dashboard/  worker/  cli/
 tests/  unit/  integration/  functional/  e2e/  security/
 migrations/   deploy/   docs/   .claude/agents/
 ```
@@ -96,8 +96,8 @@ migrations/   deploy/   docs/   .claude/agents/
 
 | Processus | Compte SQL | Droits |
 |---|---|---|
-| `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
-| `approval-mcp`, `decision` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
+| `read-mcp` | `ta_read` | Lecture ; IBAN et contreparties ne sont jamais importés, le serveur masque montants et quantités |
+| `approval-mcp`, `decision` | `ta_propose` | Lecture ; création de propositions ; rejet ; analyses au lot L8 |
 | `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; simulation, déclaration et rapprochement des ordres |
 | `worker` | `ta_worker` | Import, prix, actualités, expiration |
 | `dashboard` | `ta_read` | Lecture seule |
@@ -155,9 +155,9 @@ sequenceDiagram
   participant K as Coeur métier
   participant W as Console d'approbation
   participant T as App Trade Republic
-  C->>A: propose_order(analyses, instrument, sens, quantité, max)
+  C->>A: propose_order(instrument, sens, part visée, prix limite)
   A->>K: créer DRAFT
-  K->>K: contrôles de risque déterministes
+  K->>K: calcul de la quantité, puis contrôles de risque déterministes
   alt refus
     K-->>C: REJECTED et motifs
   else accepté

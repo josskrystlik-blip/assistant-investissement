@@ -47,7 +47,7 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-15 | Claude Code modifie le code de sécurité | Environnement de développement séparé de l'exploitation ; revue humaine ; tests de sécurité obligatoires | Moyen |
 | T-16 | Lecture de données par un canal annexe | Conteneurs et comptes séparés ; pas d'accès des agents aux fichiers de secrets | Moyen |
 
-**État au lot L6.** T-01 à T-05, T-08 et T-09 ont leur parade en place, essayée dans `test_approval_postgres.py`, `test_console.py` et `test_execution_postgres.py`. Confirmer ses limites demande désormais une signature. Risques qui restent, à accepter par écrit au lot L11 :
+**État au lot L7.** T-01 à T-05, T-08 et T-09 ont leur parade en place, essayée dans `test_approval_postgres.py`, `test_console.py`, `test_execution_postgres.py` et `test_mcp.py`. T-15 et T-16 sont réduites par le dossier `assistant/`, sans terminal ni fichiers. Confirmer ses limites demande désormais une signature. Risques qui restent, à accepter par écrit au lot L11 :
 
 - **Contrôle de la machine** : un programme qui dispose de Docker ou des fichiers de `deploy/secrets`, Claude Code compris, peut révoquer la clé et en inviter une autre, ou modifier la base en administrateur. Il ne doit donc pas avoir ces accès. La page d'accueil liste les clés, et le journal garde chaque invitation.
 - **Mot de passe de la console seul** : il permettrait d'écrire une fausse réponse en base, que `signatures-verify` détecte. La signature est aussi revérifiée avant toute simulation et avant chaque affichage de la fiche d'ordre.
@@ -55,12 +55,12 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 
 ## 5. Limite importante de Claude Code
 
-La documentation de Claude Code indique que ses règles de permission sur les commandes Bash **ne constituent pas une frontière de sécurité** et recommande un bac à sable au niveau du système. Une règle `deny` sera ajoutée en complément, mais la sécurité ne reposera pas dessus : elle reposera sur la séparation des conteneurs, les droits SQL et la signature WebAuthn.
+La documentation de Claude Code indique que ses règles de permission sur les commandes Bash **ne constituent pas une frontière de sécurité** et recommande un bac à sable au niveau du système. Une règle `deny` est ajoutée en complément (`assistant/.claude/settings.json`), mais la sécurité ne reposera pas dessus : elle reposera sur la séparation des conteneurs, les droits SQL et la signature WebAuthn.
 Source : [permissions Claude Code](https://code.claude.com/docs/en/permissions.md).
 
 ## 6. Données envoyées à Claude
 
-Les outils MCP de lecture transmettent des positions et des montants au modèle. Mesures : aucun IBAN, nom de contrepartie ou achat par carte n'est exposé aux agents, et un mode « pourcentages seulement » masque les montants. **Choix à confirmer par l'utilisateur** : montants réels ou pourcentages.
+Les outils MCP transmettent au modèle les noms des actifs, leur poids en pourcentage au dixième, les cours et les dates. Aucun montant, quantité, IBAN, contrepartie, virement ou achat par carte n'est exposé. Masquer n'est pas anonymiser : un petit portefeuille de titres entiers se laisse estimer à partir des poids et des cours.
 
 ## 7. Exigences non négociables
 

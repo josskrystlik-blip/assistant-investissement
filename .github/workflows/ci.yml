@@ -63,6 +63,14 @@ jobs:
       - run: "! docker compose run --rm -T portfolio passkey-invite"
       - run: docker compose run --rm -T portfolio paper-show --portfolio essai | grep "PORTEFEUILLE SIMULÉ"
       - run: docker compose run --rm -T portfolio reconcile --portfolio essai | grep "0 ordres"
+      - name: Les serveurs MCP répondent, chacun avec son compte, sans Internet
+        run: |
+          ask() { (cat tests/fixtures/mcp-session.jsonl; echo "$2"; sleep 8) | docker compose run --rm -T "$1"; }
+          ask read-mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_portfolio","arguments":{}}}' | grep '"portfolio":"essai"'
+          ask approval-mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_pending_orders","arguments":{}}}' | grep '"is_halted":false'
+          reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
+          if docker compose run --rm -T --entrypoint python read-mcp -c "$reach"; then exit 1; fi
+          if docker compose run --rm -T --entrypoint python approval-mcp -c "$reach"; then exit 1; fi
       - run: docker compose run --rm -T decision halt --reason essai | grep "Arrêt d'urgence actif"
       - run: docker compose run --rm -T decision propose - < tests/fixtures/proposition.json 2>&1 | grep "TRADING_HALTED"
       - run: docker compose run --rm -T portfolio signatures-verify
