@@ -1,6 +1,6 @@
 # Backlog, planning et critères d'acceptation
 
-Statut : architecture validée le 31/12/2026. Lot L1 développé, en attente d'accord.
+Statut : architecture validée le 31/12/2026. Lot L1 fusionné. Lot L2 développé, en attente d'accord.
 
 ## 1. Ordre proposé
 

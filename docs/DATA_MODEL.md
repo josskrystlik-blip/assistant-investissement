@@ -1,6 +1,6 @@
 # Modèle de données
 
-Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Seule `audit_log` existe à ce jour.
+Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Existent à ce jour : `audit_log` (L1) et les tables du portefeuille (L2).
 
 ## 1. Conventions
 
@@ -13,10 +13,12 @@ Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Seule `au
 
 ```mermaid
 erDiagram
-  PORTFOLIO ||--o{ TRANSACTION : contient
+  PORTFOLIO ||--o{ MOVEMENT : contient
   PORTFOLIO ||--o{ CONTROL_BALANCE : controle
-  IMPORT_BATCH ||--o{ TRANSACTION : apporte
-  INSTRUMENT ||--o{ TRANSACTION : concerne
+  CONTROL_BALANCE ||--o{ CONTROL_POSITION : detaille
+  IMPORT_BATCH ||--o{ MOVEMENT : apporte
+  MOVEMENT ||--o| QUALIFICATION : precisee_par
+  INSTRUMENT ||--o{ MOVEMENT : concerne
   INSTRUMENT ||--o{ INSTRUMENT_MAPPING : correspond
   INSTRUMENT ||--o{ PRICE_BAR : cote
   SOURCE_SNAPSHOT ||--o{ PRICE_BAR : justifie
@@ -33,20 +35,20 @@ erDiagram
   PROPOSAL ||--o{ PROPOSAL_EVENT : historise
   PROPOSAL ||--o| EXECUTION : aboutit
   EXECUTION ||--o{ RECONCILIATION : rapprochee
-  TRANSACTION ||--o| RECONCILIATION : prouve
+  MOVEMENT ||--o| RECONCILIATION : prouve
 ```
 
 ## 3. Tables principales
 
 | Table | Champs essentiels | Contraintes |
 |---|---|---|
-| `portfolio` | nom, `kind` (REAL, PAPER), devise | Un achat simulé ne touche jamais un portefeuille REAL |
-| `instrument` | classe (STOCK, ETF, CRYPTO, OTHER), ISIN, sigle, nom, devise | ISIN unique et valide ; sigle unique pour les cryptos |
+| `portfolio` | nom, `kind` (REAL, PAPER), format de fichier admis | Un achat simulé ne touche jamais un portefeuille REAL |
+| `instrument` | classe (STOCK, FUND, CRYPTO, BOND, DERIVATIVE, PRIVATE_FUND), symbole, nom | Symbole unique : ISIN valide, ou sigle pour les cryptos. FUND couvre les ETF, que l'export ne distingue pas |
 | `instrument_mapping` | fournisseur, symbole, place, confirmé le | Une seule correspondance active par fournisseur |
-| `import_batch` | empreinte du fichier, version de format, période, statut | Empreinte unique |
-| `transaction` | id externe, catégorie, type, quantité, prix, montant, frais, taxe, devise, taux | Unique (portefeuille, id externe, type) ; ajout seul |
-| `import_issue` | ligne, motif, résolution | Un problème bloquant ouvert interdit les propositions réelles |
-| `control_balance` | date, espèces, quantités saisies | Comparé aux valeurs reconstruites |
+| `import_batch` | empreinte du fichier, version de format, date, nombre de lignes | Empreinte unique par portefeuille |
+| `movement` | id externe, référence courte, compte, catégorie, type, quantité, prix, montant, frais, taxe, devise, taux, coût déclaré | Unique (portefeuille, id externe, catégorie, type) ; ajout seul |
+| `qualification` | mouvement, coût éventuel, note | Une réponse définitive par mouvement. Les points ouverts sont recalculés ; un seul interdit les propositions réelles |
+| `control_balance` | compte, date, espèces ; quantités dans `control_position` | Comparé sans tolérance aux valeurs reconstruites à la même date |
 | `source_snapshot` | fournisseur, obtenu le, valable au, empreinte du contenu | Immuable |
 | `price_bar` | instrument, place, intervalle, OHLCV, ajusté ou non | Unique (instrument, place, intervalle, date, source) |
 | `news_item` | titre, URL, publié le, vu le, source | URL canonique unique |
@@ -68,14 +70,14 @@ erDiagram
 Positions, prix de revient et espèces sont **recalculés** depuis les transactions. Une table de cache pourra être ajoutée, mais ne fera jamais foi.
 
 - **Quantité** : somme signée des quantités (achats, ventes, livraisons, migrations).
-- **Prix de revient** : coût moyen pondéré, frais inclus. C'est une convention d'affichage, pas un calcul fiscal.
-- **Espèces** : somme des montants, frais et taxes. Les signes exacts seront confirmés sur un export réel.
+- **Prix de revient** : coût moyen pondéré, frais et taxes d'achat inclus. Il reste « inconnu » tant qu'une entrée sans coût n'est pas qualifiée. C'est une convention d'affichage, pas un calcul fiscal.
+- **Espèces** : somme des montants, frais et taxes, tous signés, par compte et par devise. À confirmer sur un export de l'utilisateur.
 - **Performance** : pondérée par le temps (comparaison à un indice) et par les flux (résultat personnel).
 
 ## 5. Conservation
 
 | Donnée | Durée proposée |
 |---|---|
-| Fichier CSV d'origine | Supprimé après import réussi ; seule l'empreinte reste |
+| Fichier CSV d'origine | Jamais copié par l'outil, qui ne garde que son empreinte ; l'utilisateur supprime le sien |
 | Transactions, propositions, approbations, audit | Durée de vie du projet |
 | Prix et actualités | Tant qu'une analyse les cite |

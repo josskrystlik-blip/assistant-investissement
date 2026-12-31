@@ -45,7 +45,7 @@ Aucune clause trouvée ne vise nommément les robots ou le scraping, mais III.1.
 
 ### 4.1 Export CSV officiel (retenu)
 
-- Disponible depuis la mi-avril 2026. Chemin décrit par des outils tiers : profil ou réglages, puis Relevés, puis Export des transactions, choix des dates, Créer. Le libellé français exact reste à confirmer.
+- Disponible depuis la mi-avril 2026. Chemin décrit par des guides tiers : profil, relevés de compte, export des transactions, choix des dates, créer ([guide 1](https://smartkontoauszug.de/blog/trade-republic-csv-export), [guide 2](https://trade-checker.de/en/guides/trade-republic-csv-export)). Le libellé français exact reste à confirmer.
 - Colonnes observées dans un projet tiers sous licence MIT :
 
 ```
@@ -54,24 +54,29 @@ amount, fee, tax, currency, original_amount, original_currency, fx_rate, descrip
 transaction_id, counterparty_name, counterparty_iban, payment_reference, mcc_code
 ```
 
-- Catégories observées : `TRADING` (BUY, SELL), `CASH` (dividendes, intérêts, virements, carte, frais), `DELIVERY` (livraisons, migrations de titres).
+- Catégories observées : `TRADING` (BUY, SELL), `CASH` (dividendes, intérêts, virements, carte, frais), `DELIVERY` (livraisons, migrations de titres), `CORPORATE_ACTION` (divisions, échéances, scissions).
+- Signes observés : ce qui sort est négatif, pour les titres comme pour l'argent. `amount`, `fee` et `tax` s'additionnent.
+- `account_type` vaut `DEFAULT`, `JUNIOR` ou, d'après un guide tiers, `PEA`. Chaque compte est calculé séparément.
+- Sur une ligne `CASH`, `shares` rappelle la quantité détenue et n'est pas un mouvement. Sur un `SPLIT`, c'est le nombre de titres **ajoutés**.
 - Les titres portent leur ISIN dans `symbol` ; les cryptos portent un sigle, par exemple `ETH`.
 
 **Pièges connus**
 
 | Piège | Traitement prévu |
 |---|---|
-| Récompenses de staking sans type dédié, vues comme livraisons gratuites | File « à qualifier » : l'utilisateur confirme |
-| Dividende corrigé apparaissant en double | Règle de rapprochement et alerte |
-| Taux de change parfois absent | Ligne signalée incomplète, jamais estimée en silence |
-| Migrations de titres et opérations sur titres | Traitées comme mouvements liés, avec contrôle des quantités |
+| Récompenses de staking sans type dédié, vues comme livraisons gratuites | Quantité comptée, coût « inconnu » jusqu'à la réponse de l'utilisateur |
+| Dividende corrigé : ligne d'origine, contre-écriture négative, nouvelle ligne | Les trois sont comptées avec leur signe et s'annulent |
+| Taux de change parfois absent | Laissé vide, jamais estimé ; les espèces sont toujours dans la devise du compte |
+| Changement d'ISIN en deux lignes | Reliées si elles sont seules ce jour-là sur le compte ; sinon à qualifier |
 | Fichier réenregistré par un tableur | Refus si le format diffère |
 | Format modifiable sans préavis | Version de schéma, refus net des colonnes ou types inconnus |
 | Données personnelles (IBAN, commerces) | Supprimées à l'import, sauf ce qui sert au solde |
 
-**Contrôle d'exactitude** : l'export doit partir de l'ouverture du compte. Au premier import, l'utilisateur saisit le solde et les quantités affichés dans l'application ; tout écart bloque la mise en service.
+**Contrôle d'exactitude** : l'export doit partir de l'ouverture du compte. Au premier import, l'utilisateur saisit (`ta control`) le solde et les quantités affichés dans l'application ; tout écart bloque la mise en service.
 
-**Non vérifié** : aucun export réel de l'utilisateur n'a encore été examiné. C'est le premier point à lever.
+**Vérifié sur des exports publiés** : les six fichiers de test de Portfolio Performance (363 lignes, dont 339 dans une ancienne disposition des colonnes convertie pour l'essai) donnent les espèces et positions attendues par simple addition des colonnes. Ces fichiers sont sous licence EPL et ne sont pas copiés dans le dépôt.
+
+**Non vérifié** : aucun export de l'utilisateur n'a encore été examiné. L'ancienne disposition des colonnes est refusée. C'est le premier point à lever.
 
 ### 4.2 Open Banking (option différée)
 
@@ -114,19 +119,18 @@ Les capacités sont séparées en petites interfaces. Un adaptateur n'expose que
 | Capacité | Interface |
 |---|---|
 | Lire les transactions | `ReadsTransactions` |
-| Lire ou reconstruire les positions | `ReadsPositions` |
-| Lire ou reconstruire les liquidités | `ReadsCash` |
+| Reconstruire positions et liquidités | Aucune : le domaine les calcule de la même façon pour toutes les sources |
 | Lire les prix | `ReadsQuotes` (côté données de marché) |
 | Préparer un ordre | `PreparesOrders` |
 | Simuler l'exécution | `SimulatesExecution` |
 | Exécuter réellement | `ExecutesOrders` : **aucune implémentation** |
 
-Chaque adaptateur publie aussi `capabilities()` avec, pour chaque capacité, l'origine (`OFFICIAL`, `DERIVED`, `SIMULATED`), la fraîcheur et les classes d'actifs.
+Chaque adaptateur publie aussi `capabilities()` avec, pour chaque capacité, l'origine (`OFFICIAL`, `MANUAL`, puis `SIMULATED` au lot L6), la fraîcheur et les classes d'actifs.
 
 | Adaptateur | Transactions | Positions | Espèces | Préparation | Simulation | Exécution réelle |
 |---|---|---|---|---|---|---|
-| `TradeRepublicReadAdapter` (lit l'export officiel) | ✅ officiel | ✅ dérivé | ✅ dérivé | ❌ | ❌ | ❌ |
-| `CsvImportAdapter` (format canonique, saisie de secours) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `TradeRepublicReadAdapter` (lit l'export officiel) | ✅ officiel | calculées par le domaine | calculées par le domaine | ❌ | ❌ | ❌ |
+| `CsvImportAdapter` (saisie de secours) | ✅ manuel | calculées par le domaine | calculées par le domaine | ❌ | ❌ | ❌ |
 | `PaperTradingAdapter` | ✅ simulé | ✅ simulé | ✅ simulé | ✅ | ✅ | ❌ |
 | `TradeRepublicOrderAdapter` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ interface documentée, non codée, non enregistrable |
 
@@ -139,5 +143,6 @@ Une exécution ou une lecture automatisée ne sera étudiée que si Trade Republ
 ## 8. Autres sources
 
 - Export CSV : [mobiFlip, 17/04/2026](https://www.mobiflip.de/trade-republic-bekommt-neue-export-funktion-und-outbank-zieht-sofort-nach/), [forum Portfolio Performance](https://forum.portfolio-performance.info/t/import-trade-republic-csv-transaktionsexport/39126), [Blockpit](https://intercom.help/blockpit/en/articles/15452549-how-to-import-data-via-trade-republic-csv-file), [Waltio](https://help.waltio.com/en/articles/13744220-trade-republic-file)
+- Types et signes : tests et importateur de [Portfolio Performance](https://github.com/portfolio-performance/portfolio) (révision `74857b07`), [ticket 6114](https://github.com/portfolio-performance/portfolio/issues/6114)
 - Format : [trade-republic-importer-addon](https://github.com/blastik/trade-republic-importer-addon)
 - API privée : [pytr](https://github.com/pytr-org/pytr), [question sur les limites d'appels](https://github.com/pytr-org/pytr/issues/217)

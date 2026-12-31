@@ -19,3 +19,17 @@ class CurrencyMismatchError(AppError):
 
 class AuditIntegrityError(AppError):
     code = "AUDIT_INTEGRITY"
+
+
+class ImportRefusedError(AppError):
+    """Le fichier entier est refusé. Le message cite une ligne ou une colonne, jamais un contenu."""
+
+    code = "IMPORT_REFUSED"
+
+
+class LedgerError(AppError):
+    code = "LEDGER_INCONSISTENT"
+
+
+class PortfolioError(AppError):
+    code = "PORTFOLIO_REQUEST"
