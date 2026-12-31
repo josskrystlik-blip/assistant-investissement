@@ -42,5 +42,9 @@ jobs:
       - run: test "$(docker compose run --rm -T audit-verify)" = "0:$(printf '0%.0s' {1..64})"
       - run: docker compose run --rm -T import - --portfolio essai --create < tests/fixtures/export.csv
       - run: docker compose run --rm -T portfolio show --portfolio essai | grep "IE00BK5BQT80"
+      - run: docker compose run --rm -T portfolio listing-confirm ETH --manual
+      - run: docker compose run --rm -T prices prices-import - < tests/fixtures/prix.csv
+      - run: docker compose run --rm -T portfolio value --portfolio essai | grep "manual:ETH"
+      - run: docker compose run --rm -T prices prices-update 2>&1 | grep "clé EODHD absente"
       - if: failure()
         run: docker compose logs db

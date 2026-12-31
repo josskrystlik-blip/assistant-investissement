@@ -42,7 +42,7 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-10 | Fichier CSV piégé ou modifié | Taille et colonnes strictes, aucune formule exécutée, empreinte du fichier, import atomique, erreurs sans contenu du fichier (`test_portfolio_csv.py`) | Faible |
 | T-11 | Fuite de données personnelles | Minimisation à l'import, chiffrement du disque et des sauvegardes, masquage dans les journaux, rien d'exposé sur Internet | Moyen |
 | T-12 | Dépendance compromise | Versions et empreintes figées, audit en CI, réseau sortant limité | Moyen |
-| T-13 | Prix ancien ou faux | Horodatage, seuil d'ancienneté bloquant, contrôle de vraisemblance | Moyen avec une source gratuite |
+| T-13 | Prix ancien ou faux | Horodatage, seuil d'ancienneté, contrôle de vraisemblance, comparaison aux prix payés par l'utilisateur, cotation confirmée par lui | Moyen avec une source gratuite |
 | T-14 | Altération du journal | Ajout seul, chaînage SHA-256, copie régulière de la dernière empreinte hors du serveur | Faible |
 | T-15 | Claude Code modifie le code de sécurité | Environnement de développement séparé de l'exploitation ; revue humaine ; tests de sécurité obligatoires | Moyen |
 | T-16 | Lecture de données par un canal annexe | Conteneurs et comptes séparés ; pas d'accès des agents aux fichiers de secrets | Moyen |

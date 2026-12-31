@@ -33,3 +33,13 @@ class LedgerError(AppError):
 
 class PortfolioError(AppError):
     code = "PORTFOLIO_REQUEST"
+
+
+class MarketDataError(AppError):
+    """Échec d'un fournisseur ou demande invalide. Le message ne cite jamais l'adresse appelée."""
+
+    code = "MARKET_DATA"
+
+
+class QuotaExceededError(MarketDataError):
+    code = "MARKET_DATA_QUOTA"

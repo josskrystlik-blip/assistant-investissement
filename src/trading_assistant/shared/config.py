@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     db_user: str
     db_password: SecretStr | None = None
     db_password_file: Path | None = None
+    eodhd_token: SecretStr | None = None
+    eodhd_token_file: Path | None = None
 
     def database_url(self) -> URL:
         password = self.db_password.get_secret_value() if self.db_password else None
@@ -29,3 +31,9 @@ class Settings(BaseSettings):
             port=self.db_port,
             database=self.db_name,
         )
+
+    def eodhd_key(self) -> SecretStr | None:
+        """Clé du fournisseur de prix, ou rien si elle n'est pas configurée."""
+        if self.eodhd_token_file is not None:
+            return SecretStr(self.eodhd_token_file.read_text(encoding="utf-8").strip())
+        return self.eodhd_token

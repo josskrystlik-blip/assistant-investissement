@@ -37,7 +37,7 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 | REQ-019 | 5.1 | Positions, espèces et historique exacts | Portfolio | `portfolio/domain/ledger.py`, `control.py` | UNIT-011 `test_portfolio_ledger.py`, INT-014 `test_portfolio_postgres.py` | L2 | Implémentée | DATA_MODEL.md §4 |
 | REQ-020 | 16 | Actions, ETF et cryptos correctement représentés | Portfolio | `portfolio/domain/instrument.py` | UNIT-012 `test_portfolio_ledger.py`, INT-015 `test_portfolio_postgres.py` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §5 |
 | REQ-021 | 5.2 | Imports idempotents et atomiques | Portfolio | `portfolio/application/service.py`, migration 0002 | INT-016 `test_portfolio_postgres.py` | L2 | Vérifiée | ARCHITECTURE.md §8 |
-| REQ-022 | 5.1 | Valorisation, répartition et performance | Portfolio | `portfolio/domain/performance` | UNIT-013 | L3 | À faire | DATA_MODEL.md §4 |
+| REQ-022 | 5.1 | Valorisation, répartition et performance | Portfolio | `portfolio/domain/valuation.py`, `performance.py` | UNIT-013 `test_portfolio_value.py`, INT-053 `test_market_data_postgres.py` | L3 | Implémentée | DATA_MODEL.md §4 |
 | REQ-023 | 2, 5.1 | Suivi et réconciliation des opérations | Execution | `execution/application/reconcile` | INT-017, E2E-001 | L6 | À faire | ARCHITECTURE.md §8 |
 | REQ-024 | 4 | Simulation des ordres | Execution | `PaperTradingAdapter` | UNIT-014, FUNC-001 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
 | REQ-025 | 4 | Exécution réelle par l'humain dans l'application | Execution | fiche d'ordre | FUNC-002 | L6 | À faire | ARCHITECTURE.md §7 |
@@ -46,9 +46,9 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-026 | 2, 5.1 | Prix, historique, volumes, indicateurs | Market Data | `market_data/` | UNIT-020, INT-020 | L3 | À faire | ARCHITECTURE.md §11 |
-| REQ-027 | 5.1 | Données fondamentales | Market Data | `market_data/` | INT-021 | L3 | À faire | ARCHITECTURE.md §11 |
-| REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | état de donnée | UNIT-021, FUNC-003 | L3 | À faire | ARCHITECTURE.md §11 |
+| REQ-026 | 2, 5.1 | Prix, historique, volumes, indicateurs | Market Data | `market_data/`, migration 0003 | UNIT-020, INT-020 `test_market_data.py`, INT-051 à INT-053 `test_market_data_postgres.py` | L3 | Implémentée | ARCHITECTURE.md §11 |
+| REQ-027 | 5.1 | Données fondamentales | Market Data | aucun : abonnement payant requis | INT-021 | À planifier | À faire | ARCHITECTURE.md §11 |
+| REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | `shared/data_state.py`, `market_data/domain/prices.py` | UNIT-021 `test_market_data.py` ; blocage des propositions : FUNC-003 au lot L4 | L3 | En cours | ARCHITECTURE.md §11 |
 | REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` | INT-022 | L8 | À faire | ARCHITECTURE.md §2 |
 | REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals` | FUNC-004 | L10 | À faire | ARCHITECTURE.md §2 |
 | REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain` | UNIT-022 | L10 | À faire | ARCHITECTURE.md §12 |

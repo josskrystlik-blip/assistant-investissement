@@ -20,10 +20,13 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-014 | Journal chaîné par SHA-256 | Altération détectable | Table simple : modification invisible. |
 | ADR-015 | Déploiement local par défaut | Aucune exposition sur Internet | Serveur distant : possible plus tard, après étude. |
 | ADR-016 | Suppression des IBAN, contreparties, commerces et descriptions à l'import. Date et montant des paiements par carte restent, car le solde en dépend | Inutiles à l'analyse, sensibles | Tout conserver : risque sans bénéfice. |
-| ADR-017 | `yfinance` au départ, derrière une interface | Gratuit pour construire et simuler | EODHD dès le début : 19,99 $/mois. À décider avant tout usage réel. |
+| ADR-017 | EODHD derrière une interface, offre gratuite au départ (choix de l'utilisateur, 31/12/2026) | Usage personnel et stockage privé admis par ses conditions | `yfinance`, recommandé à tort dans une première version : les conditions de Yahoo interdisent l'accès automatisé sans accord, et cet outil se fait passer pour un navigateur. Limites acceptées : 20 appels par jour et un an d'historique. |
 | ADR-018 | Un portefeuille n'accepte qu'un seul format de fichier | La même opération saisie à la main puis exportée serait comptée deux fois | Mélange avec rapprochement : risque d'erreur silencieuse. |
 | ADR-019 | Un type inconnu dans une catégorie connue est compté selon ses signes et bloque jusqu'à réponse de l'utilisateur | Le format n'est pas documenté : un refus total rendrait l'outil inutilisable au premier type rare | Refus du fichier : gardé pour une catégorie, une colonne ou une valeur inattendue. |
 | ADR-020 | Points à qualifier et blocages recalculés, seules les réponses sont stockées | Une règle corrigée s'applique à tout l'historique | Table `import_issue` : états périmés possibles. |
+| ADR-021 | Seules les cotations en euros sont admises | Aucun taux de change à trouver ni à dater | Conversion : une source et une erreur possible de plus. Un instrument sans cotation en euros se suit à la main. |
+| ADR-022 | Cours conservés tels que négociés, avec les divisions à part | Un cours ajusté change rétroactivement et ne correspond pas aux quantités détenues | Cours ajustés du fournisseur : historique instable. |
+| ADR-023 | Une performance incomplète n'est pas affichée | Un cours manquant ou un point à qualifier fausserait le résultat sans le montrer | Interpolation : valeur inventée. |
 
 ## Écarts avec la demande initiale
 

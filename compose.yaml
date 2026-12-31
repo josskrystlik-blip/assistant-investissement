@@ -50,7 +50,19 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_worker, TA_DB_PASSWORD_FILE: /run/secrets/ta_worker }
     secrets: [ta_worker]
 
-  # Réponses humaines et consultation : show, qualify, control.
+  # Seul service relié à Internet : listing-search et prices-update appellent EODHD.
+  prices:
+    <<: *app
+    entrypoint: [ta]
+    environment:
+      TA_DB_HOST: db
+      TA_DB_USER: ta_worker
+      TA_DB_PASSWORD_FILE: /run/secrets/ta_worker
+      TA_EODHD_TOKEN_FILE: /run/secrets/eodhd_token
+    secrets: [ta_worker, eodhd_token]
+    networks: [internal, outbound]
+
+  # Réponses humaines et consultation : show, qualify, control, listing-confirm, value...
   portfolio:
     <<: *app
     entrypoint: [ta]
@@ -60,6 +72,7 @@ services:
 networks:
   internal:
     internal: true # aucune sortie vers Internet
+  outbound: {}
 
 volumes:
   db-data:
@@ -71,3 +84,4 @@ secrets:
   ta_propose: { file: ./deploy/secrets/ta_propose }
   ta_approve: { file: ./deploy/secrets/ta_approve }
   ta_worker: { file: ./deploy/secrets/ta_worker }
+  eodhd_token: { file: ./deploy/secrets/eodhd_token }

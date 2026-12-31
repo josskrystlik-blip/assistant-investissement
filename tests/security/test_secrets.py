@@ -33,13 +33,14 @@ def test_sensitive_values_are_masked(output: io.StringIO) -> None:
         nested={"api_key": "x-cle", "list": [{"db_password": "x-mdp"}]},
         text="compte DE89 3704 0044 0532 0130 00",
         url="postgresql://ta:x-url@db/x",
+        call="GET https://x.test/eod?from=1&api_token=x-jeton&fmt=json",
         shipping="visible",
         opinion="visible",
         count=3,
         cause=ValueError("FR7612345678901234567890123"),
     )
     line = json.loads(output.getvalue())
-    for secret in ("1234", "x-iban", "x-cle", "x-mdp", "FR76", "DE89", "0532", "x-url"):
+    for secret in ("1234", "x-iban", "x-cle", "x-mdp", "FR76", "DE89", "0532", "x-url", "x-jeton"):
         assert secret not in output.getvalue()
     assert line["pin"] == MASK
     assert line["count"] == 3
@@ -56,7 +57,10 @@ def test_exceptions_are_masked_too(output: io.StringIO) -> None:
 
 
 def test_no_trade_republic_credential_in_the_settings() -> None:
-    allowed = {"db_host", "db_port", "db_name", "db_user", "db_password", "db_password_file"}
+    allowed = {"db_host", "db_port", "db_name", "db_user", "db_password", "db_password_file"} | {
+        "eodhd_token",
+        "eodhd_token_file",
+    }
     assert set(Settings.model_fields) == allowed
 
 

@@ -1,11 +1,10 @@
-"""Commandes locales d'administration : journal d'audit et portefeuille. Voir `ta --help`."""
+"""Commandes locales d'administration : journal d'audit, portefeuille et prix. Voir `ta --help`."""
 
 import argparse
 import re
 import sys
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from pathlib import Path
 
 import structlog
 from sqlalchemy import Connection, create_engine
@@ -14,6 +13,7 @@ from sqlalchemy.exc import DBAPIError
 from trading_assistant.audit.adapters.postgres import PostgresAuditStore
 from trading_assistant.audit.application.service import AuditLog
 from trading_assistant.audit.domain.chain import ChainHead
+from trading_assistant.entrypoints.cli import market
 from trading_assistant.portfolio.adapters.manual_csv import CsvImportAdapter
 from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.adapters.trade_republic import TradeRepublicReadAdapter
@@ -86,8 +86,7 @@ def _audit_verify(connection: Connection, arguments: argparse.Namespace) -> int:
 
 
 def _import(connection: Connection, arguments: argparse.Namespace) -> int:
-    from_stdin = arguments.file == "-"
-    content = sys.stdin.buffer.read() if from_stdin else Path(arguments.file).read_bytes()
+    content = market.read_input(arguments.file)
     adapter = _ADAPTERS[arguments.format]()
     service = _service(connection)
     if arguments.create:
@@ -197,6 +196,7 @@ def _parser() -> argparse.ArgumentParser:
 
     for command in (load, show, qualify, control):
         command.add_argument("--portfolio", required=True, help="nom du portefeuille")
+    market.add_commands(commands)
     return parser
 
 

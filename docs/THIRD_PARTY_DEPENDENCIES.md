@@ -29,7 +29,6 @@ Mise à jour : 31/12/2026, lot L1. Une dépendance n'est installée qu'au lot qu
 | numpy | 2.6.0 | BSD-3 et autres permissives | Calcul des indicateurs |
 | streamlit | 1.69.0 | Apache-2.0 | Tableau de bord en lecture seule |
 | httpx | 0.29.0 | BSD-3 | Appels aux fournisseurs de données |
-| yfinance | 1.9.0 | Apache-2.0 | Premier fournisseur de prix, remplaçable |
 | exchange-calendars | 4.13.5 | Apache-2.0 | Jours et heures d'ouverture des marchés |
 | structlog | 26.1.0 | MIT ou Apache-2.0 | Journaux structurés et masquage des secrets |
 
@@ -78,10 +77,10 @@ Mise à jour : 31/12/2026, lot L1. Une dépendance n'est installée qu'au lot qu
 
 | Service | Usage | Coût relevé | Données transmises |
 |---|---|---|---|
-| Yahoo Finance via yfinance | Prix quotidiens au démarrage | Gratuit, usage personnel, sans garantie | Symboles consultés |
+| EODHD | Cours quotidiens | Offre gratuite : 20 appels par jour, un an d'historique. Usage personnel seulement | Symboles consultés, adresse IP, compte du fournisseur. Jamais de quantité ni de montant |
 | EODHD | Alternative payante pour les prix historiques mondiaux | 19,99 $/mois (offre historique) ; offre gratuite limitée à 20 appels/jour et 1 an | Symboles et clé d'API |
 | CoinGecko | Candidat pour les cryptomonnaies | **Non vérifié** : page de tarifs inaccessible pendant l'étude | Identifiants d'actifs |
 
 Les symboles consultés révèlent la composition du portefeuille au fournisseur, mais ni les quantités ni les montants ne sont envoyés.
 
-Sources : [tarifs EODHD](https://eodhd.com/pricing?via=ben), [README yfinance](https://raw.githubusercontent.com/ranaroussi/yfinance/main/README.md), pages PyPI de chaque paquet.
+Sources : [tarifs EODHD](https://eodhd.com/pricing?via=ben), pages PyPI de chaque paquet.
