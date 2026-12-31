@@ -3,6 +3,7 @@
 ## 0.1.0 (non publié)
 
 ### Ajouté
+- Lot L4 : profil de risque versionné, moteur de règles R-00 à R-13, propositions au contenu figé, transitions contrôlées par le code et par la base, expiration ; commandes `ta risk-set`, `risk-show`, `instrument-add`, `propose`, `proposals`, `proposal-show`, `proposal-reject`, `proposal-cancel` et `proposals-expire`.
 - Lot L3 : cours quotidiens EODHD ou saisis à la main, cotation confirmée par l'utilisateur, état des données, valorisation, répartition, performance pondérée par le temps et par les flux, indicateurs techniques ; commandes `ta listing-search`, `listing-confirm`, `prices-update`, `prices-import`, `value`, `performance` et `indicators`.
 - Lot L2 : import de l'export officiel et format de secours, positions, prix de revient, espèces par compte, points à qualifier, contrôle face aux valeurs de l'application ; commandes `ta import`, `show`, `qualify` et `control`.
 - Documents d'audit, de faisabilité et d'architecture (phases 0 à 2).

@@ -58,8 +58,8 @@ Il n'existe **aucune flèche du backend vers Trade Republic**.
 | `news` | Collecte, horodatage, déduplication, sources | Interpréter |
 | `strategy` | Stratégies isolées, signaux, backtests | Accéder au portefeuille réel en écriture |
 | `risk` | Règles déterministes, limites, verdict motivé | Appeler un LLM |
-| `decision` | Consolider analyses et signaux, construire la proposition | Contourner `risk` |
-| `approval` | États, empreinte, passkey, expiration, historique | Exécuter |
+| `decision` | Construire la proposition, la soumettre à `risk`, tenir ses états, son empreinte et son expiration | Contourner `risk` |
+| `approval` | Passkey, défi, signature, approbation | Exécuter |
 | `execution` | Simulation, fiche d'ordre, suivi, réconciliation | Se connecter au courtier |
 | `audit` | Journal chaîné en ajout seul | Modifier ou supprimer |
 | `shared` | Montants, quantités, horloge, erreurs, identifiants | Contenir des règles métier |
@@ -97,7 +97,7 @@ migrations/   deploy/   docs/   .claude/agents/
 | Processus | Compte SQL | Droits |
 |---|---|---|
 | `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
-| `approval-mcp` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
+| `approval-mcp`, `decision` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
 | `console` | `ta_approve` | Lecture ; enregistrement des approbations ; déclaration d'exécution |
 | `worker` | `ta_worker` | Import, prix, actualités, expiration, simulation, réconciliation |
 | `dashboard` | `ta_read` | Lecture seule |
@@ -129,7 +129,7 @@ stateDiagram-v2
 ```
 
 - Toute transition absente du schéma est refusée par le domaine **et** par la base.
-- **Le contenu est immuable dès `PENDING_APPROVAL`.** Pour changer un paramètre, on annule et on crée une nouvelle proposition liée à l'ancienne.
+- **Le contenu est immuable dès sa création.** L'état se lit dans `proposal_event`, en ajout seul. Pour changer un paramètre, on annule et on crée une nouvelle proposition liée à l'ancienne.
 - `EXECUTED` précise toujours sa preuve : `SIMULATED`, `DECLARED` (l'utilisateur dit avoir passé l'ordre) ou `RECONCILED` (retrouvé dans l'export).
 - Une exécution retrouvée après expiration crée un **écart à traiter** ; l'état n'est pas réécrit.
 
@@ -208,12 +208,13 @@ Fonction pure : `(proposition, portefeuille, prix, paramètres, horloge) → ver
 
 | Règle | Contrôle |
 |---|---|
+| R-00 | Profil confirmé, hors simulation |
 | R-01 | Montant maximum par opération |
 | R-02 | Exposition maximum par actif |
 | R-03 | Exposition maximum par catégorie |
 | R-04 | Concentration (part des plus grandes lignes) |
 | R-05 | Liquidités minimales après l'opération |
-| R-06 | Perte maximale tolérée |
+| R-06 | Perte maximale tolérée : baisse actuelle depuis le plus haut |
 | R-07 | Limite de volatilité |
 | R-08 | Durée de validité |
 | R-09 | Quantité vendue inférieure ou égale à la quantité libre |
@@ -222,7 +223,9 @@ Fonction pure : `(proposition, portefeuille, prix, paramètres, horloge) → ver
 | R-12 | Instrument connu et correspondance confirmée |
 | R-13 | Doublon : même instrument et même sens déjà en attente |
 
-**Aucune valeur n'est proposée comme adaptée à l'utilisateur.** Le profil de risque a un statut `PLACEHOLDER` ou `CONFIRMED`. Avec un profil `PLACEHOLDER`, seul le mode simulation fonctionne. Un paramètre absent entraîne un refus.
+**Aucune valeur n'est proposée comme adaptée à l'utilisateur.** Le profil de risque a un statut `PLACEHOLDER` ou `CONFIRMED`. Avec un profil `PLACEHOLDER`, seul le mode simulation fonctionne. Un paramètre absent entraîne un refus. Le détail de chaque calcul est dans `TRADING_RULES.md`.
+
+Le moteur ne reçoit aucun avis d'agent : `evaluate` prend l'opération, le profil et des faits. L'avis des agents est conservé avec la proposition, pour l'utilisateur.
 
 ## 10. Agents
 

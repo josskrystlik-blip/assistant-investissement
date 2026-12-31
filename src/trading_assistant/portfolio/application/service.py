@@ -12,6 +12,7 @@ from trading_assistant.portfolio.domain.control import (
     blockers,
     compare,
 )
+from trading_assistant.portfolio.domain.instrument import Instrument
 from trading_assistant.portfolio.domain.ledger import (
     IssueCode,
     Qualification,
@@ -115,6 +116,16 @@ class PortfolioService:
             },
         )
         return ImportResult(False, len(received), len(added), missing)
+
+    def add_instrument(self, instrument: Instrument) -> None:
+        """Fait connaître un instrument jamais détenu, pour pouvoir suivre son cours."""
+        self._store.lock()
+        self._store.add_instrument(instrument)
+        self._audit.record(
+            self._actor,
+            "INSTRUMENT_ADDED",
+            {"symbol": instrument.symbol, "asset_class": instrument.asset_class.value},
+        )
 
     def view(self, name: str) -> PortfolioView:
         portfolio = self._get(name)

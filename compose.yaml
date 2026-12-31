@@ -62,7 +62,14 @@ services:
     secrets: [ta_worker, eodhd_token]
     networks: [internal, outbound]
 
-  # Réponses humaines et consultation : show, qualify, control, listing-confirm, value...
+  # Propositions soumises aux règles de risque. Ce compte ne peut ni approuver ni changer une limite.
+  decision:
+    <<: *app
+    entrypoint: [ta]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_propose, TA_DB_PASSWORD_FILE: /run/secrets/ta_propose }
+    secrets: [ta_propose]
+
+  # Réponses humaines et consultation : show, qualify, control, listing-confirm, risk-set...
   portfolio:
     <<: *app
     entrypoint: [ta]

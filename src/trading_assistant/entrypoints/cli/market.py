@@ -26,10 +26,10 @@ from trading_assistant.shared.errors import MarketDataError
 _CLOCK = SystemClock()
 _PAST = "Résultats passés : ils ne garantissent rien pour l'avenir."
 
-type _Commands = argparse._SubParsersAction[argparse.ArgumentParser]
+type Commands = argparse._SubParsersAction[argparse.ArgumentParser]
 
 
-def _write(*lines: str) -> None:
+def write(*lines: str) -> None:
     sys.stdout.write("".join(f"{line}\n" for line in lines))
 
 
@@ -57,9 +57,9 @@ def _provider() -> EodhdProvider:
 def _search(connection: Connection, arguments: argparse.Namespace) -> int:
     found = _service(connection).search(arguments.symbol, _provider())
     if not found:
-        _write("Aucune cotation trouvée. Voir le suivi manuel dans docs/PRICES_GUIDE.md.")
+        write("Aucune cotation trouvée. Voir le suivi manuel dans docs/PRICES_GUIDE.md.")
         return 0
-    _write(*(f"{c.provider_symbol} | {c.currency} | {c.name}" for c in found))
+    write(*(f"{c.provider_symbol} | {c.currency} | {c.name}" for c in found))
     return 0
 
 
@@ -68,34 +68,34 @@ def _confirm(connection: Connection, arguments: argparse.Namespace) -> int:
     listing = _service(connection).confirm(
         arguments.symbol, provider, arguments.provider_symbol or ""
     )
-    _write(f"{listing.symbol} est suivi par {listing.provider}:{listing.provider_symbol}.")
+    write(f"{listing.symbol} est suivi par {listing.provider}:{listing.provider_symbol}.")
     return 0
 
 
 def _update(connection: Connection, _arguments: argparse.Namespace) -> int:
     results = _service(connection).update(_provider())
     if not results:
-        _write("Aucune cotation confirmée.")
+        write("Aucune cotation confirmée.")
     for result in results:
         details = [f"{result.new_bars} séances ajoutées", f"dernière : {result.last_day}"]
         if result.is_limited:
             details.append("historique raccourci par l'abonnement")
         if result.error:
             details.append(f"ÉCHEC : {result.error}")
-        _write(f"{result.symbol} | " + " | ".join(details))
+        write(f"{result.symbol} | " + " | ".join(details))
     return 1 if any(result.error for result in results) else 0
 
 
 def _enter(connection: Connection, arguments: argparse.Namespace) -> int:
     count = _service(connection).import_manual(read_prices(read_input(arguments.file)))
-    _write(f"{count} cours ajoutés ou corrigés.")
+    write(f"{count} cours ajoutés ou corrigés.")
     return 0
 
 
 def _value(connection: Connection, arguments: argparse.Namespace) -> int:
     valuation = _reporting(connection).valuation(arguments.portfolio)
     for item in valuation.positions:
-        _write(
+        write(
             f"{item.position.account} | {item.position.instrument.symbol}"
             f" | {item.position.instrument.name} | {item.position.quantity}"
             f" | cours {_or_unknown(item.price)} du {_or_unknown(item.price_day)}"
@@ -103,13 +103,13 @@ def _value(connection: Connection, arguments: argparse.Namespace) -> int:
             f" | valeur {_or_unknown(item.value)} | plus-value latente {_or_unknown(item.gain)}"
             f" | {_percent(item.weight)}"
         )
-    _write(f"Espèces : {valuation.cash}")
-    _write(f"Total : {valuation.total}")
+    write(f"Espèces : {valuation.cash}")
+    write(f"Total : {valuation.total}")
     if not valuation.is_complete:
-        _write(f"TOTAL INCOMPLET, sans prix pour : {', '.join(valuation.unpriced)}")
+        write(f"TOTAL INCOMPLET, sans prix pour : {', '.join(valuation.unpriced)}")
     parts = (f"{name} {_percent(weight)}" for name, weight in valuation.allocation.items())
-    _write("Répartition : " + ", ".join(parts))
-    _write("Ces cours de clôture peuvent différer de ceux de Trade Republic.")
+    write("Répartition : " + ", ".join(parts))
+    write("Ces cours de clôture peuvent différer de ceux de Trade Republic.")
     return 0
 
 
@@ -119,9 +119,9 @@ def _performance(connection: Connection, arguments: argparse.Namespace) -> int:
     )
     for result in results:
         if isinstance(result, Unavailable):
-            _write(f"{result.scope} : non calculable ({' ; '.join(result.reasons)})")
+            write(f"{result.scope} : non calculable ({' ; '.join(result.reasons)})")
             continue
-        _write(
+        write(
             f"{result.scope} du {result.start} au {result.end}",
             f"  valeur {result.start_value} puis {result.end_value}",
             f"  apports nets {result.net_flows}, gain {result.gain}",
@@ -130,7 +130,7 @@ def _performance(connection: Connection, arguments: argparse.Namespace) -> int:
             f"  pondérée par les flux, par an : {_percent(result.money_weighted)}",
             f"  plus forte baisse {_percent(result.max_drawdown)}",
         )
-    _write(_PAST)
+    write(_PAST)
     return 0
 
 
@@ -141,7 +141,7 @@ def _indicators(connection: Connection, arguments: argparse.Namespace) -> int:
     found = series[arguments.symbol]
     result = compute(found)
     state = found.state(_CLOCK.now().date())
-    _write(
+    write(
         f"{arguments.symbol} | {found.listing.provider}:{found.listing.provider_symbol}"
         f" | {result.bar_count} séances | dernière : {_or_unknown(found.last_day)} | {state}",
         f"Clôture {_number(result.close)}",
@@ -171,7 +171,7 @@ def _percent(value: object) -> str:
     return "non calculé" if value is None else f"{float(str(value)) * 100:.2f} %"
 
 
-def add_commands(commands: _Commands) -> None:
+def add_commands(commands: Commands) -> None:
     search = commands.add_parser("listing-search", help="chercher les cotations d'un instrument")
     search.add_argument("symbol", help="ISIN ou sigle")
     search.set_defaults(run=_search)

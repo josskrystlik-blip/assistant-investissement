@@ -27,6 +27,11 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-021 | Seules les cotations en euros sont admises | Aucun taux de change à trouver ni à dater | Conversion : une source et une erreur possible de plus. Un instrument sans cotation en euros se suit à la main. |
 | ADR-022 | Cours conservés tels que négociés, avec les divisions à part | Un cours ajusté change rétroactivement et ne correspond pas aux quantités détenues | Cours ajustés du fournisseur : historique instable. |
 | ADR-023 | Une performance incomplète n'est pas affichée | Un cours manquant ou un point à qualifier fausserait le résultat sans le montrer | Interpolation : valeur inventée. |
+| ADR-024 | Ordres à cours limité seulement | Sans limite, aucun montant maximum ne peut être garanti | Ordre au marché : le montant réel ne se connaît qu'après coup. |
+| ADR-025 | Contenu d'une proposition figé dès sa création, état déduit d'un journal d'événements | Aucune ligne à modifier, donc aucun droit de modification à accorder | Colonne d'état modifiable : à protéger en permanence. |
+| ADR-026 | Les règles d'exposition, de liquidités, de baisse et de volatilité ne s'appliquent pas aux ventes | Les appliquer empêcherait de réduire le risque | Règles identiques dans les deux sens : ventes bloquées au pire moment. |
+| ADR-027 | La base refuse toute approbation jusqu'au lot L5 | Aucune approbation sans signature, même par erreur de code | Contrôle dans le seul code Python. |
+| ADR-028 | Écart de prix (R-11) et âge du portefeuille (R-10) ajoutés aux huit paramètres demandés | Ces contrôles ont besoin d'une limite, et le projet interdit d'en inventer une | Constantes dans le code : valeurs choisies à la place de l'utilisateur. |
 
 ## Écarts avec la demande initiale
 

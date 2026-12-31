@@ -47,6 +47,8 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-15 | Claude Code modifie le code de sécurité | Environnement de développement séparé de l'exploitation ; revue humaine ; tests de sécurité obligatoires | Moyen |
 | T-16 | Lecture de données par un canal annexe | Conteneurs et comptes séparés ; pas d'accès des agents aux fichiers de secrets | Moyen |
 
+Depuis le lot L4, la base refuse aussi toute approbation tant que la signature n'existe pas. **Limite connue** : `risk-set --confirm` se protège par le compte SQL, pas par une passkey. Un programme qui a accès à Docker sur la machine, Claude Code compris, pourrait donc enregistrer un profil. À fermer au lot L5, avec la console.
+
 ## 5. Limite importante de Claude Code
 
 La documentation de Claude Code indique que ses règles de permission sur les commandes Bash **ne constituent pas une frontière de sécurité** et recommande un bac à sable au niveau du système. Une règle `deny` sera ajoutée en complément, mais la sécurité ne reposera pas dessus : elle reposera sur la séparation des conteneurs, les droits SQL et la signature WebAuthn.

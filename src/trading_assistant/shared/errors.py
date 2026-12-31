@@ -43,3 +43,15 @@ class MarketDataError(AppError):
 
 class QuotaExceededError(MarketDataError):
     code = "MARKET_DATA_QUOTA"
+
+
+class RiskProfileError(AppError):
+    code = "RISK_PROFILE"
+
+
+class ProposalError(AppError):
+    code = "PROPOSAL_REQUEST"
+
+
+class ForbiddenTransitionError(ProposalError):
+    code = "PROPOSAL_TRANSITION"

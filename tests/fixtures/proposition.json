@@ -1,0 +1,19 @@
+{
+  "portfolio": "principal",
+  "mode": "PAPER",
+  "side": "BUY",
+  "symbol": "ETH",
+  "quantity": "0.01",
+  "limit_price": "2500",
+  "max_amount": "26",
+  "estimated_costs": "1",
+  "valid_minutes": 60,
+  "justification": {
+    "summary": "Exemple fictif, sans valeur de conseil.",
+    "risks": ["Le cours peut baisser."],
+    "assumptions": ["Frais d'un euro."],
+    "opinions": [
+      { "agent": "market_analyst", "stance": "FAVORABLE", "summary": "Exemple." }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L4. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -13,16 +13,16 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 |---|---|---|---|---|---|---|---|---|
 | REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/` | SEC-001, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
 | REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/` | SEC-002, SEC-003 | L5, L7 | À faire | SECURITY_INITIAL_ASSESSMENT.md §4 |
-| REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `decision/domain/proposal` | UNIT-001 | L4 | À faire | ARCHITECTURE.md §7 |
-| REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `approval/domain/digest` | UNIT-002, SEC-004 | L5 | À faire | ARCHITECTURE.md §6 |
+| REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `risk/domain/operation.py`, `decision/domain/proposal.py` | UNIT-001 `test_proposal.py`, `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §3 |
+| REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `decision/domain/proposal.py` (empreinte) ; signature au lot L5 | UNIT-002 `test_proposal.py` ; SEC-004 à venir | L5 | En cours | ARCHITECTURE.md §6 |
 | REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | `execution/ports` | SEC-005 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
-| REQ-006 | 7 | États contrôlés, aucune transition non prévue | Approval | `approval/domain/state` | UNIT-003, INT-001 | L4 | À faire | ARCHITECTURE.md §6 |
-| REQ-007 | 7 | Proposition approuvée non modifiable | Approval | déclencheur SQL | INT-002, SEC-004 | L4 | À faire | DATA_MODEL.md §3 |
+| REQ-006 | 7 | États contrôlés, aucune transition non prévue | Decision | `decision/domain/state.py`, migration 0004 | UNIT-003 `test_proposal.py`, INT-001 `test_decision_postgres.py` | L4 | Vérifiée | ARCHITECTURE.md §6 |
+| REQ-007 | 7 | Proposition approuvée non modifiable | Decision | migration 0004, ajout seul | INT-002 `test_decision_postgres.py`, `test_portfolio_postgres.py` ; SEC-004 au lot L5 | L4 | Implémentée | DATA_MODEL.md §3 |
 | REQ-008 | 8 | Utilisateur authentifié par une action explicite sur une interface de confiance | Approval | `entrypoints/console` | SEC-006, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
 | REQ-009 | 8 | Approbation liée cryptographiquement à la proposition exacte | Approval | `approval/adapters/webauthn` | SEC-007 | L5 | À faire | ARCHITECTURE.md §7 |
 | REQ-010 | 8 | Protection contre le rejeu | Approval | `approval_challenge` | SEC-008 | L5 | À faire | DATA_MODEL.md §3 |
-| REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | contrainte unique, R-13 | SEC-009, UNIT-004 | L5 | À faire | DATA_MODEL.md §3 |
-| REQ-012 | 5.1, 7 | Expiration des propositions | Approval | `approval/application/expire` | UNIT-005, INT-003 | L5 | À faire | ARCHITECTURE.md §6 |
+| REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | R-13 ; unicité de l'approbation au lot L5 | UNIT-004 `test_risk.py`, `test_decision_postgres.py` ; SEC-009 à venir | L5 | En cours | DATA_MODEL.md §3 |
+| REQ-012 | 5.1, 7 | Expiration des propositions | Decision | `decision/application/service.py` ; passage automatique à venir | UNIT-005, INT-003 `test_decision_postgres.py` | L5 | En cours | ARCHITECTURE.md §6 |
 | REQ-013 | 5.1 | Historique des validations | Approval | `proposal_event` | INT-004 | L5 | À faire | DATA_MODEL.md §3 |
 | REQ-014 | 11 | Aucune double exécution d'une proposition | Execution | contrainte unique `execution` | SEC-010 | L6 | À faire | DATA_MODEL.md §3 |
 
@@ -48,7 +48,7 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 |---|---|---|---|---|---|---|---|---|
 | REQ-026 | 2, 5.1 | Prix, historique, volumes, indicateurs | Market Data | `market_data/`, migration 0003 | UNIT-020, INT-020 `test_market_data.py`, INT-051 à INT-053 `test_market_data_postgres.py` | L3 | Implémentée | ARCHITECTURE.md §11 |
 | REQ-027 | 5.1 | Données fondamentales | Market Data | aucun : abonnement payant requis | INT-021 | À planifier | À faire | ARCHITECTURE.md §11 |
-| REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | `shared/data_state.py`, `market_data/domain/prices.py` | UNIT-021 `test_market_data.py` ; blocage des propositions : FUNC-003 au lot L4 | L3 | En cours | ARCHITECTURE.md §11 |
+| REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | `shared/data_state.py`, `market_data/domain/prices.py`, R-10 | UNIT-021 `test_market_data.py`, FUNC-003 `test_decision_postgres.py` | L3, L4 | Vérifiée | ARCHITECTURE.md §11 |
 | REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` | INT-022 | L8 | À faire | ARCHITECTURE.md §2 |
 | REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals` | FUNC-004 | L10 | À faire | ARCHITECTURE.md §2 |
 | REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain` | UNIT-022 | L10 | À faire | ARCHITECTURE.md §12 |
@@ -62,12 +62,12 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-037 | 5.2, 7 | Contrôles déterministes dans le backend, sans IA | Risk | `risk/domain` | UNIT-030, ARCH-001 | L4 | À faire | ARCHITECTURE.md §9 |
-| REQ-038 | 7 | Huit paramètres configurables et versionnés | Risk | `risk_profile` | UNIT-031 | L4 | À faire | ARCHITECTURE.md §9 |
-| REQ-039 | 7 | Valeurs provisoires identifiées ; configuration exigée avant le réel | Risk | statut PLACEHOLDER | UNIT-032, FUNC-006 | L4 | À faire | ARCHITECTURE.md §9 |
-| REQ-040 | 7 | Rejet possible malgré l'avis de tous les agents | Decision | `decision/application` | FUNC-007 | L4 | À faire | ARCHITECTURE.md §9 |
-| REQ-041 | 5.1 | Concentration, volatilité, drawdown et cohérence | Risk | R-01 à R-13 | UNIT-033 | L4 | À faire | ARCHITECTURE.md §9 |
-| REQ-042 | 5.1 | Propositions justifiées et détaillées | Decision | `decision/domain` | FUNC-008 | L4 | À faire | ARCHITECTURE.md §7 |
+| REQ-037 | 5.2, 7 | Contrôles déterministes dans le backend, sans IA | Risk | `risk/domain/rules.py` | UNIT-030 `test_risk.py`, ARCH-001 | L4 | Vérifiée | TRADING_RULES.md §2 |
+| REQ-038 | 7 | Huit paramètres configurables et versionnés | Risk | `risk/domain/profile.py`, `risk_profile` | UNIT-031 `test_risk.py`, `test_decision_postgres.py` | L4 | Vérifiée | TRADING_RULES.md §1 |
+| REQ-039 | 7 | Valeurs provisoires identifiées ; configuration exigée avant le réel | Risk | R-00, statut PLACEHOLDER | UNIT-032 `test_risk.py`, FUNC-006 `test_decision_postgres.py` | L4 | Vérifiée | TRADING_RULES.md §1 |
+| REQ-040 | 7 | Rejet possible malgré l'avis de tous les agents | Decision | `decision/application/service.py` | FUNC-007 `test_decision_postgres.py` | L4 | Vérifiée | ARCHITECTURE.md §9 |
+| REQ-041 | 5.1 | Concentration, volatilité, drawdown et cohérence | Risk | R-00 à R-13 | UNIT-033 `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §2 |
+| REQ-042 | 5.1 | Propositions justifiées et détaillées | Decision | `decision/domain/proposal.py` ; lien vers les analyses au lot L8 | FUNC-008 `test_decision_postgres.py` | L4 | En cours | TRADING_RULES.md §3 |
 
 ## Agents
 
@@ -117,7 +117,7 @@ Mise à jour : 31/12/2026, lot L2. Pour les exigences « À faire », les chemin
 | REQ-064 | 5.2 | Architecture hexagonale vérifiée | Transverse | import-linter | ARCH-001 `make imports` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
-| REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | seuil global de 90 % | CI-004 `make test` ; seuils par module au lot L4 | L1 | En cours | BACKLOG.md §5 |
+| REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk` et `decision` | CI-004 `make test` ; approbation au lot L5 | L1, L4 | En cours | BACKLOG.md §5 |
 | REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 | L6 | À faire | BACKLOG.md §5 |
 | REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
 | REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |

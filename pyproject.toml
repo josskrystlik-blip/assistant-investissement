@@ -76,7 +76,7 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Le domaine ne connaît ni base, ni web, ni configuration"
 type = "forbidden"
-source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application"]
+source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application", "trading_assistant.risk.domain", "trading_assistant.risk.ports", "trading_assistant.risk.application", "trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application"]
 forbidden_modules = ["alembic", "httpx", "psycopg", "pydantic", "pydantic_settings", "sqlalchemy", "structlog"]
 
 [[tool.importlinter.contracts]]
@@ -111,3 +111,25 @@ name = "Le portefeuille ne lit les cours que par son adaptateur"
 type = "forbidden"
 source_modules = ["trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application"]
 forbidden_modules = ["trading_assistant.market_data"]
+
+[[tool.importlinter.contracts]]
+name = "Couches du risque"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.risk.adapters", "trading_assistant.risk.application", "trading_assistant.risk.ports", "trading_assistant.risk.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Couches de la décision"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.decision.adapters", "trading_assistant.decision.application", "trading_assistant.decision.ports", "trading_assistant.decision.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Le moteur de risque ne dépend que de ses faits"
+type = "forbidden"
+source_modules = ["trading_assistant.risk"]
+forbidden_modules = ["trading_assistant.portfolio", "trading_assistant.market_data", "trading_assistant.decision"]
+
+[[tool.importlinter.contracts]]
+name = "La décision ne lit portefeuille et cours que par son adaptateur"
+type = "forbidden"
+source_modules = ["trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application"]
+forbidden_modules = ["trading_assistant.portfolio", "trading_assistant.market_data"]

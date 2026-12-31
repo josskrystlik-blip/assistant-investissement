@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Protocol
 
 from trading_assistant.portfolio.domain.control import ControlBalance
-from trading_assistant.portfolio.domain.instrument import AssetClass
+from trading_assistant.portfolio.domain.instrument import AssetClass, Instrument
 from trading_assistant.portfolio.domain.ledger import Qualification
 from trading_assistant.portfolio.domain.market import PriceHistory
 from trading_assistant.portfolio.domain.movement import Movement
@@ -87,4 +87,5 @@ class PortfolioStore(Protocol):
     def add_qualification(
         self, portfolio_id: str, answer: Qualification, note: str, at: datetime
     ) -> None: ...
+    def add_instrument(self, instrument: Instrument) -> None: ...
     def add_control(self, portfolio_id: str, control: ControlBalance, at: datetime) -> None: ...
