@@ -1,6 +1,6 @@
 # Modèle de données
 
-Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Existent à ce jour : `audit_log` (L1) et les tables du portefeuille (L2).
+Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Existent à ce jour : `audit_log` (L1), le portefeuille (L2), les données de marché (L3), le risque et les propositions (L4).
 
 ## 1. Conventions
 
@@ -55,13 +55,13 @@ erDiagram
 | `news_item` | titre, URL, publié le, vu le, source | URL canonique unique |
 | `analysis` | agent, version, instrument, contenu, confiance, statut de validation | Conforme au schéma JSON |
 | `strategy_run` | stratégie, paramètres, périodes, coûts, métriques | Reproductible : version du code et des données |
-| `risk_profile` | paramètres, statut (PLACEHOLDER, CONFIRMED), version | Versionné, jamais modifié |
-| `proposal` | contenu signé (voir `ARCHITECTURE.md`, section 7), état, empreinte, `supersedes_id` | Contenu figé par déclencheur dès PENDING_APPROVAL |
-| `risk_verdict` | proposition, profil, résultat, détail par règle, moment (création, approbation) | Ajout seul |
+| `risk_profile` | version, limites, statut (PLACEHOLDER, CONFIRMED) | Ajout seul ; écrit par le compte de l'utilisateur seulement. La dernière version fait foi |
+| `proposal` | compte, mode, instrument, sens, quantité, prix limite, montant maximum, frais estimés, validité, justification, empreinte, `supersedes_id` | Ajout seul, donc jamais modifiée. Empreinte revérifiée à chaque lecture |
+| `risk_verdict` | proposition, version du profil, résultat, détail par règle, date | Ajout seul |
 | `credential` | clé publique, compteur, enrôlée le, révoquée le | Clé ajoutée ou révoquée par le compte d'administration seulement ; la console ne met à jour que le compteur |
 | `approval_challenge` | aléa, empreinte, expire le, utilisé le | Usage unique |
 | `approval` | proposition, empreinte, clé, signature, date | **Unique par proposition** |
-| `proposal_event` | ancien état, nouvel état, acteur, motif | Transition vérifiée par la base |
+| `proposal_event` | numéro, état, acteur, motif, date | Ajout seul. Un déclencheur refuse toute transition imprévue, une attente sans verdict favorable et, jusqu'au lot L5, toute approbation |
 | `execution` | preuve (SIMULATED, DECLARED, RECONCILED), quantité, prix, frais | **Unique par proposition** |
 | `reconciliation` | exécution, transaction, écart, statut | Une transaction prouve au plus une exécution |
 | `audit_log` | séquence, acteur, action, contenu, empreinte précédente, empreinte | Ajout seul, chaîné |

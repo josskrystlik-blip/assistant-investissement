@@ -271,6 +271,9 @@ class PostgresPortfolioStore:
             ],
         )
 
+    def add_instrument(self, instrument: Instrument) -> None:
+        self._instrument_ids([instrument])
+
     def _instrument_ids(self, wanted: Iterable[Instrument]) -> dict[str, uuid.UUID]:
         found: dict[str, uuid.UUID] = {}
         classes: dict[str, str] = {}

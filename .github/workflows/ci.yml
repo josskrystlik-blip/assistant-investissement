@@ -46,5 +46,8 @@ jobs:
       - run: docker compose run --rm -T prices prices-import - < tests/fixtures/prix.csv
       - run: docker compose run --rm -T portfolio value --portfolio essai | grep "manual:ETH"
       - run: docker compose run --rm -T prices prices-update 2>&1 | grep "clé EODHD absente"
+      - run: docker compose run --rm -T portfolio risk-set - < tests/fixtures/profil-fictif.json
+      # Le portefeuille d'essai n'est pas entièrement valorisé : la proposition doit être refusée.
+      - run: sed 's/"principal"/"essai"/' tests/fixtures/proposition.json | docker compose run --rm -T decision propose - | grep "REFUSÉE"
       - if: failure()
         run: docker compose logs db

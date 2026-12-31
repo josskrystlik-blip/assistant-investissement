@@ -1,0 +1,12 @@
+{
+  "max_operation_amount": null,
+  "max_instrument_weight": null,
+  "max_class_weights": { "STOCK": null, "FUND": null, "CRYPTO": null },
+  "max_concentration": null,
+  "min_cash": null,
+  "max_drawdown": null,
+  "max_volatility": null,
+  "max_validity_minutes": null,
+  "max_price_deviation": null,
+  "max_portfolio_age_minutes": null
+}

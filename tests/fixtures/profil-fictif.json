@@ -1,0 +1,12 @@
+{
+  "max_operation_amount": "1000000",
+  "max_instrument_weight": "1",
+  "max_class_weights": { "STOCK": "1", "FUND": "1", "CRYPTO": "1" },
+  "max_concentration": "1",
+  "min_cash": "0",
+  "max_drawdown": "1",
+  "max_volatility": "100",
+  "max_validity_minutes": 525600,
+  "max_price_deviation": "1",
+  "max_portfolio_age_minutes": 525600
+}

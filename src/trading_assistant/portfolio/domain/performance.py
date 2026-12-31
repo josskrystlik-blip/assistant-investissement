@@ -49,6 +49,7 @@ class Performance:
     gain: Money
     time_weighted: Decimal  # 0,10 pour +10 %
     max_drawdown: Decimal  # négatif ou nul
+    drawdown: Decimal  # baisse encore en cours à la fin, négative ou nulle
     annualised: float | None  # seulement à partir d'un an
     money_weighted: float | None  # taux annuel, seulement à partir d'un an
 
@@ -150,6 +151,7 @@ def _summarise(scope: Scope, days: Sequence[_Day], start: date | None) -> Perfor
         gain=end_value - start_value - flows,
         time_weighted=(index - 1).quantize(_RATIO_STEP),
         max_drawdown=drawdown.quantize(_RATIO_STEP),
+        drawdown=(index / peak - 1).quantize(_RATIO_STEP),
         annualised=float(index) ** (_YEAR / length) - 1 if long_enough else None,
         money_weighted=_annual_rate(kept) if long_enough else None,
     )

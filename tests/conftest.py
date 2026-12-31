@@ -57,6 +57,10 @@ TABLES = (
     "listing_candidate",
     "listing",
     "price_bar",
+    "risk_profile",
+    "proposal",
+    "risk_verdict",
+    "proposal_event",
 )
 
 
