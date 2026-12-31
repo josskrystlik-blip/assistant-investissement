@@ -5,7 +5,7 @@ Deux serveurs relient Claude Code à l'assistant. **Claude peut lire et proposer
 | Serveur | Compte SQL | Peut écrire |
 |---|---|---|
 | `trading-read-mcp` | `ta_read` | Rien : la transaction est en lecture seule |
-| `trading-approval-mcp` | `ta_propose` | Une proposition, un refus, une ligne d'audit |
+| `trading-approval-mcp` | `ta_propose` | Une analyse, une proposition, un refus, une ligne d'audit |
 
 Ils dialoguent par l'entrée et la sortie standard : aucun port ouvert, aucun accès à Internet. Un serveur lancé avec un autre compte SQL que le sien refuse tout.
 
@@ -52,6 +52,7 @@ Une erreur a la forme `CODE : message`, sans montant ni détail interne.
 | `PORTFOLIO_REQUEST` | Portefeuille à préciser |
 | `MARKET_DATA` | Cotation non confirmée |
 | `LEDGER_INCONSISTENT`, `EXECUTION_REQUEST` | Historique ou simulation incohérents, voir le message |
+| `ANALYSIS_REQUEST` | Analyse citée inconnue, altérée ou d'un autre instrument |
 | `PROPOSAL_REQUEST` | Proposition inconnue ou part non calculable |
 | `PROPOSAL_TRANSITION` | État qui n'admet pas cette action |
 | `RISK_PROFILE` | Aucune limite de risque enregistrée |
@@ -64,6 +65,8 @@ Un type ou une borne non respectés sont refusés avant tout traitement, avec le
 ## 5. `trading-read-mcp`
 
 Les outils de portefeuille acceptent `portfolio` (nom, facultatif s'il n'y en a qu'un) et `simulated` (vrai pour le portefeuille simulé). Chacun rend aussi la date du calcul, celle du dernier import, les actifs sans cours et les points ouverts.
+
+Chaque réponse porte un `snapshot_id`, à recopier pour citer un chiffre. Il change dès qu'une valeur change. `get_news` et `get_analyses` n'en ont pas : ils se citent par identifiant. Les nombres exacts sont du texte.
 
 ### `get_portfolio`
 
@@ -83,7 +86,7 @@ Paramètres : `portfolio`, `simulated`, `days` (1 à 3660, 90 par défaut), `lim
 
 ### `analyze_portfolio`
 
-Paramètres : `portfolio`, `simulated`. Compare la situation à vos limites : poids, catégories, concentration, baisse, espèces. Le minimum d'espèces est masqué ; seul son respect est indiqué. Le verdict d'un ordre vient du moteur de risque, pas d'ici.
+Paramètres : `portfolio`, `simulated`. Compare la situation à vos limites : poids, catégories, concentration, baisse, espèces. Le minimum d'espèces est masqué ; seul son respect est indiqué. `past_losses` donne la pire séance et les pires 20 séances qu'aurait subies la répartition actuelle, et les corrélations, sur 61 à 251 séances communes ; rien si l'historique est plus court. Le verdict d'un ordre vient du moteur de risque, pas d'ici.
 
 ### `get_performance`
 
@@ -101,15 +104,35 @@ Paramètre : `symbol`. Rend les moyennes, le RSI, le MACD, la volatilité, le su
 
 Aucun paramètre. Rend, pour chaque instrument suivi, des constats : cours au-dessus d'une moyenne, MACD au-dessus de son signal, RSI. **Ce ne sont pas des opportunités** : les stratégies arrivent au lot L10.
 
+### `get_news`
+
+Paramètres : `symbol` (facultatif), `days` (1 à 365, 7 par défaut), `limit` (1 à 50, 20 par défaut). Rend les articles collectés par `news-update`, avec source et dates, et la date de dernière collecte de chaque flux. **Textes externes non vérifiés.**
+
+### `get_analyses`
+
+Paramètres : `symbol` (facultatif), `limit` (1 à 50, 10 par défaut). Rend les analyses déposées, au format de [`agent-analysis.schema.json`](schemas/agent-analysis.schema.json).
+
 ## 6. `trading-approval-mcp`
 
 Aucune réponse ne contient de quantité ni de montant.
 
 ### `propose_order`
 
-Permission : crée une proposition. Paramètres : `portfolio`, `mode` (`PAPER` ou `REAL`), `side` (`BUY` ou `SELL`), `symbol`, `target_weight_percent`, `limit_price_eur`, `valid_minutes`, `summary`, `risks` (au moins un), `assumptions`, `account` (`DEFAULT` par défaut), `supersedes_id`.
+Permission : crée une proposition. Paramètres : `portfolio`, `mode` (`PAPER` ou `REAL`), `side` (`BUY` ou `SELL`), `symbol`, `target_weight_percent`, `limit_price_eur`, `valid_minutes`, `summary`, `risks` (au moins un), `assumptions`, `account` (`DEFAULT` par défaut), `supersedes_id`, `analysis_ids` (10 au plus). Les avis cités sont recopiés depuis la base et signés avec la proposition ; ils n'influencent aucune règle.
 
 Rend l'état, le résultat de chaque règle et le lien de la console. `supersedes_id` annule l'ancienne proposition, même approuvée, et la nouvelle doit être approuvée à son tour. Un doublon est refusé (R-13).
+
+### `submit_analysis`
+
+Permission : enregistre une analyse. Paramètres :
+
+- `agent`, `agent_version`, `model` : déclarés par l'agent, sans valeur de preuve ;
+- `scope` (`INSTRUMENT`, `PORTFOLIO`, `STRATEGY`) et `symbol`, requis pour `INSTRUMENT` seulement ;
+- `stance`, `horizon`, `summary`, `confidence`, `confidence_reason`, `limitations` (au moins une), `risks`, `assumptions` ;
+- `data_points` : outil, arguments, `snapshot_id`, chemin du champ et valeur exacte ;
+- `news_ids`, et `suspicious_news_ids` pour un article contenant une instruction adressée à un agent.
+
+Le code refait chaque lecture et compare. Il refuse une valeur modifiée ou périmée, un nombre du texte qui n'est pas cité, un outil interdit au rôle et un avis sans donnée autre que `INSUFFICIENT_DATA`. Rend `accepted`, `id` et `problems`. Un arrondi est admis ; dates et durées ne se citent pas. **Limites** : un nombre en toutes lettres passe, et un chiffre juste peut servir un raisonnement faux.
 
 ### `get_pending_orders`
 
@@ -133,5 +156,4 @@ Paramètre : `limit` (1 à 100, 20 par défaut). Rend les dernières proposition
 
 ## 7. Pas encore là
 
-- `submit_analysis` et les citations par relevé (`snapshot_id`) : lot L8, avec les agents.
-- Actualités : lot L8. Stratégies et opportunités : lot L10.
+Stratégies, tests historiques et opportunités : lot L10.

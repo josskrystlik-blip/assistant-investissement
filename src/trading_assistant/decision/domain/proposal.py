@@ -20,6 +20,7 @@ class Stance(StrEnum):
     FAVORABLE = "FAVORABLE"
     NEUTRAL = "NEUTRAL"
     UNFAVORABLE = "UNFAVORABLE"
+    INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +30,19 @@ class Opinion:
     agent: str
     stance: Stance
     summary: str
+    analysis_id: str | None = None  # analyse déposée d'où vient l'avis, avec son empreinte
+    analysis_digest: str | None = None
+
+    def as_json(self) -> dict[str, JsonValue]:
+        shown: dict[str, JsonValue] = {
+            "agent": self.agent,
+            "stance": self.stance.value,
+            "summary": self.summary,
+        }
+        # Absents, ils ne s'écrivent pas : les empreintes déjà signées restent valables.
+        if self.analysis_id is not None:
+            shown |= {"analysis_id": self.analysis_id, "analysis_digest": self.analysis_digest}
+        return shown
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,10 +67,7 @@ class Justification:
             "summary": self.summary,
             "risks": list(self.risks),
             "assumptions": list(self.assumptions),
-            "opinions": [
-                {"agent": item.agent, "stance": item.stance.value, "summary": item.summary}
-                for item in self.opinions
-            ],
+            "opinions": [item.as_json() for item in self.opinions],
         }
 
 

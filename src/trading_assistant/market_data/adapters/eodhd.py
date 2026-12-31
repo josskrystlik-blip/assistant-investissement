@@ -1,12 +1,6 @@
-"""Fournisseur EODHD (https://eodhd.com) : cours de clôture, sous licence d'usage personnel.
+"""Fournisseur EODHD : cotations et cours de clôture."""
 
-La clé voyage dans l'adresse appelée, comme l'impose ce fournisseur : aucune erreur de la
-bibliothèque HTTP n'est donc relayée, car son message contient l'adresse.
-"""
-
-import json
-import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
@@ -16,71 +10,33 @@ from pydantic import SecretStr
 
 from trading_assistant.market_data.domain.prices import CURRENCY, PriceBar
 from trading_assistant.market_data.ports import Candidate, FetchedBars, KnownInstrument
-from trading_assistant.shared.errors import AppError, MarketDataError, QuotaExceededError
+from trading_assistant.shared.eodhd import EodhdApi, Item, new_client, text
+from trading_assistant.shared.errors import AppError, MarketDataError
 
-BASE_URL = "https://eodhd.com/api"
-_MAX_BYTES = 10 * 1024 * 1024
-_STATUS = {
-    401: "clé refusée",
-    403: "donnée non comprise dans l'abonnement",
-    404: "symbole inconnu",
-}
-_QUOTA = {402, 429}
-
-type _Item = Mapping[str, object]
-
-
-def new_client() -> httpx.Client:
-    # Au niveau INFO, httpx journalise l'adresse complète, donc la clé.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    return httpx.Client(timeout=20, follow_redirects=False)
+__all__ = ["EodhdProvider", "new_client"]
 
 
 class EodhdProvider:
     name = "eodhd"
 
     def __init__(self, client: httpx.Client, key: SecretStr) -> None:
-        if not key.get_secret_value():
-            raise MarketDataError("clé EODHD absente")
-        self._client = client
-        self._key = key
-
-    def _get(self, path: str, **parameters: str) -> Sequence[_Item]:
-        query = {**parameters, "fmt": "json", "api_token": self._key.get_secret_value()}
-        try:
-            response = self._client.get(f"{BASE_URL}/{path}", params=query)
-        except httpx.HTTPError:
-            raise MarketDataError("fournisseur injoignable") from None
-        if response.status_code in _QUOTA:
-            raise QuotaExceededError("nombre d'appels autorisés dépassé")
-        if response.status_code != httpx.codes.OK:
-            reason = _STATUS.get(response.status_code, f"réponse {response.status_code}")
-            raise MarketDataError(reason)
-        if len(response.content) > _MAX_BYTES:
-            raise MarketDataError("réponse trop volumineuse")
-        try:
-            items = json.loads(response.content, parse_float=Decimal, parse_int=Decimal)
-        except ValueError:
-            raise MarketDataError("réponse illisible") from None
-        if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
-            raise MarketDataError("réponse inattendue")
-        return items
+        self._get = EodhdApi(client, key).get
 
     def search(self, instrument: KnownInstrument) -> Sequence[Candidate]:
         wanted = f"{instrument.symbol}-{CURRENCY}" if instrument.is_crypto else instrument.symbol
         found = []
         for item in self._get(f"search/{quote(wanted, safe='')}", limit="50"):
-            code, exchange = _text(item, "Code"), _text(item, "Exchange")
+            code, exchange = text(item, "Code"), text(item, "Exchange")
             if instrument.is_crypto:
                 # La paire porte sa devise dans son nom.
                 if (code, exchange) != (wanted, "CC"):
                     continue
                 currency = CURRENCY
             else:
-                if _text(item, "ISIN") != wanted:
+                if text(item, "ISIN") != wanted:
                     continue
-                currency = _text(item, "Currency")
-            found.append(Candidate(f"{code}.{exchange}", _text(item, "Name"), currency))
+                currency = text(item, "Currency")
+            found.append(Candidate(f"{code}.{exchange}", text(item, "Name"), currency))
         return found
 
     def daily_bars(self, provider_symbol: str, start: date, end: date) -> FetchedBars:
@@ -90,7 +46,7 @@ class EodhdProvider:
         splits = self._get(f"splits/{path}", **period) if rows else []
         prices = [row for row in rows if "date" in row]
         try:
-            ratios = {_day(row): _ratio(_text(row, "split")) for row in splits if "date" in row}
+            ratios = {_day(row): _ratio(text(row, "split")) for row in splits if "date" in row}
             bars = _bars(prices, ratios)
         except (AppError, ValueError, InvalidOperation, ZeroDivisionError):
             raise MarketDataError("cours invalide dans la réponse") from None
@@ -100,16 +56,11 @@ class EodhdProvider:
         return FetchedBars(tuple(bars), is_limited=len(prices) != len(rows))
 
 
-def _text(item: _Item, field: str) -> str:
-    value = item.get(field)
-    return value if isinstance(value, str) else ""
+def _day(item: Item) -> date:
+    return date.fromisoformat(text(item, "date"))
 
 
-def _day(item: _Item) -> date:
-    return date.fromisoformat(_text(item, "date"))
-
-
-def _number(item: _Item, field: str) -> Decimal | None:
+def _number(item: Item, field: str) -> Decimal | None:
     value = item.get(field)
     return value if isinstance(value, Decimal) else None
 
@@ -119,7 +70,7 @@ def _ratio(text: str) -> Decimal:
     return Decimal(new) / Decimal(old)
 
 
-def _bars(rows: Sequence[_Item], ratios: dict[date, Decimal]) -> list[PriceBar]:
+def _bars(rows: Sequence[Item], ratios: dict[date, Decimal]) -> list[PriceBar]:
     pending = sorted(ratios.items())
     bars: list[PriceBar] = []
     for row in sorted(rows, key=_day):

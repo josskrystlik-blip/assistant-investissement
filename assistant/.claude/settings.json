@@ -7,7 +7,8 @@
       "mcp__trading-approval-mcp__get_pending_orders",
       "mcp__trading-approval-mcp__get_order_details",
       "mcp__trading-approval-mcp__get_approval_history",
-      "mcp__trading-approval-mcp__approve_order"
+      "mcp__trading-approval-mcp__approve_order",
+      "mcp__trading-approval-mcp__submit_analysis"
     ],
     "ask": [
       "mcp__trading-approval-mcp__propose_order",
@@ -21,7 +22,10 @@
       "Write",
       "NotebookEdit",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "Agent(general-purpose)",
+      "Agent(Explore)",
+      "Agent(Plan)"
     ]
   }
 }

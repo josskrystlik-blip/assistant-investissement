@@ -54,8 +54,9 @@ erDiagram
 | `control_balance` | compte, date, espèces ; quantités dans `control_position` | Comparé sans tolérance aux valeurs reconstruites à la même date |
 | `source_snapshot` | nature (SEARCH, PRICES), instrument, fournisseur, symbole, obtenu le, empreinte du contenu | Immuable |
 | `price_bar` | relevé, jour, OHLC en euros tels que négociés, volume, division | Unique (relevé, jour). Un cours corrigé s'ajoute ; le plus récent fait foi |
-| `news_item` | titre, URL, publié le, vu le, source | URL canonique unique |
-| `analysis` | agent, version, instrument, contenu, confiance, statut de validation | Conforme au schéma JSON |
+| `news_fetch` | fournisseur, flux, instrument éventuel, date, empreinte | Une ligne par collecte réussie |
+| `news_item` | titre, texte (4 000 caractères au plus), URL, publié le, vu le | URL canonique unique ; la première version lue reste. Instruments dans `news_mention` |
+| `analysis` | agent, portée, instrument, contenu, empreinte | Conforme au schéma JSON. Copie des relevés cités dans `analysis_reading`, actualités dans `analysis_news` |
 | `strategy_run` | stratégie, paramètres, périodes, coûts, métriques | Reproductible : version du code et des données |
 | `risk_profile` | version, limites, statut (PLACEHOLDER, CONFIRMED), signature | Ajout seul ; CONFIRMED exige la signature de ces limites ; écrit par le compte de l'utilisateur seulement. La dernière version fait foi |
 | `proposal` | compte, mode, instrument, sens, quantité, prix limite, montant maximum, frais estimés, validité, justification, empreinte, `supersedes_id` | Ajout seul, donc jamais modifiée. Empreinte revérifiée à chaque lecture |

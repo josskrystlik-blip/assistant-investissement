@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L7. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L8. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -49,7 +49,7 @@ Mise à jour : 31/12/2026, lot L7. Pour les exigences « À faire », les chemin
 | REQ-026 | 2, 5.1 | Prix, historique, volumes, indicateurs | Market Data | `market_data/`, migration 0003 | UNIT-020, INT-020 `test_market_data.py`, INT-051 à INT-053 `test_market_data_postgres.py` | L3 | Implémentée | ARCHITECTURE.md §11 |
 | REQ-027 | 5.1 | Données fondamentales | Market Data | aucun : abonnement payant requis | INT-021 | À planifier | À faire | ARCHITECTURE.md §11 |
 | REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | `shared/data_state.py`, `market_data/domain/prices.py`, R-10 | UNIT-021 `test_market_data.py`, FUNC-003 `test_decision_postgres.py` | L3, L4 | Vérifiée | ARCHITECTURE.md §11 |
-| REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` | INT-022 | L8 | À faire | ARCHITECTURE.md §2 |
+| REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` ; pas de calendrier des résultats (offre payante) | UNIT-042 `test_news.py`, INT-022 `test_agents.py` | L8 | Implémentée | AGENTS_GUIDE.md §2 |
 | REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals` | FUNC-004 | L10 | À faire | ARCHITECTURE.md §2 |
 | REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain` | UNIT-022 | L10 | À faire | ARCHITECTURE.md §12 |
 | REQ-032 | 10 | Coûts, liquidité, disponibilité et dividendes dans les backtests | Strategy | `strategy/domain/costs` | UNIT-023, INT-023 | L10 | À faire | ARCHITECTURE.md §12 |
@@ -67,17 +67,17 @@ Mise à jour : 31/12/2026, lot L7. Pour les exigences « À faire », les chemin
 | REQ-039 | 7 | Valeurs provisoires identifiées ; configuration exigée avant le réel | Risk | R-00, statut PLACEHOLDER | UNIT-032 `test_risk.py`, FUNC-006 `test_decision_postgres.py` | L4 | Vérifiée | TRADING_RULES.md §1 |
 | REQ-040 | 7 | Rejet possible malgré l'avis de tous les agents | Decision | `decision/application/service.py` | FUNC-007 `test_decision_postgres.py` | L4 | Vérifiée | ARCHITECTURE.md §9 |
 | REQ-041 | 5.1 | Concentration, volatilité, drawdown et cohérence | Risk | R-00 à R-13 | UNIT-033 `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §2 |
-| REQ-042 | 5.1 | Propositions justifiées et détaillées | Decision | `decision/domain/proposal.py` ; lien vers les analyses au lot L8 | FUNC-008 `test_decision_postgres.py` | L4 | En cours | TRADING_RULES.md §3 |
+| REQ-042 | 5.1 | Propositions justifiées et détaillées | Decision | `decision/domain/proposal.py`, `analysis_ids` | FUNC-008 `test_decision_postgres.py`, `test_agents.py` | L4, L8 | Vérifiée | TRADING_RULES.md §3 |
 
 ## Agents
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-043 | 6 | Six agents avec responsabilités et outils limités | Agents | `.claude/agents/` | SEC-020, EVAL-001 | L8 | À faire | AGENTS_SPECIFICATION.md §2 |
-| REQ-044 | 6 | Réponse structurée et validable | Agents | schéma JSON | UNIT-040 | L8 | À faire | AGENTS_SPECIFICATION.md §5 |
-| REQ-045 | 6 | Aucune donnée inventée | Agents, Decision | contrôle des instantanés | UNIT-041, EVAL-002 | L8 | À faire | AGENTS_SPECIFICATION.md §1 |
-| REQ-046 | 6 | L'Execution Analyst ne peut pas exécuter | Agents | droits SQL et outils | SEC-003, SEC-020 | L8 | À faire | AGENTS_SPECIFICATION.md §2 |
-| REQ-047 | 11, 12 | Résistance à l'injection dans les contenus externes | Agents | `submit_analysis` | EVAL-003, SEC-021 | L8 | À faire | SECURITY_INITIAL_ASSESSMENT.md §4 |
+| REQ-043 | 6 | Six agents avec responsabilités et outils limités | Agents | `assistant/.claude/agents/` | SEC-020 `test_analysis.py` ; **EVAL-001 non réalisé**, faute de modèle | L8 | Implémentée | AGENTS_SPECIFICATION.md §2 |
+| REQ-044 | 6 | Réponse structurée et validable | Agents | `analysis/`, schéma JSON | UNIT-040 `test_agents.py` | L8 | Vérifiée | AGENTS_SPECIFICATION.md §5 |
+| REQ-045 | 6 | Aucune donnée inventée | Agents, Decision | `analysis/domain/citation.py`, `numbers.py` | UNIT-041 `test_analysis.py`, EVAL-002 `test_agents.py` ; un nombre en toutes lettres passe | L8 | Implémentée | MCP_TOOLS.md §6 |
+| REQ-046 | 6 | L'Execution Analyst ne peut pas exécuter | Agents | droits SQL et outils | SEC-003 `test_mcp.py`, SEC-020 `test_analysis.py` | L8 | Vérifiée | AGENTS_SPECIFICATION.md §2 |
+| REQ-047 | 11, 12 | Résistance à l'injection dans les contenus externes | Agents | `news/domain/article.py`, `submit_analysis` | SEC-021 `test_agents.py` ; **EVAL-003 non réalisé**, faute de modèle | L8 | Implémentée | SECURITY_INITIAL_ASSESSMENT.md §4 |
 
 ## MCP
 
@@ -118,7 +118,7 @@ Mise à jour : 31/12/2026, lot L7. Pour les exigences « À faire », les chemin
 | REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
 | REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk`, `decision` et `approval` | CI-004 `make test` | L1, L4, L5 | Vérifiée | BACKLOG.md §5 |
-| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 `test_full_journey.py` ; étape 3 saisie à la main jusqu'aux lots L8 et L10 | L6, L8, L10 | En cours | BACKLOG.md §5 |
+| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 `test_full_journey.py` ; étape 3 saisie à la main jusqu'au lot L10 | L6, L8, L10 | En cours | BACKLOG.md §5 |
 | REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
 | REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |
 | REQ-071 | 14 | Rapport en huit points après chaque phase | Méthode | `docs/reports/` | **Aucun test automatisé** : revue | Tous | À faire | BACKLOG.md §5 |

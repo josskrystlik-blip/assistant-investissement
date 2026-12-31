@@ -3,18 +3,18 @@
   "analysis_id": "3f0e4c52-6a0e-4d0c-9a53-0d8b1c1f7a10",
   "agent": { "name": "market_analyst", "version": "0.0-exemple", "model": "exemple" },
   "scope": "INSTRUMENT",
-  "instrument": { "asset_class": "ETF", "id_type": "ISIN", "id": "IE00BK5BQT80" },
-  "created_at": "2026-12-31T15:00:00Z",
+  "instrument": { "asset_class": "FUND", "id_type": "ISIN", "id": "IE00BK5BQT80" },
+  "created_at": "2026-12-31T15:00:00.000000Z",
   "sources": [
-    { "source_id": "s1", "provider": "exemple-fictif", "retrieved_at": "2026-12-31T14:55:00Z" }
+    { "source_id": "2f1f6f1f0c118e9f", "provider": "trading-read-mcp:analyze_instrument", "retrieved_at": "2026-12-31T14:55:00.000000Z" }
   ],
   "data_points": [
-    { "name": "rsi_14", "status": "FRESH", "value": "50.0", "unit": "points", "snapshot_id": "b7f0c9de-52a5-4f0e-8f9e-2f1f6f1f0c11", "as_of": "2026-12-30T16:30:00Z" },
-    { "name": "volume_moyen_20j", "status": "MISSING", "snapshot_id": null, "as_of": null }
+    { "name": "rsi_14", "tool": "analyze_instrument", "arguments": { "symbol": "IE00BK5BQT80" }, "path": ["rsi_14"], "status": "FRESH", "value": "50", "snapshot_id": "2f1f6f1f0c118e9f", "as_of": "2026-12-30" },
+    { "name": "average_volume_20_days", "tool": "analyze_instrument", "arguments": { "symbol": "IE00BK5BQT80" }, "path": ["average_volume_20_days"], "status": "MISSING", "snapshot_id": "2f1f6f1f0c118e9f", "as_of": null }
   ],
   "assumptions": ["Exemple fictif : les valeurs ne décrivent pas le marché réel."],
   "result": { "stance": "NEUTRAL", "summary": "Exemple de structure, sans valeur d'analyse.", "horizon": "MEDIUM" },
   "confidence": { "level": "LOW", "rationale": "Volume manquant." },
-  "limitations": ["Volume non disponible."],
+  "limitations": ["Donnée manquante : volume."],
   "risks": ["Prix de référence différent de celui de Trade Republic."]
 }

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Analyse{% endblock %}
+{% block content %}
+{% set doc = analysis.document %}
+{% set agents = {"market_analyst": "Analyste de marché", "news_analyst": "Analyste d'actualités", "portfolio_analyst": "Analyste de portefeuille", "risk_manager": "Commentateur du risque", "strategy_analyst": "Analyste de stratégies", "execution_analyst": "Préparateur d'ordres"} %}
+{% set states = {"FRESH": "à jour", "STALE": "ancienne", "MISSING": "manquante", "UNCERTAIN": "incertaine"} %}
+<h1>{{ agents[doc.agent.name] }}</h1>
+<p>{% if analysis.symbol %}<bdi>{{ name }}</bdi> <code>{{ analysis.symbol }}</code>, {% endif %}{{ m.time(analysis.created_at) }}</p>
+<p class="notice">Avis d'une intelligence artificielle. Les chiffres cités ont été comparés à vos données ; le raisonnement n'est pas vérifié. Ce n'est pas un conseil.</p>
+<dl>
+  <dt>Avis</dt><dd>{{ {"FAVORABLE": "Favorable", "NEUTRAL": "Neutre", "UNFAVORABLE": "Défavorable", "INSUFFICIENT_DATA": "Données insuffisantes"}[doc.result.stance] }}</dd>
+  <dt>Confiance déclarée</dt><dd>{{ {"LOW": "Faible", "MEDIUM": "Moyenne", "HIGH": "Forte"}[doc.confidence.level] }} : {{ doc.confidence.rationale }}</dd>
+  <dt>Modèle déclaré</dt><dd><bdi>{{ doc.agent.model }}</bdi>, consignes <bdi>{{ doc.agent.version }}</bdi></dd>
+</dl>
+<p class="prose">{{ doc.result.summary }}</p>
+{% for title, items in (("Limites", doc.limitations), ("Risques", doc.risks), ("Hypothèses", doc.assumptions)) %}
+{% if items %}<h2>{{ title }}</h2><ul>{% for text in items %}<li class="prose">{{ text }}</li>{% endfor %}</ul>{% endif %}
+{% endfor %}
+<h2>Données citées</h2>
+<ul>{% for point in doc.data_points %}<li><code>{{ point.name }}</code> : {{ point.value if point.value is defined else "donnée manquante" }}{% if point.value is defined %} ({{ states[point.status] }}{% if point.as_of %}, {{ point.as_of }}{% endif %}){% endif %}</li>{% else %}<li>Aucune.</li>{% endfor %}</ul>
+<h2>Sources</h2>
+<ul>{% for source in doc.sources %}<li>{% if source.url is defined %}<a href="{{ source.url }}" rel="noopener noreferrer">{{ source.provider }}</a>, {{ source.published_at if source.published_at is defined else "date inconnue" }}{% if source.is_suspicious %} <strong>: contient une instruction adressée à un agent, signalée comme suspecte</strong>{% endif %}{% else %}<code>{{ source.provider }}</code>, lu le {{ source.retrieved_at }}{% endif %}</li>{% else %}<li>Aucune.</li>{% endfor %}</ul>
+<p class="hint">Empreinte : <code class="digest">{{ analysis.digest }}</code></p>
+{% endblock %}

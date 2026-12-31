@@ -13,6 +13,7 @@ from pydantic import SecretStr
 from trading_assistant.market_data.adapters.eodhd import EodhdProvider, new_client
 from trading_assistant.market_data.adapters.price_csv import read_prices
 from trading_assistant.market_data.domain import indicators
+from trading_assistant.market_data.domain.co_movement import measure
 from trading_assistant.market_data.domain.prices import (
     Listing,
     PriceBar,
@@ -296,3 +297,37 @@ def test_manual_prices() -> None:
 def test_bad_manual_prices(rows: str, message: str) -> None:
     with pytest.raises(ImportRefusedError, match=message):
         read_prices((HEADER + rows).encode())
+
+
+def test_correlations_and_past_losses() -> None:
+    up = [str(100 + i % 5) for i in range(70)]
+    down = [str(200 - 2 * (i % 5)) for i in range(70)]
+    falling = PriceSeries(STOCK, bars(*down), None)
+    rising = PriceSeries(CRYPTO, bars(*up), None)
+    found = measure({"A": falling, "B": rising}, {"A": 0.5, "B": 0.25})
+    assert found is not None
+    assert (found.day_count, found.last_day) == (70, TODAY)
+    correlation = found.correlations["A", "B"]
+    assert correlation is not None
+    assert correlation < -0.99
+    assert found.worst_losses[1] == pytest.approx(_worst(down, up))
+    flat = PriceSeries(STOCK, bars(*["5"] * 70), None)
+    still = measure({"A": flat, "B": rising}, {"A": 1, "B": 0})
+    assert still is not None
+    assert (still.correlations["A", "B"], still.worst_losses[20]) == (None, 0)
+
+
+def _worst(first: list[str], second: list[str]) -> float:
+    days = range(1, len(first))
+    return min(
+        0.5 * (float(first[i]) / float(first[i - 1]) - 1)
+        + 0.25 * (float(second[i]) / float(second[i - 1]) - 1)
+        for i in days
+    )
+
+
+def test_a_short_common_history_gives_no_loss() -> None:
+    series = PriceSeries(STOCK, bars(*["5"] * 60), None)
+    assert measure({"A": series}, {"A": 1}) is None
+    assert measure({}, {"A": 1}) is None
+    assert measure({}, {}) is None

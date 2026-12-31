@@ -90,7 +90,7 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Le domaine ne connaît ni base, ni web, ni configuration"
 type = "forbidden"
-source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application", "trading_assistant.risk.domain", "trading_assistant.risk.ports", "trading_assistant.risk.application", "trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application", "trading_assistant.approval.domain", "trading_assistant.approval.ports", "trading_assistant.approval.application", "trading_assistant.execution.domain", "trading_assistant.execution.ports", "trading_assistant.execution.application"]
+source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application", "trading_assistant.risk.domain", "trading_assistant.risk.ports", "trading_assistant.risk.application", "trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application", "trading_assistant.approval.domain", "trading_assistant.approval.ports", "trading_assistant.approval.application", "trading_assistant.execution.domain", "trading_assistant.execution.ports", "trading_assistant.execution.application", "trading_assistant.news.domain", "trading_assistant.news.ports", "trading_assistant.news.application", "trading_assistant.analysis.domain", "trading_assistant.analysis.ports", "trading_assistant.analysis.application"]
 forbidden_modules = ["alembic", "fastapi", "httpx", "jinja2", "mcp", "psycopg", "pydantic", "pydantic_settings", "sqlalchemy", "starlette", "structlog", "uvicorn", "webauthn"]
 
 [[tool.importlinter.contracts]]
@@ -176,6 +176,22 @@ type = "forbidden"
 source_modules = ["trading_assistant.execution"]
 forbidden_modules = ["httpx", "http", "urllib", "socket", "ssl", "asyncio"]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Couches des actualités"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.news.adapters", "trading_assistant.news.application", "trading_assistant.news.ports", "trading_assistant.news.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Couches des analyses"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.analysis.adapters", "trading_assistant.analysis.application", "trading_assistant.analysis.ports", "trading_assistant.analysis.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Le risque et la décision ignorent les analyses et les actualités"
+type = "forbidden"
+source_modules = ["trading_assistant.risk", "trading_assistant.decision", "trading_assistant.approval", "trading_assistant.execution"]
+forbidden_modules = ["trading_assistant.analysis", "trading_assistant.news"]
 
 [[tool.importlinter.contracts]]
 name = "Les serveurs MCP n'appellent ni l'approbation, ni l'exécution, ni la console"
