@@ -1,0 +1,84 @@
+[project]
+name = "trading-assistant"
+version = "0.1.0"
+description = "Assistant personnel d'analyse d'investissements, à validation humaine obligatoire"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic>=1.20,<2",
+  "psycopg[binary]>=3.3,<4",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "sqlalchemy>=2.1,<3",
+  "structlog>=26.1",
+]
+
+[project.scripts]
+ta = "trading_assistant.entrypoints.cli.main:main"
+
+[dependency-groups]
+dev = [
+  "detect-secrets>=1.5",
+  "hypothesis>=6.179",
+  "import-linter>=2.18",
+  "mypy>=2.5",
+  "pip-audit>=2.10",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "ruff>=0.17",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trading_assistant"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["A", "ANN", "B", "C4", "DTZ", "E", "F", "I", "N", "PL", "PT", "RUF", "S", "SIM", "UP", "W"]
+ignore = ["RUF001", "RUF002", "RUF003"] # apostrophes et accents français
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S608"]
+
+[tool.mypy]
+strict = true
+warn_unreachable = true
+packages = ["trading_assistant"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["trading_assistant"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.importlinter]
+root_package = "trading_assistant"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Le domaine ne connaît ni base, ni web, ni configuration"
+type = "forbidden"
+source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain"]
+forbidden_modules = ["alembic", "psycopg", "pydantic", "pydantic_settings", "sqlalchemy", "structlog"]
+
+[[tool.importlinter.contracts]]
+name = "Couches de l'audit"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.audit.adapters", "trading_assistant.audit.application", "trading_assistant.audit.domain", "trading_assistant.shared"]

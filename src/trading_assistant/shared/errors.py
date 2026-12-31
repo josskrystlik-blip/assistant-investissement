@@ -1,0 +1,21 @@
+"""Erreurs métier : un code stable par cas, traduit une seule fois par point d'entrée."""
+
+from typing import ClassVar
+
+
+class AppError(Exception):
+    """Erreur attendue, sans donnée sensible dans son message."""
+
+    code: ClassVar[str] = "APP_ERROR"
+
+
+class InvalidValueError(AppError):
+    code = "INVALID_VALUE"
+
+
+class CurrencyMismatchError(AppError):
+    code = "CURRENCY_MISMATCH"
+
+
+class AuditIntegrityError(AppError):
+    code = "AUDIT_INTEGRITY"

@@ -1,0 +1,31 @@
+# Décisions d'architecture
+
+Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.** Restent ouvertes les questions du `BACKLOG.md`, section 6.
+
+| ID | Décision | Raison | Alternative écartée et conséquence |
+|---|---|---|---|
+| ADR-001 | Construire le produit, sans dériver d'AI Trading Desk | Le dépôt est un catalogue, sans moteur | Fork : rien à réutiliser. Plus de code à écrire, mais entièrement maîtrisé. |
+| ADR-002 | Export CSV officiel comme source principale | Seule voie autorisée couvrant tous les actifs | pytr, MCP, Finatic : interdits ou risqués. Pas de temps réel. |
+| ADR-003 | Aucun code d'exécution réelle en V1 | Rend la règle absolue vraie par construction | Un adaptateur désactivé par réglage : un réglage peut être changé. L'utilisateur saisit ses ordres. |
+| ADR-004 | Monolithe modulaire hexagonal | Un utilisateur, une équipe ; frontières vérifiées en CI | Microservices : complexité sans bénéfice. |
+| ADR-005 | PostgreSQL sans Redis | Transactions, verrous et droits suffisent | Redis : un composant de plus à sécuriser. |
+| ADR-006 | Approbation par passkey WebAuthn sur une console séparée | Authentifie l'humain et signe la proposition exacte | Mot de passe, messagerie ou « oui » dans la conversation : usurpables par un agent. |
+| ADR-007 | `approve_order` (MCP) renvoie vers la console | Concilie la liste d'outils et la règle absolue | Approbation par MCP : contournement possible. |
+| ADR-008 | Proposition immuable, une nouvelle version par modification | Une approbation ne vaut que pour un contenu | Modification avec réinitialisation : plus fragile. |
+| ADR-009 | Moteur de risque pur, sans LLM, refus par défaut | Déterministe et testable | Avis d'un agent : non reproductible. |
+| ADR-010 | Agents = sous-agents Claude Code en V1 | Pas de clé d'API ni de cadre supplémentaire | SDK Anthropic : utile plus tard pour des analyses sans session ouverte. |
+| ADR-011 | Ajout de l'outil `submit_analysis` | Les agents doivent déposer des analyses traçables ; la liste demandée ne le prévoit pas | Analyses jointes à `propose_order` seulement : les analyses sans ordre seraient perdues. |
+| ADR-012 | Moteur de backtest interne, vérifié avec `bt` | Même modèle de coûts que la simulation | vectorbt : Commons Clause. |
+| ADR-013 | Tableau de bord Streamlit strictement en lecture | Rapide à construire, sans pouvoir | Boutons d'approbation dans Streamlit : surface d'attaque plus large. |
+| ADR-014 | Journal chaîné par SHA-256 | Altération détectable | Table simple : modification invisible. |
+| ADR-015 | Déploiement local par défaut | Aucune exposition sur Internet | Serveur distant : possible plus tard, après étude. |
+| ADR-016 | Suppression des IBAN, contreparties et achats par carte à l'import | Inutiles à l'analyse, sensibles | Tout conserver : risque sans bénéfice. |
+| ADR-017 | `yfinance` au départ, derrière une interface | Gratuit pour construire et simuler | EODHD dès le début : 19,99 $/mois. À décider avant tout usage réel. |
+
+## Écarts avec la demande initiale
+
+1. **CSV** : prévu en secours, il devient la source principale (ADR-002).
+2. **`approve_order`** : conservé mais sans pouvoir d'approbation (ADR-007).
+3. **`submit_analysis`** : outil MCP ajouté (ADR-011).
+4. **`TradeRepublicOrderAdapter`** : documenté comme interface, sans code ni réglage d'activation (ADR-003).
+5. **Redis** : non retenu (ADR-005).

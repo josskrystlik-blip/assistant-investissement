@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-analysis.schema.json",
+  "title": "Analyse produite par un agent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "analysis_id", "agent", "scope", "created_at", "sources", "data_points", "assumptions", "result", "confidence", "limitations", "risks"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "analysis_id": { "type": "string", "format": "uuid" },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "model"],
+      "properties": {
+        "name": { "enum": ["market_analyst", "news_analyst", "portfolio_analyst", "risk_manager", "strategy_analyst", "execution_analyst"] },
+        "version": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 }
+      }
+    },
+    "scope": { "enum": ["INSTRUMENT", "PORTFOLIO", "STRATEGY"] },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_class", "id_type", "id"],
+      "properties": {
+        "asset_class": { "enum": ["STOCK", "ETF", "CRYPTO"] },
+        "id_type": { "enum": ["ISIN", "CRYPTO_SYMBOL"] },
+        "id": { "type": "string", "minLength": 2, "maxLength": 20 }
+      },
+      "if": { "properties": { "id_type": { "const": "ISIN" } } },
+      "then": { "properties": { "id": { "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$" } } }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "provider", "retrieved_at"],
+        "properties": {
+          "source_id": { "type": "string", "minLength": 1 },
+          "provider": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri" },
+          "published_at": { "type": "string", "format": "date-time" },
+          "retrieved_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "data_points": {
+      "type": "array",
+      "description": "Tout chiffre cité dans l'analyse. Valeur en texte décimal pour éviter les flottants.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "snapshot_id", "as_of"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["FRESH", "STALE", "MISSING", "UNCERTAIN"] },
+          "value": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+          "unit": { "type": "string" },
+          "snapshot_id": { "type": ["string", "null"], "format": "uuid" },
+          "as_of": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "if": { "properties": { "status": { "const": "MISSING" } } },
+        "then": { "not": { "required": ["value"] } },
+        "else": {
+          "required": ["value"],
+          "properties": { "snapshot_id": { "type": "string" }, "as_of": { "type": "string" } }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stance", "summary", "horizon"],
+      "properties": {
+        "stance": { "enum": ["FAVORABLE", "NEUTRAL", "UNFAVORABLE", "INSUFFICIENT_DATA"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "horizon": { "enum": ["SHORT", "MEDIUM", "LONG", "NOT_APPLICABLE"] }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "rationale"],
+      "properties": {
+        "level": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "risks": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  },
+  "if": { "properties": { "scope": { "const": "INSTRUMENT" } } },
+  "then": { "required": ["instrument"] }
+}

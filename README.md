@@ -1,1 +1,39 @@
-# assistant-investissement
+# Assistant d'investissement
+
+Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cryptomonnaies). **Les agents proposent, des règles fixes filtrent, l'utilisateur approuve et passe lui-même l'ordre.** Aucun composant ne peut se connecter à Trade Republic.
+
+État : lot L1, le socle. Il n'y a pas encore de portefeuille, de proposition ni d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
+
+## Ce qui existe
+
+- Types exacts pour les montants et les quantités, horloge injectable, erreurs à code stable.
+- Journal d'audit chaîné dans PostgreSQL, en ajout seul.
+- Comptes SQL séparés par service.
+- Journaux JSON qui masquent les données sensibles.
+
+## Développer
+
+Il faut [uv](https://docs.astral.sh/uv/) et les binaires serveur de PostgreSQL 16 ou plus.
+
+```sh
+uv sync
+export TA_TEST_ADMIN_URL=postgresql+psycopg://postgres:motdepasse@127.0.0.1:5432/postgres
+make check
+```
+
+`TA_TEST_ADMIN_URL` désigne un serveur **réservé aux tests** : ils y créent des comptes et des bases temporaires.
+
+## Démarrer la base
+
+```sh
+./deploy/create-secrets.sh
+docker compose up -d --wait db
+docker compose run --rm migrate
+docker compose run --rm audit-verify
+```
+
+La dernière commande affiche `SEQUENCE:EMPREINTE`. Conservez cette valeur hors de la machine, puis repassez-la avec `--anchor` : c'est le seul moyen de détecter un journal entièrement réécrit.
+
+## Avertissement
+
+Outil personnel, sans conseil en investissement. Les résultats passés ne garantissent rien.

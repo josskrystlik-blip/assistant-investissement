@@ -1,0 +1,59 @@
+x-app: &app
+  build: .
+  image: trading-assistant:local
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [internal]
+  profiles: [tools]
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    # PostgreSQL 18
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+    environment:
+      POSTGRES_DB: trading_assistant
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [postgres, ta_admin, ta_read, ta_propose, ta_approve, ta_worker]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./deploy/postgres/roles.sql:/opt/ta/roles.sql:ro
+      - ./deploy/postgres/10-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    networks: [internal]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # -h : pendant l'initialisation, le serveur n'écoute pas encore sur le réseau.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "trading_assistant"]
+      interval: 3s
+      retries: 40
+
+  migrate:
+    <<: *app
+    command: [alembic, upgrade, head]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_admin, TA_DB_PASSWORD_FILE: /run/secrets/ta_admin }
+    secrets: [ta_admin]
+
+  audit-verify:
+    <<: *app
+    entrypoint: [ta, audit-verify]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_approve, TA_DB_PASSWORD_FILE: /run/secrets/ta_approve }
+    secrets: [ta_approve]
+
+networks:
+  internal:
+    internal: true # aucune sortie vers Internet
+
+volumes:
+  db-data:
+
+secrets:
+  postgres: { file: ./deploy/secrets/postgres }
+  ta_admin: { file: ./deploy/secrets/ta_admin }
+  ta_read: { file: ./deploy/secrets/ta_read }
+  ta_propose: { file: ./deploy/secrets/ta_propose }
+  ta_approve: { file: ./deploy/secrets/ta_approve }
+  ta_worker: { file: ./deploy/secrets/ta_worker }
