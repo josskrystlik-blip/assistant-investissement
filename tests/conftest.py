@@ -1,0 +1,58 @@
+"""Base PostgreSQL réelle et temporaire. Sans serveur, les tests échouent : rien n'est ignoré."""
+
+import os
+import uuid
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import Connection, Engine, create_engine, make_url, text
+from sqlalchemy.pool import NullPool
+
+ROOT = Path(__file__).parent.parent
+
+
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    admin_url = os.environ.get("TA_TEST_ADMIN_URL")
+    if not admin_url:
+        pytest.fail("TA_TEST_ADMIN_URL est requis (serveur PostgreSQL réservé aux tests)")
+    name = f"ta_test_{uuid.uuid4().hex[:12]}"
+    server = create_engine(admin_url, isolation_level="AUTOCOMMIT", poolclass=NullPool)
+    with server.connect() as connection:
+        known = connection.scalar(text("SELECT 1 FROM pg_roles WHERE rolname = 'ta_admin'"))
+        if not known:
+            roles = (ROOT / "deploy/postgres/roles.sql").read_text(encoding="utf-8")
+            connection.exec_driver_sql(roles)
+        connection.exec_driver_sql(f"CREATE DATABASE {name} OWNER ta_admin")
+    database = create_engine(make_url(admin_url).set(database=name), poolclass=NullPool)
+    try:
+        with database.connect() as connection:
+            connection.exec_driver_sql("SET SESSION AUTHORIZATION ta_admin")
+            connection.commit()
+            config = Config(ROOT / "alembic.ini")
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+            connection.commit()
+        yield database
+    finally:
+        database.dispose()
+        with server.connect() as connection:
+            connection.exec_driver_sql(f"DROP DATABASE {name} WITH (FORCE)")
+        server.dispose()
+
+
+@pytest.fixture
+def clean_engine(engine: Engine) -> Engine:
+    """Vide le journal en coupant ses protections, ce que seul le super-utilisateur peut faire."""
+    with engine.begin() as connection:
+        connection.exec_driver_sql("ALTER TABLE audit_log DISABLE TRIGGER USER")
+        connection.exec_driver_sql("TRUNCATE audit_log")
+        connection.exec_driver_sql("ALTER TABLE audit_log ENABLE TRIGGER USER")
+    return engine
+
+
+def become(connection: Connection, role: str) -> None:
+    connection.exec_driver_sql(f"SET SESSION AUTHORIZATION {role}")

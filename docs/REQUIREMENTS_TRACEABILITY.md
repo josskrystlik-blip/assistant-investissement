@@ -1,0 +1,137 @@
+# Traçabilité des exigences
+
+Mise à jour : 31/12/2026, lot L1. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+
+**Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
+**§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
+
+**Préfixes des tests** : UNIT unitaire, INT intégration, FUNC fonctionnel, E2E bout en bout, SEC sécurité, EVAL évaluation d'agent, ARCH architecture, CI contrôle automatique, OPS exploitation, DOC contrôle documentaire.
+
+## Règle absolue et approbation
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/` | SEC-001, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
+| REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/` | SEC-002, SEC-003 | L5, L7 | À faire | SECURITY_INITIAL_ASSESSMENT.md §4 |
+| REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `decision/domain/proposal` | UNIT-001 | L4 | À faire | ARCHITECTURE.md §7 |
+| REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `approval/domain/digest` | UNIT-002, SEC-004 | L5 | À faire | ARCHITECTURE.md §6 |
+| REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | `execution/ports` | SEC-005 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-006 | 7 | États contrôlés, aucune transition non prévue | Approval | `approval/domain/state` | UNIT-003, INT-001 | L4 | À faire | ARCHITECTURE.md §6 |
+| REQ-007 | 7 | Proposition approuvée non modifiable | Approval | déclencheur SQL | INT-002, SEC-004 | L4 | À faire | DATA_MODEL.md §3 |
+| REQ-008 | 8 | Utilisateur authentifié par une action explicite sur une interface de confiance | Approval | `entrypoints/console` | SEC-006, E2E-001 | L5 | À faire | ARCHITECTURE.md §7 |
+| REQ-009 | 8 | Approbation liée cryptographiquement à la proposition exacte | Approval | `approval/adapters/webauthn` | SEC-007 | L5 | À faire | ARCHITECTURE.md §7 |
+| REQ-010 | 8 | Protection contre le rejeu | Approval | `approval_challenge` | SEC-008 | L5 | À faire | DATA_MODEL.md §3 |
+| REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | contrainte unique, R-13 | SEC-009, UNIT-004 | L5 | À faire | DATA_MODEL.md §3 |
+| REQ-012 | 5.1, 7 | Expiration des propositions | Approval | `approval/application/expire` | UNIT-005, INT-003 | L5 | À faire | ARCHITECTURE.md §6 |
+| REQ-013 | 5.1 | Historique des validations | Approval | `proposal_event` | INT-004 | L5 | À faire | DATA_MODEL.md §3 |
+| REQ-014 | 11 | Aucune double exécution d'une proposition | Execution | contrainte unique `execution` | SEC-010 | L6 | À faire | DATA_MODEL.md §3 |
+
+## Portefeuille et intégration
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-015 | 2 | Récupérer les données du portefeuille par une voie autorisée | Portfolio | `TradeRepublicReadAdapter` | INT-010, INT-011 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §4.1 |
+| REQ-016 | 4 | Import CSV de secours | Portfolio | `CsvImportAdapter` | INT-012 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-017 | 4 | `BrokerAdapter` remplaçable sans toucher au métier | Portfolio | `portfolio/ports` | INT-013, ARCH-001 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-018 | 4 | Capacités déclarées, aucune capacité artificielle | Portfolio | `capabilities()` | UNIT-010 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-019 | 5.1 | Positions, espèces et historique exacts | Portfolio | `portfolio/domain/ledger` | UNIT-011, INT-014 | L2 | À faire | DATA_MODEL.md §4 |
+| REQ-020 | 16 | Actions, ETF et cryptos correctement représentés | Portfolio | `instrument` | UNIT-012, INT-015 | L2 | À faire | TRADING_PLATFORM_INTEGRATION.md §5 |
+| REQ-021 | 5.2 | Imports idempotents et atomiques | Portfolio | `import_batch` | INT-016 | L2 | À faire | ARCHITECTURE.md §8 |
+| REQ-022 | 5.1 | Valorisation, répartition et performance | Portfolio | `portfolio/domain/performance` | UNIT-013 | L3 | À faire | DATA_MODEL.md §4 |
+| REQ-023 | 2, 5.1 | Suivi et réconciliation des opérations | Execution | `execution/application/reconcile` | INT-017, E2E-001 | L6 | À faire | ARCHITECTURE.md §8 |
+| REQ-024 | 4 | Simulation des ordres | Execution | `PaperTradingAdapter` | UNIT-014, FUNC-001 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-025 | 4 | Exécution réelle par l'humain dans l'application | Execution | fiche d'ordre | FUNC-002 | L6 | À faire | ARCHITECTURE.md §7 |
+
+## Marché, actualités et stratégies
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-026 | 2, 5.1 | Prix, historique, volumes, indicateurs | Market Data | `market_data/` | UNIT-020, INT-020 | L3 | À faire | ARCHITECTURE.md §11 |
+| REQ-027 | 5.1 | Données fondamentales | Market Data | `market_data/` | INT-021 | L3 | À faire | ARCHITECTURE.md §11 |
+| REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | état de donnée | UNIT-021, FUNC-003 | L3 | À faire | ARCHITECTURE.md §11 |
+| REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` | INT-022 | L8 | À faire | ARCHITECTURE.md §2 |
+| REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals` | FUNC-004 | L10 | À faire | ARCHITECTURE.md §2 |
+| REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain` | UNIT-022 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-032 | 10 | Coûts, liquidité, disponibilité et dividendes dans les backtests | Strategy | `strategy/domain/costs` | UNIT-023, INT-023 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-033 | 10 | Absence d'anticipation ; biais du survivant signalé | Strategy | `strategy/domain/engine` | UNIT-024 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-034 | 10 | Huit métriques demandées | Strategy | `strategy/domain/metrics` | UNIT-025 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-035 | 10 | Séparation entraînement, validation et test | Strategy | `strategy/application` | UNIT-026 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-036 | 10 | Aucune promesse de performance future | Dashboard | avertissement | FUNC-005 | L10 | À faire | ARCHITECTURE.md §12 |
+
+## Risque et décision
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-037 | 5.2, 7 | Contrôles déterministes dans le backend, sans IA | Risk | `risk/domain` | UNIT-030, ARCH-001 | L4 | À faire | ARCHITECTURE.md §9 |
+| REQ-038 | 7 | Huit paramètres configurables et versionnés | Risk | `risk_profile` | UNIT-031 | L4 | À faire | ARCHITECTURE.md §9 |
+| REQ-039 | 7 | Valeurs provisoires identifiées ; configuration exigée avant le réel | Risk | statut PLACEHOLDER | UNIT-032, FUNC-006 | L4 | À faire | ARCHITECTURE.md §9 |
+| REQ-040 | 7 | Rejet possible malgré l'avis de tous les agents | Decision | `decision/application` | FUNC-007 | L4 | À faire | ARCHITECTURE.md §9 |
+| REQ-041 | 5.1 | Concentration, volatilité, drawdown et cohérence | Risk | R-01 à R-13 | UNIT-033 | L4 | À faire | ARCHITECTURE.md §9 |
+| REQ-042 | 5.1 | Propositions justifiées et détaillées | Decision | `decision/domain` | FUNC-008 | L4 | À faire | ARCHITECTURE.md §7 |
+
+## Agents
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-043 | 6 | Six agents avec responsabilités et outils limités | Agents | `.claude/agents/` | SEC-020, EVAL-001 | L8 | À faire | AGENTS_SPECIFICATION.md §2 |
+| REQ-044 | 6 | Réponse structurée et validable | Agents | schéma JSON | UNIT-040 | L8 | À faire | AGENTS_SPECIFICATION.md §5 |
+| REQ-045 | 6 | Aucune donnée inventée | Agents, Decision | contrôle des instantanés | UNIT-041, EVAL-002 | L8 | À faire | AGENTS_SPECIFICATION.md §1 |
+| REQ-046 | 6 | L'Execution Analyst ne peut pas exécuter | Agents | droits SQL et outils | SEC-003, SEC-020 | L8 | À faire | AGENTS_SPECIFICATION.md §2 |
+| REQ-047 | 11, 12 | Résistance à l'injection dans les contenus externes | Agents | `submit_analysis` | EVAL-003, SEC-021 | L8 | À faire | SECURITY_INITIAL_ASSESSMENT.md §4 |
+
+## MCP
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-048 | 8 | `trading-read-mcp` et ses neuf fonctions | MCP | `entrypoints/read_mcp` | INT-030 | L7 | À faire | ARCHITECTURE.md §5 |
+| REQ-049 | 8 | `trading-approval-mcp` et ses six fonctions | MCP | `entrypoints/approval_mcp` | INT-031 | L7 | À faire | ARCHITECTURE.md §7 |
+| REQ-050 | 8 | Séparation des permissions entre serveurs | MCP | comptes SQL | SEC-022 | L7 | À faire | ARCHITECTURE.md §5 |
+| REQ-051 | 8 | Outils documentés : paramètres, réponses, erreurs, permissions | MCP | `docs/MCP_TOOLS.md` | DOC-001 | L7 | À faire | ARCHITECTURE.md §5 |
+
+## Tableau de bord
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-052 | 9 | Cinq vues : générale, portefeuille, analyses, propositions, performances | Dashboard | `entrypoints/dashboard` | FUNC-010 | L9 | À faire | BACKLOG.md §5 |
+| REQ-053 | 9 | Valeurs traçables vers leur source | Dashboard | `source_snapshot` | FUNC-011 | L9 | À faire | DATA_MODEL.md §1 |
+| REQ-054 | 9 | Comparaison à des indices, frais et coûts | Dashboard | `portfolio/domain/performance` | UNIT-050 | L9 | À faire | DATA_MODEL.md §4 |
+
+## Sécurité et exploitation
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-055 | 12 | Aucun secret dans Git, prompts ou journaux | Transverse | detect-secrets, `shared/logging.py` | SEC-030 `make secrets` ; SEC-031 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
+| REQ-056 | 12 | Aucun identifiant Trade Republic dans le système | Transverse | `shared/config.py` | SEC-032 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
+| REQ-057 | 12 | Moindre privilège et contrôle d'accès | Transverse | `deploy/postgres/roles.sql`, migration 0001, `compose.yaml` | SEC-033 `test_database_rights.py` ; SEC-022 au lot L7 | L1 | En cours | ARCHITECTURE.md §5 |
+| REQ-058 | 12 | Chiffrement des données sensibles et sauvegardes | Exploitation | `deploy/` | OPS-001 | L11 | À faire | ARCHITECTURE.md §13 |
+| REQ-059 | 12 | Restauration éprouvée | Exploitation | `docs/OPERATIONS.md` | OPS-002 | L11 | À faire | ARCHITECTURE.md §13 |
+| REQ-060 | 12, 16 | Journal d'audit complet et altération détectable | Audit | `audit/`, migration 0001 | SEC-034 `test_database_rights.py`, `test_audit_chain.py`, `test_audit_postgres.py` | L1 | Vérifiée | DATA_MODEL.md §3 |
+| REQ-061 | 12 | Sessions protégées et interfaces locales | Console | `entrypoints/console` | SEC-035 | L5 | À faire | SECURITY_INITIAL_ASSESSMENT.md §7 |
+| REQ-062 | 12 | Composants communautaires isolés, dépendances documentées | Transverse | `uv.lock`, pip-audit | CI-001 `make audit` | L1 | Vérifiée | THIRD_PARTY_DEPENDENCIES.md §6 |
+| REQ-063 | 12 | Aucun contournement de l'authentification Trade Republic | Transverse | liste de paquets interdits | CI-002 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
+
+## Qualité et documentation
+
+| ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
+|---|---|---|---|---|---|---|---|---|
+| REQ-064 | 5.2 | Architecture hexagonale vérifiée | Transverse | import-linter | ARCH-001 `make imports` | L1 | Vérifiée | ARCHITECTURE.md §3 |
+| REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
+| REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
+| REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | seuil global de 90 % | CI-004 `make test` ; seuils par module au lot L4 | L1 | En cours | BACKLOG.md §5 |
+| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 | L6 | À faire | BACKLOG.md §5 |
+| REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
+| REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |
+| REQ-071 | 14 | Rapport en huit points après chaque phase | Méthode | `docs/reports/` | **Aucun test automatisé** : revue | Tous | À faire | BACKLOG.md §5 |
+
+## Exigences sans test automatisé
+
+- **REQ-069** : Documentation complète et à jour. Contrôlée par revue humaine à chaque lot.
+- **REQ-071** : Rapport en huit points après chaque phase. Contrôlée par revue humaine à chaque lot.
+
+## Exigences dépendant d'un élément externe
+
+- **Exactitude de l'import** : ne pourra être vérifiée qu'avec un export réel de l'utilisateur.
+- **Fraîcheur et exactitude des prix** : dépendent d'un fournisseur sans garantie en version gratuite.
+- **Exécution réelle** : passée par l'humain, donc seulement constatée après coup par réconciliation.
+
+Total : 71 exigences, dont 2 sans test automatisé.

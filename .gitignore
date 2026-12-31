@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.coverage
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.import_linter_cache/
+.env
+.env.*
+!.env.example
+deploy/secrets/*
+!deploy/secrets/README.md
+# Les exports Trade Republic contiennent des données personnelles.
+/data/
+/imports/
+*.csv
+!tests/**/fixtures/*.csv

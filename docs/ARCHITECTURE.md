@@ -1,0 +1,251 @@
+# Architecture cible
+
+Statut : **validée par l'utilisateur le 31/12/2026.**
+
+## 1. Vue d'ensemble
+
+Un **monolithe modulaire** en Python, organisé en architecture hexagonale, déployé localement avec Docker Compose. Quatre points d'entrée partagent les mêmes règles métier : deux serveurs MCP, une console d'approbation et un tableau de bord.
+
+Trois principes structurent l'ensemble :
+1. **Les agents proposent, le code décide, l'humain approuve, l'humain exécute.**
+2. **Aucun composant ne peut atteindre Trade Republic.**
+3. **Tout chiffre affiché renvoie à un instantané daté et à sa source.**
+
+```mermaid
+flowchart TB
+  subgraph EXT["Hors système"]
+    TR["Application Trade Republic<br/>(utilisée par l'humain)"]
+    MD["Fournisseurs de prix"]
+    NW["Sources d'actualités"]
+  end
+  subgraph AG["Zone agents (non fiable)"]
+    CC["Claude Code et sous-agents"]
+  end
+  subgraph BE["Backend (127.0.0.1)"]
+    RM["trading-read-mcp"]
+    AM["trading-approval-mcp"]
+    CO["Console d'approbation<br/>FastAPI et passkey"]
+    DB1["Tableau de bord<br/>Streamlit, lecture seule"]
+    WK["Tâches planifiées<br/>prix, expiration"]
+    CORE["Coeur métier<br/>portefeuille, risque, décision,<br/>approbation, exécution"]
+    PG[("PostgreSQL")]
+  end
+  USER(("Utilisateur"))
+  TR -- "export CSV déposé à la main" --> CORE
+  MD --> WK
+  NW --> WK
+  WK --> CORE
+  CC -- lecture --> RM
+  CC -- proposition --> AM
+  RM --> CORE
+  AM --> CORE
+  CO --> CORE
+  DB1 --> CORE
+  CORE --> PG
+  USER -- "geste passkey" --> CO
+  USER --> DB1
+  USER -- "passe l'ordre lui-même" --> TR
+```
+
+Il n'existe **aucune flèche du backend vers Trade Republic**.
+
+## 2. Modules
+
+| Module | Responsabilité | Ne fait pas |
+|---|---|---|
+| `portfolio` | Transactions, positions, espèces, valorisation, performance | Appeler un fournisseur |
+| `market_data` | Prix, historique, volumes, indicateurs, fondamentaux, fraîcheur | Recommander |
+| `news` | Collecte, horodatage, déduplication, sources | Interpréter |
+| `strategy` | Stratégies isolées, signaux, backtests | Accéder au portefeuille réel en écriture |
+| `risk` | Règles déterministes, limites, verdict motivé | Appeler un LLM |
+| `decision` | Consolider analyses et signaux, construire la proposition | Contourner `risk` |
+| `approval` | États, empreinte, passkey, expiration, historique | Exécuter |
+| `execution` | Simulation, fiche d'ordre, suivi, réconciliation | Se connecter au courtier |
+| `audit` | Journal chaîné en ajout seul | Modifier ou supprimer |
+| `shared` | Montants, quantités, horloge, erreurs, identifiants | Contenir des règles métier |
+
+## 3. Couches et dépendances
+
+```mermaid
+flowchart LR
+  IN["Adaptateurs entrants<br/>MCP, API, console, tâches"] --> APP["Application<br/>cas d'usage"]
+  APP --> DOM["Domaine<br/>règles pures"]
+  APP --> PORT["Ports<br/>interfaces"]
+  OUT["Adaptateurs sortants<br/>PostgreSQL, CSV, prix, simulation"] -. implémentent .-> PORT
+```
+
+- Le **domaine** n'importe ni FastAPI, ni SQLAlchemy, ni pandas, ni MCP. `import-linter` le vérifie en CI.
+- L'injection de dépendances se fait par constructeur, dans un module de composition unique par processus. Aucun conteneur d'injection n'est nécessaire.
+- Montants et quantités en `Decimal`. Les nombres flottants sont réservés aux indicateurs et ne servent jamais à un montant.
+- Dates en UTC, affichées en heure de Paris.
+
+## 4. Organisation du code
+
+```
+src/trading_assistant/
+  shared/  portfolio/  market_data/  news/  strategy/
+  risk/  decision/  approval/  execution/  audit/
+    (chaque module : domain/  application/  ports.py  adapters/)
+  entrypoints/
+    read_mcp/  approval_mcp/  console/  dashboard/  worker/  cli/
+tests/  unit/  integration/  functional/  e2e/  security/
+migrations/   deploy/   docs/   .claude/agents/
+```
+
+## 5. Processus et droits
+
+| Processus | Compte SQL | Droits |
+|---|---|---|
+| `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
+| `approval-mcp` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
+| `console` | `ta_approve` | Lecture ; enregistrement des approbations ; déclaration d'exécution |
+| `worker` | `ta_worker` | Prix, actualités, expiration, simulation, réconciliation |
+| `dashboard` | `ta_read` | Lecture seule |
+| migrations | `ta_admin` | Utilisé seulement au déploiement |
+
+Le réseau sortant est limité au `worker`. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
+
+## 6. Cycle de vie d'une proposition
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> PENDING_APPROVAL: contrôles de risque réussis
+  DRAFT --> REJECTED: refus du moteur de risque
+  DRAFT --> CANCELLED: abandon
+  PENDING_APPROVAL --> APPROVED: signature valide et risque revérifié
+  PENDING_APPROVAL --> REJECTED: refus de l'utilisateur
+  PENDING_APPROVAL --> EXPIRED: délai dépassé
+  PENDING_APPROVAL --> CANCELLED: annulation
+  APPROVED --> EXECUTED: simulation ou exécution déclarée
+  APPROVED --> EXPIRED: délai dépassé
+  APPROVED --> CANCELLED: annulation
+  APPROVED --> FAILED: échec de simulation
+  EXECUTED --> [*]
+  REJECTED --> [*]
+  EXPIRED --> [*]
+  CANCELLED --> [*]
+  FAILED --> [*]
+```
+
+- Toute transition absente du schéma est refusée par le domaine **et** par la base.
+- **Le contenu est immuable dès `PENDING_APPROVAL`.** Pour changer un paramètre, on annule et on crée une nouvelle proposition liée à l'ancienne.
+- `EXECUTED` précise toujours sa preuve : `SIMULATED`, `DECLARED` (l'utilisateur dit avoir passé l'ordre) ou `RECONCILED` (retrouvé dans l'export).
+- Une exécution retrouvée après expiration crée un **écart à traiter** ; l'état n'est pas réécrit.
+
+## 7. Approbation
+
+### Contenu signé
+
+Identifiant et version, portefeuille, mode (`PAPER` ou `REAL`), instrument (ISIN ou identifiant crypto), sens, quantité, type d'ordre, prix limite, **montant maximum frais compris**, devise, fin de validité, identifiant du verdict de risque.
+
+Ce contenu est sérialisé de façon canonique (RFC 8785), puis son empreinte SHA-256 est combinée à un aléa à usage unique pour former le défi WebAuthn. La clé d'accès signe ce défi après vérification de l'utilisateur (empreinte, visage ou code de l'appareil).
+
+### Séquence
+
+```mermaid
+sequenceDiagram
+  actor U as Utilisateur
+  participant C as Claude Code
+  participant A as trading-approval-mcp
+  participant K as Coeur métier
+  participant W as Console d'approbation
+  participant T as App Trade Republic
+  C->>A: propose_order(analyses, instrument, sens, quantité, max)
+  A->>K: créer DRAFT
+  K->>K: contrôles de risque déterministes
+  alt refus
+    K-->>C: REJECTED et motifs
+  else accepté
+    K-->>C: PENDING_APPROVAL et lien console
+  end
+  C->>A: approve_order(id)
+  A-->>C: ACTION_HUMAINE_REQUISE et lien (aucun changement d'état)
+  U->>W: ouvre la proposition
+  W->>K: contenu exact et défi à usage unique
+  U->>W: geste passkey
+  W->>K: signature
+  K->>K: vérifie signature, empreinte, délai, unicité, risque
+  K-->>W: APPROVED et fiche d'ordre
+  alt mode PAPER
+    K->>K: simulation, puis EXECUTED (SIMULATED)
+  else mode REAL
+    U->>T: passe l'ordre lui-même
+    U->>W: déclare l'exécution
+    W->>K: EXECUTED (DECLARED)
+  end
+```
+
+`approve_order` figure dans la liste demandée des outils MCP. Il est conservé, mais **il ne peut pas approuver** : il renvoie le lien de la console. C'est la seule lecture compatible avec l'exigence d'une action explicite sur une interface de confiance.
+
+## 8. Import et réconciliation
+
+```mermaid
+sequenceDiagram
+  actor U as Utilisateur
+  participant T as App Trade Republic
+  participant I as TradeRepublicReadAdapter
+  participant P as Portfolio
+  participant X as Execution
+  U->>T: exporte les transactions (CSV)
+  U->>I: dépose le fichier
+  I->>I: vérifie format, supprime les données inutiles
+  I->>P: transactions nouvelles (idempotent)
+  P->>P: reconstruit positions et espèces
+  P-->>U: écarts avec les soldes de contrôle
+  X->>P: cherche les exécutions attendues
+  X-->>U: rapprochées, manquantes ou hors proposition
+```
+
+- Clé d'idempotence : `transaction_id` et type de ligne. Réimporter le même fichier ne change rien.
+- L'import est atomique : une ligne inconnue bloque tout le fichier ou part en file « à qualifier », selon le type ; rien n'est ignoré en silence.
+- Le rapprochement compare instrument, sens, quantité, montant et date. Les plans d'investissement et le Saveback sont classés « hors proposition ».
+
+## 9. Moteur de risque
+
+Fonction pure : `(proposition, portefeuille, prix, paramètres, horloge) → verdict`. Le verdict liste chaque règle, ses entrées, la limite et le résultat.
+
+| Règle | Contrôle |
+|---|---|
+| R-01 | Montant maximum par opération |
+| R-02 | Exposition maximum par actif |
+| R-03 | Exposition maximum par catégorie |
+| R-04 | Concentration (part des plus grandes lignes) |
+| R-05 | Liquidités minimales après l'opération |
+| R-06 | Perte maximale tolérée |
+| R-07 | Limite de volatilité |
+| R-08 | Durée de validité |
+| R-09 | Quantité vendue inférieure ou égale à la quantité libre |
+| R-10 | Prix et portefeuille assez récents |
+| R-11 | Écart entre le prix limite et le dernier prix |
+| R-12 | Instrument connu et correspondance confirmée |
+| R-13 | Doublon : même instrument et même sens déjà en attente |
+
+**Aucune valeur n'est proposée comme adaptée à l'utilisateur.** Le profil de risque a un statut `PLACEHOLDER` ou `CONFIRMED`. Avec un profil `PLACEHOLDER`, seul le mode simulation fonctionne. Un paramètre absent entraîne un refus.
+
+## 10. Agents
+
+Ils sont exécutés comme sous-agents de Claude Code, avec une liste d'outils propre à chacun. Voir `AGENTS_SPECIFICATION.md`. Leur sortie est validée par schéma puis comparée aux instantanés. Une panne ou une réponse invalide ne bloque ni la consultation ni le contrôle de risque.
+
+## 11. Données de marché
+
+- Port `MarketDataProvider`, avec instrument, place de cotation, devise, horodatage, source et ajustements.
+- La correspondance entre ISIN et symbole est **confirmée une fois par l'utilisateur**.
+- Le prix affiché peut différer de celui de Trade Republic, car la place d'exécution n'est pas la même. L'écart est annoncé dans l'interface.
+- États de donnée : `FRESH`, `STALE`, `MISSING`, `UNCERTAIN`. Les trois derniers sont visibles et bloquent une proposition réelle.
+
+## 12. Backtesting
+
+Un petit moteur quotidien partage le modèle de coûts avec la simulation : frais, écart achat-vente, glissement, disponibilité historique et dividendes. Une décision prise à la clôture ne s'exécute qu'à la séance suivante. Les données sont séparées en entraînement, validation et test. Les résultats sont comparés à `bt` sur des cas communs. Le biais du survivant est signalé dans chaque rapport lorsque les données ne permettent pas de l'éviter.
+
+## 13. Erreurs, observabilité, exploitation
+
+- Erreurs métier typées avec un code stable, traduites une seule fois par point d'entrée.
+- Journaux JSON avec identifiant de corrélation ; liste de champs masqués.
+- Vérifications de santé : base, âge du dernier import, âge des prix, intégrité du journal.
+- Sauvegarde PostgreSQL chiffrée et quotidienne, restauration testée.
+- Arrêt d'urgence : un interrupteur bloque toute création et approbation de proposition.
+
+## 14. Déploiement
+
+Docker Compose sur la machine de l'utilisateur, ports liés à `127.0.0.1`. Les clés d'accès fonctionnent sur `localhost` sans certificat. Un accès depuis le téléphone demanderait un nom de domaine et HTTPS : il est hors V1.
