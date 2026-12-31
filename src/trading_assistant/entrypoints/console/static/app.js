@@ -104,7 +104,10 @@ for (const form of document.querySelectorAll("form")) {
     event.preventDefault();
     run(() => {
       if ("enroll" in form.dataset) return enroll(form);
-      const body = Object.fromEntries(new FormData(form));
+      const data = new FormData(form);
+      const body = Object.fromEntries(data);
+      if (data.has("references")) body.references = data.getAll("references");
+      if (body.executed_at) body.executed_at = new Date(body.executed_at).toISOString();
       if (form.dataset.id) body.id = form.dataset.id;
       return post(form.dataset.post, body);
     });

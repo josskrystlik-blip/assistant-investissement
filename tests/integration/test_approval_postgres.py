@@ -61,11 +61,11 @@ def test_a_signed_approval_is_kept_and_can_be_checked_again(ready: Engine) -> No
         # Une seule approbation par proposition.
         with pytest.raises(ProposalError, match="n'attend pas"):
             user.start(Purpose.APPROVE, proposal.id)
-    # Une proposition approuvée reste comptée, s'annule, mais ne s'exécute pas encore.
+    # Une proposition approuvée reste comptée et s'annule. Son exécution ne s'invente pas.
     assert "R-13" in [r.rule for r in propose(ready).verdict.failures]
     with ready.connect() as connection:
         become(connection, "ta_propose")
-        with pytest.raises(DBAPIError, match="aucune exécution possible"):
+        with pytest.raises(DBAPIError, match="aucune exécution enregistrée"):
             connection.exec_driver_sql(
                 f"INSERT INTO proposal_event VALUES ('{proposal.id}', 4, 'EXECUTED', 'x', 'x',"
                 " now())"

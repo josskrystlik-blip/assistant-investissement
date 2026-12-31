@@ -212,6 +212,10 @@ WRITERS = {
     "credential_revocation": (),
     "signature": ("ta_approve",),
     "approval": ("ta_approve",),
+    "execution": ("ta_approve",),
+    "reconciliation": ("ta_approve",),
+    "execution_closure": ("ta_approve",),
+    "simulation_reset": ("ta_approve",),
     "halt_event": (
         "ta_propose",
         "ta_approve",

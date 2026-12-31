@@ -9,14 +9,13 @@ from sqlalchemy import Connection
 
 from trading_assistant.audit.adapters.postgres import PostgresAuditStore
 from trading_assistant.audit.application.service import AuditLog
+from trading_assistant.entrypoints import wiring
 from trading_assistant.market_data.adapters.eodhd import EodhdProvider, new_client
 from trading_assistant.market_data.adapters.postgres import PostgresMarketDataStore
 from trading_assistant.market_data.adapters.price_csv import read_prices
 from trading_assistant.market_data.application.service import MarketDataService
 from trading_assistant.market_data.domain.indicators import compute
 from trading_assistant.market_data.ports import MANUAL
-from trading_assistant.portfolio.adapters.market_prices import MarketPrices
-from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.application.reporting import PortfolioReporting
 from trading_assistant.portfolio.domain.performance import Unavailable
 from trading_assistant.shared.clock import SystemClock
@@ -43,8 +42,7 @@ def _service(connection: Connection) -> MarketDataService:
 
 
 def _reporting(connection: Connection) -> PortfolioReporting:
-    prices = MarketPrices(PostgresMarketDataStore(connection))
-    return PortfolioReporting(PostgresPortfolioStore(connection), prices, _CLOCK)
+    return wiring.reporting(connection, _CLOCK)
 
 
 def _provider() -> EodhdProvider:

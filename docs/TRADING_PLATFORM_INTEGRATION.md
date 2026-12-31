@@ -121,17 +121,17 @@ Les capacités sont séparées en petites interfaces. Un adaptateur n'expose que
 | Lire les transactions | `ReadsTransactions` |
 | Reconstruire positions et liquidités | Aucune : le domaine les calcule de la même façon pour toutes les sources |
 | Lire les prix | `ReadsQuotes` (côté données de marché) |
-| Préparer un ordre | `PreparesOrders` |
+| Préparer un ordre | Aucune : la fiche est produite par le module d'exécution |
 | Simuler l'exécution | `SimulatesExecution` |
 | Exécuter réellement | `ExecutesOrders` : **aucune implémentation** |
 
-Chaque adaptateur publie aussi `capabilities()` avec, pour chaque capacité, l'origine (`OFFICIAL`, `MANUAL`, puis `SIMULATED` au lot L6), la fraîcheur et les classes d'actifs.
+Chaque adaptateur publie aussi `capabilities()` avec, pour chaque capacité, l'origine (`OFFICIAL`, `MANUAL`, `SIMULATED`), la fraîcheur et les classes d'actifs.
 
 | Adaptateur | Transactions | Positions | Espèces | Préparation | Simulation | Exécution réelle |
 |---|---|---|---|---|---|---|
 | `TradeRepublicReadAdapter` (lit l'export officiel) | ✅ officiel | calculées par le domaine | calculées par le domaine | ❌ | ❌ | ❌ |
 | `CsvImportAdapter` (saisie de secours) | ✅ manuel | calculées par le domaine | calculées par le domaine | ❌ | ❌ | ❌ |
-| `PaperTradingAdapter` | ✅ simulé | ✅ simulé | ✅ simulé | ✅ | ✅ | ❌ |
+| `PaperTradingAdapter` | ajoutées au portefeuille simulé | calculées par le domaine | calculées par le domaine | ❌ | ✅ | ❌ |
 | `TradeRepublicOrderAdapter` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ interface documentée, non codée, non enregistrable |
 
 La fiche d'ordre à recopier dans Trade Republic est produite par le module d'exécution, pas par un adaptateur : elle ne dépend d'aucune connexion.

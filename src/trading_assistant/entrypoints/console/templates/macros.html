@@ -9,3 +9,13 @@
 {% macro halted(halt) -%}
 <div class="notice bad"><strong>Arrêt d'urgence actif</strong> depuis {{ time(halt.occurred_at) }} : <bdi>{{ halt.reason }}</bdi>. Rien ne peut être proposé ni approuvé.</div>
 {%- endmacro %}
+{% macro status(value) -%}
+{% set labels = {"TO_PLACE": "À passer", "NOT_PLACED": "Non passé", "DECLARED": "Déclaré, à vérifier", "MISSING": "Absent du dernier export", "CLOSED": "Clos par vous", "RECONCILED": "Vérifié dans l'export"} -%}
+<span class="state {{ value|lower }}">{{ labels[value] }}</span>
+{%- endmacro %}
+{% macro deviations(found) -%}
+{% set labels = {"QUANTITY_ABOVE": "quantité supérieure à l'ordre approuvé", "QUANTITY_BELOW": "quantité inférieure à l'ordre approuvé", "PRICE": "prix moins bon que la limite", "AMOUNT": "montant maximum dépassé", "LATE": "ordre passé après la fin de validité"} -%}
+{% if found %}<p class="notice bad"><strong>Écarts avec l'ordre approuvé :</strong> {% for item in found %}{{ labels[item] }}{{ "" if loop.last else ", " }}{% endfor %}.</p>{% endif %}
+{%- endmacro %}
+{% macro movement(item) %}{{ time(item.occurred_at) }} : {{ side(item.type) }} {{ item.quantity.value|abs|decimal }} pour {{ item.cash_effect.amount|abs|decimal }} {{ "€" if item.cash_effect.currency == "EUR" else item.cash_effect.currency }}{% endmacro %}
+{% macro cents(money) %}{{ money|cents }} €{% endmacro %}

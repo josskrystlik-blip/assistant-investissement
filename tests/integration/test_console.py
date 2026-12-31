@@ -193,12 +193,15 @@ def test_the_user_approves_what_the_page_shows(user: Browser, ready: Engine) -> 
         assert expected in page
     assert user.sign_button(page).status_code == 200
     page = user.http.get(f"/proposals/{identifier}").text
-    assert "Approuvée" in page
+    assert "Exécutée" in page
+    assert "Simulé le" in page
     assert "data-sign" not in page
     body = {"id": identifier, "reason": "finalement non"}
-    assert user.post("/api/proposals/cancel", body).status_code == 200
     assert user.post("/api/proposals/cancel", body).status_code == 409
-    assert "Annulée" in user.http.get("/").text
+    page = user.http.get("/follow-up").text
+    assert "1 ordre simulé" in page
+    assert "0,0501" in page
+    assert "1012,31 €" in page
 
 
 def test_refusals_are_explained(user: Browser, ready: Engine) -> None:

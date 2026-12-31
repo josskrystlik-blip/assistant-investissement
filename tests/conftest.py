@@ -68,6 +68,10 @@ TABLES = (
     "signature",
     "approval",
     "halt_event",
+    "execution",
+    "reconciliation",
+    "execution_closure",
+    "simulation_reset",
 )
 
 

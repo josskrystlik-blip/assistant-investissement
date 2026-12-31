@@ -41,7 +41,68 @@
 {% endfor %}
 </tbody></table></div>
 <p class="hint">Profil de limites version {{ review.profile.version }}{{ "" if review.profile.status == "CONFIRMED" else ", provisoire" }}.</p>
-{% elif record.state == "APPROVED" %}
+{% endif %}
+{% if sheet %}
+<section class="sheet">
+<h2>À passer vous-même dans Trade Republic</h2>
+<ol>
+  <li>Ouvrez l'application et cherchez <strong><code>{{ order.symbol }}</code></strong> (<bdi>{{ name }}</bdi>).{% if order.symbol|length == 12 %} Vérifiez l'ISIN, pas seulement le nom.{% endif %}</li>
+  <li>Choisissez le compte <strong><bdi>{{ order.account }}</bdi></strong>, puis <strong>{{ m.side(order.side) }}</strong>.</li>
+  <li>Choisissez un ordre <strong>à cours limité</strong> : <strong>{{ order.limit_price|decimal }} €</strong>.</li>
+  <li>Saisissez la quantité : <strong>{{ order.quantity.value|decimal }}</strong>.</li>
+  <li>{% if order.side == "BUY" %}Vérifiez que le total, frais compris, ne dépasse pas <strong>{{ m.euros(order.max_amount) }}</strong>.{% else %}Vérifiez que le montant est proche de <strong>{{ m.euros(order.max_amount) }}</strong>.{% endif %}</li>
+  <li>Validez avant <strong>{{ m.time(order.valid_until) }}</strong>, et annulez l'ordre dans l'application s'il n'est pas passé d'ici là.</li>
+</ol>
+<p class="hint">Si une valeur diffère ou si l'application refuse, ne passez pas l'ordre. Signature revérifiée à l'instant.</p>
+</section>
+{% endif %}
+{% if execution and execution.evidence == "SIMULATED" %}
+<p class="notice"><strong>Simulé le {{ m.time(execution.executed_at) }}</strong> : {{ execution.quantity.value|decimal }} à {{ execution.price|decimal }} €, frais {{ m.euros(execution.costs) }}. C'est le prix limite, donc le pire prix permis. Aucun argent réel.</p>
+{% endif %}
+{% if follow_up %}
+<h2>Suivi</h2>
+<p>{{ m.status(follow_up.status) }}</p>
+{% set found = follow_up.outcome %}
+{% if found %}
+<dl>
+  <dt>Quantité obtenue</dt><dd>{{ found.quantity.value|decimal }}</dd>
+  <dt>Prix</dt><dd>{{ found.worst_price|decimal }} €</dd>
+  <dt>Montant hors frais</dt><dd>{{ m.euros(found.gross) }}</dd>
+  <dt>Frais et taxes</dt><dd>{{ m.euros(found.costs) }}</dd>
+  <dt>Date</dt><dd>{{ m.time(found.first_at) }}</dd>
+</dl>
+{{ m.deviations(follow_up.deviations) }}
+{% else %}
+<form data-post="/api/executions/declare" data-id="{{ record.proposal.id }}">
+  <h3>J'ai passé cet ordre</h3>
+  <p class="hint">Recopiez ce qu'affiche Trade Republic, même si c'est différent de l'ordre approuvé.</p>
+  <label>Quantité <input name="quantity" inputmode="decimal" autocomplete="off" required maxlength="60"></label>
+  <label>Prix en € <input name="price" inputmode="decimal" autocomplete="off" required maxlength="60"></label>
+  <label>Frais en € <input name="costs" inputmode="decimal" autocomplete="off" required maxlength="60"></label>
+  <label>Date et heure <input name="executed_at" type="datetime-local" required></label>
+  <button>Enregistrer</button>
+</form>
+{% endif %}
+{% if follow_up.candidates %}
+<form data-post="/api/executions/link" data-id="{{ record.proposal.id }}">
+  <h3>Est-ce l'une de ces transactions ?</h3>
+  {% for item in follow_up.candidates %}<label class="choice"><input type="checkbox" name="references" value="{{ item.reference }}"> {{ m.movement(item) }}</label>{% endfor %}
+  <button>Rapprocher</button>
+</form>
+{% endif %}
+{% if follow_up.status in ("DECLARED", "MISSING") %}
+<form data-post="/api/executions/close" data-id="{{ record.proposal.id }}">
+  <h3>Déclaration erronée</h3>
+  <p class="hint">Tant qu'elle n'est ni vérifiée ni close, elle compte dans vos limites de risque.</p>
+  <label>Raison <input name="reason" required maxlength="200"></label>
+  <button>Clore</button>
+</form>
+{% endif %}
+{% endif %}
+{% if record.state == "APPROVED" and order.mode == "PAPER" %}
+<form data-post="/api/executions/simulate" data-id="{{ record.proposal.id }}"><button class="primary">Simuler maintenant</button></form>
+{% endif %}
+{% if record.state == "APPROVED" %}
 <form data-post="/api/proposals/cancel" data-id="{{ record.proposal.id }}">
   <label>Raison de l'annulation <input name="reason" required maxlength="200"></label>
   <button>Annuler cette approbation</button>

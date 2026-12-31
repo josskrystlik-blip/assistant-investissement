@@ -37,7 +37,7 @@ Si vous perdez votre seule clé, révoquez-la, puis enregistrez-en une autre.
 2. Lisez les règles de risque : elles sont recalculées à l'ouverture de la page, puis encore au moment de votre signature.
 3. Approuvez avec votre clé, ou refusez avec une raison.
 
-Votre signature vaut pour **cette proposition exacte** et pour **la version actuelle de vos limites**. Un paramètre modifié crée une autre proposition, à approuver à nouveau. Le texte « Pourquoi cette proposition » vient d'un agent et n'est pas vérifié.
+Votre signature vaut pour **cette proposition exacte** et pour **la version actuelle de vos limites**. Un paramètre modifié crée une autre proposition, à approuver à nouveau. La suite est dans [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md). Le texte « Pourquoi cette proposition » vient d'un agent et n'est pas vérifié.
 
 ## 4. Confirmer vos limites
 

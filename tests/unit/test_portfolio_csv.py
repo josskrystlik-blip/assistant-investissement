@@ -163,4 +163,7 @@ def test_adapters_do_only_what_they_declare(adapter: ReadsTransactions, origin: 
 
 
 def test_no_execution_capability_exists() -> None:
-    assert [capability.value for capability in Capability] == ["READ_TRANSACTIONS"]
+    assert [capability.value for capability in Capability] == [
+        "READ_TRANSACTIONS",
+        "SIMULATE_EXECUTION",
+    ]

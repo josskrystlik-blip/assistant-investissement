@@ -47,6 +47,8 @@ Toutes sont vérifiées à chaque fois, et le détail est conservé. Une seule r
 - **R-12** : cotation confirmée, et classe prise en charge (actions, fonds, cryptos).
 - **R-13** : aucune proposition de même sens en attente sur le même actif.
 
+« En attente » comprend un ordre réel déclaré tant qu'il n'est ni retrouvé dans l'export ni clos. En simulation, les règles portent sur le portefeuille simulé ([EXECUTION_GUIDE.md](EXECUTION_GUIDE.md)).
+
 R-02 à R-07 ne concernent que les achats : une vente ne doit pas être bloquée parce que le risque est déjà trop élevé.
 
 **L'avis des agents n'entre dans aucune règle.** Il est affiché avec la proposition, et une unanimité favorable ne change rien au résultat.

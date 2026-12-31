@@ -61,6 +61,8 @@ jobs:
           docker compose run --rm -T --entrypoint python prices -c "$reach"
       - run: docker compose run --rm -T keys passkey-invite | grep "http://localhost:8765/enroll"
       - run: "! docker compose run --rm -T portfolio passkey-invite"
+      - run: docker compose run --rm -T portfolio paper-show --portfolio essai | grep "PORTEFEUILLE SIMULÉ"
+      - run: docker compose run --rm -T portfolio reconcile --portfolio essai | grep "0 ordres"
       - run: docker compose run --rm -T decision halt --reason essai | grep "Arrêt d'urgence actif"
       - run: docker compose run --rm -T decision propose - < tests/fixtures/proposition.json 2>&1 | grep "TRADING_HALTED"
       - run: docker compose run --rm -T portfolio signatures-verify

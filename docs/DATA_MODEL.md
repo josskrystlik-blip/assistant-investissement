@@ -1,6 +1,6 @@
 # Modèle de données
 
-Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Existent à ce jour : `audit_log` (L1), le portefeuille (L2), les données de marché (L3), le risque et les propositions (L4).
+Statut : validé avec l'architecture le 31/12/2026. Base : PostgreSQL. Existent à ce jour : `audit_log` (L1), le portefeuille (L2), les données de marché (L3), le risque et les propositions (L4), les approbations (L5), les exécutions (L6).
 
 ## 1. Conventions
 
@@ -44,7 +44,7 @@ erDiagram
 
 | Table | Champs essentiels | Contraintes |
 |---|---|---|
-| `portfolio` | nom, `kind` (REAL, PAPER), format de fichier admis | Un achat simulé ne touche jamais un portefeuille REAL |
+| `portfolio` | nom, `kind` (REAL, PAPER), format de fichier admis | Un ordre simulé n'y écrit rien : le portefeuille simulé est calculé à la lecture |
 | `instrument` | classe (STOCK, FUND, CRYPTO, BOND, DERIVATIVE, PRIVATE_FUND), symbole, nom | Symbole unique : ISIN valide, ou sigle pour les cryptos. FUND couvre les ETF, que l'export ne distingue pas |
 | `listing_candidate` | recherche, symbole du fournisseur, nom, devise | Cotations proposées par le fournisseur |
 | `listing` | instrument, fournisseur, symbole, confirmé le | Écrit par le compte de l'utilisateur seulement. La dernière confirmation fait foi ; ajout seul |
@@ -67,9 +67,11 @@ erDiagram
 | `signature` | défi, clé, réponse complète, compteur, date | Une seule par défi ; refusée si le défi est périmé ou la clé révoquée |
 | `approval` | proposition, empreinte, version des limites, signature, date | **Unique par proposition** ; écrite par `ta_approve` seulement ; exige la signature de cette empreinte et un dernier verdict favorable |
 | `halt_event` | arrêt ou reprise, raison, acteur, signature | La dernière ligne fait foi ; la reprise exige la signature de cet arrêt |
-| `proposal_event` | numéro, état, acteur, motif, date | Ajout seul. Un déclencheur refuse toute transition imprévue, une attente sans verdict favorable, une approbation non signée ou tardive, toute avancée pendant un arrêt et, jusqu'au lot L6, toute exécution |
-| `execution` | preuve (SIMULATED, DECLARED, RECONCILED), quantité, prix, frais | **Unique par proposition** |
-| `reconciliation` | exécution, transaction, écart, statut | Une transaction prouve au plus une exécution |
+| `proposal_event` | numéro, état, acteur, motif, date | Ajout seul. Un déclencheur refuse toute transition imprévue, une attente sans verdict favorable, une approbation non signée ou tardive, toute avancée pendant un arrêt, une exécution sans ligne `execution` et l'échec d'un ordre réel |
+| `execution` | preuve (SIMULATED, DECLARED, RECONCILED), quantité, prix, frais, dates | **Unique par proposition**, qui doit être approuvée. SIMULATED : mode PAPER, valeurs de la proposition, encore valable, hors arrêt. Écrite par `ta_approve` seulement |
+| `reconciliation` | exécution, transaction | Une transaction prouve au plus une exécution ; même portefeuille, compte, instrument et sens. Écarts et statut sont recalculés |
+| `execution_closure` | exécution, raison | Clôture d'une déclaration erronée, une seule fois |
+| `simulation_reset` | portefeuille, raison, date | Les simulations antérieures ne comptent plus, mais restent en base |
 | `audit_log` | séquence, acteur, action, contenu, empreinte précédente, empreinte | Ajout seul, chaîné |
 
 ## 4. Valeurs calculées

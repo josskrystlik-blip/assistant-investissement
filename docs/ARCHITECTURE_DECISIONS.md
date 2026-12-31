@@ -37,6 +37,12 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-031 | Invitation et révocation des clés par `ta_admin` seulement ; toute clé supplémentaire est aussi signée par une clé existante | Ni la console ni un agent ne peut introduire une clé | Enregistrement libre à la première visite : premier arrivé, premier servi. |
 | ADR-032 | Arrêter est permis à tous les comptes, reprendre exige une signature | L'arrêt va toujours dans le sens sûr | Signature pour arrêter : lent au pire moment. |
 | ADR-033 | Console rendue par le serveur, avec un seul script local et une politique de contenu stricte | Peu de code entre l'humain et ce qu'il signe | Cadre JavaScript : des centaines de dépendances sur l'écran le plus sensible. |
+| ADR-034 | Un ordre est simulé au prix limite, avec les frais estimés, et seulement si la dernière clôture respecte ce prix | Pire prix permis, sans paramètre inventé | Écart et glissement chiffrés : valeurs sans source. |
+| ADR-035 | Le portefeuille simulé est le portefeuille réel plus les ordres simulés, calculé à la lecture | Aucune écriture simulée dans les données réelles | Copie du portefeuille : elle divergerait à chaque import. |
+| ADR-036 | La fiche d'ordre n'existe que dans la console, après une nouvelle vérification de la signature | Une fausse approbation écrite en base ne produit aucune fiche | Fiche dans la ligne de commande ou par MCP : un agent pourrait la reformuler. |
+| ADR-037 | Une déclaration en écart, ou après expiration, est acceptée et signalée | L'ordre est déjà passé : le refuser le cacherait | Refus : portefeuille et limites faux. |
+| ADR-038 | Rapprochement automatique seulement sans ambiguïté, sinon choix de l'utilisateur | Un rapprochement est définitif | Meilleure correspondance approchée : erreurs silencieuses. |
+| ADR-039 | Simulation et rapprochement écrits par `ta_approve`, pas par `ta_worker` | Ces lignes suivent un geste de l'utilisateur | Compte des tâches planifiées : droit d'écriture inutile. |
 
 ## Écarts avec la demande initiale
 

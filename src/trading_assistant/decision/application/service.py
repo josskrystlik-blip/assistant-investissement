@@ -57,8 +57,7 @@ class DecisionService:
     def propose(self, request: OrderRequest) -> Decision:
         """Contrôle la demande : elle attend une approbation ou elle est refusée."""
         self._store.lock()
-        if self._store.is_halted():
-            raise HaltedError("arrêt d'urgence actif")
+        self.require_running()
         self._expire()
         profile = self._profile()
         target = self._store.target(request.portfolio, request.symbol)
@@ -108,6 +107,13 @@ class DecisionService:
         record = self._move(ProposalRecord(proposal, (draft,)), target_state, reason)
         return Decision(record, verdict)
 
+    def lock(self) -> None:
+        self._store.lock()
+
+    def require_running(self) -> None:
+        if self._store.is_halted():
+            raise HaltedError("arrêt d'urgence actif")
+
     def _profile(self) -> RiskProfile:
         profile = self._profiles.current()
         if profile is None:
@@ -116,9 +122,10 @@ class DecisionService:
 
     def _evaluate(self, proposal: Proposal, profile: RiskProfile) -> Verdict:
         operation = proposal.operation
+        # Un ordre déjà passé compte jusqu'à ce que l'export le fasse entrer dans les positions.
         others = [
             record.proposal.operation
-            for record in self._store.open()
+            for record in [*self._store.open(), *self._store.unsettled(proposal.portfolio_id)]
             if record.proposal.portfolio_id == proposal.portfolio_id
             and record.proposal.operation.mode is operation.mode
             and record.proposal.id != proposal.id
@@ -144,6 +151,13 @@ class DecisionService:
 
     def mark_approved(self, record: ProposalRecord) -> ProposalRecord:
         return self._move(record, State.APPROVED, "approbation signée")
+
+    def mark_executed(self, record: ProposalRecord, reason: str) -> ProposalRecord:
+        """La base exige une exécution enregistrée, elle-même liée à une approbation signée."""
+        return self._move(record, State.EXECUTED, reason)
+
+    def mark_failed(self, record: ProposalRecord, reason: str) -> ProposalRecord:
+        return self._move(record, State.FAILED, reason)
 
     def cancel_all(self, reason: str) -> Sequence[ProposalRecord]:
         self._store.lock()
