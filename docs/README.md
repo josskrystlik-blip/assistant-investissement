@@ -17,6 +17,7 @@ Vous débutez ? Suivez les guides de la première partie dans l'ordre.
 - [Relier Claude Code](MCP_TOOLS.md), puis [utiliser les agents et les actualités](AGENTS_GUIDE.md).
 - [Essayer des stratégies](STRATEGIES_GUIDE.md) sur le passé.
 - [Exécuter et vérifier un ordre](EXECUTION_GUIDE.md), simulé ou réel.
+- [Essayer l'assistant](TRIAL_PLAN.md) avant l'usage réel : méthode et critères de passage.
 - [Lire les risques restants](SECURITY.md) avant tout ordre réel.
 
 ## Référence technique

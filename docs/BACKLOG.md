@@ -1,6 +1,6 @@
 # Backlog, planning et critères d'acceptation
 
-Statut : architecture validée le 31/12/2026. Lots L1 à L5 fusionnés. Lots L6 et L7 approuvés. Lot L8 développé, en attente d'accord.
+Statut : architecture validée le 31/12/2026. Lots L1 à L11 fusionnés au 01/01/2027. Suite : les essais de l'utilisateur ([TRIAL_PLAN.md](TRIAL_PLAN.md)).
 
 ## 1. Ordre proposé
 
@@ -63,7 +63,7 @@ Je peux écrire le code d'un lot en moins d'une heure, exécution des tests et c
 | J3 Analyser | L8 à L10 | Utiliser les agents et comparer des stratégies |
 | J4 Réel assisté | L11 | Passer vous-même un ordre approuvé et le voir réconcilié |
 
-Entre J3 et J4, une période d'observation en simulation est nécessaire. **Sa durée est à fixer par vous.**
+Entre J3 et J4, une période d'observation en simulation est nécessaire. Sa durée est fixée à douze semaines ([TRIAL_PLAN.md](TRIAL_PLAN.md)).
 
 ## 5. Critères d'acceptation par phase
 
@@ -92,9 +92,9 @@ Entre J3 et J4, une période d'observation en simulation est nécessaire. **Sa d
 | Q-03 | Compte ouvert en France ? Compte-titres seul, ou aussi PEA ? | L2 |
 | Q-04 | Sur quel ordinateur le système tournera-t-il ? Dispose-t-il de Docker et d'une clé d'accès (empreinte, visage ou clé physique) ? | L1, L5 |
 | Q-05 | Claude peut-il voir les montants réels ou seulement des pourcentages ? | **Répondu le 31/12/2026** : pourcentages |
-| Q-11 | La quantité peut-elle être calculée par le code à partir d'une part visée ? | Hypothèse provisoire du lot L7 (ADR-041) |
+| Q-11 | La quantité peut-elle être calculée par le code à partir d'une part visée ? | **Répondu le 01/01/2027** : oui (ADR-041) |
 | Q-06 | Données gratuites au départ, ou EODHD à 19,99 $/mois ? | **Répondu le 31/12/2026** : EODHD, offre gratuite. À revoir avant l'usage réel |
-| Q-07 | Vos dix limites de risque (`docs/TRADING_RULES.md` §1) | Usage réel, pas la simulation |
+| Q-07 | Vos dix limites de risque (`docs/TRADING_RULES.md` §1) | Simulation et usage réel. En cours ; valeurs gardées hors du dépôt public |
 | Q-08 | Création d'un dépôt GitHub privé ? | L1 |
-| Q-09 | Quels indices de référence ? | **À choisir par l'utilisateur** : tout instrument suivi convient (`docs/DASHBOARD_GUIDE.md` §3). Aucun par défaut |
-| Q-10 | Durée d'observation en simulation avant le réel assisté ? | J4 |
+| Q-09 | Quels indices de référence ? | **Répondu en partie le 01/01/2027** : un ETF Monde, à choisir. Tout instrument suivi convient (`docs/DASHBOARD_GUIDE.md` §3). Aucun par défaut |
+| Q-10 | Durée d'observation en simulation avant le réel assisté ? | **Répondu le 01/01/2027** : douze semaines et dix propositions au moins ([TRIAL_PLAN.md](TRIAL_PLAN.md)) |
