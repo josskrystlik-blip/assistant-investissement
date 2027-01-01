@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: shellcheck deploy/*.sh deploy/postgres/*.sh
+      - run: shellcheck deploy/*.sh deploy/*.command deploy/postgres/*.sh
       - name: Installer en suivant seulement docs/DEPLOYMENT.md
         run: |
           awk '/^```sh$/ { on = 1; next } /^```/ { on = 0 } on' docs/DEPLOYMENT.md > /tmp/installer.sh
