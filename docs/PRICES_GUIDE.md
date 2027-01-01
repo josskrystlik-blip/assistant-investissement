@@ -7,16 +7,16 @@ Il faut d'abord [importer son portefeuille](IMPORT_GUIDE.md).
 Créez un compte gratuit sur [eodhd.com](https://eodhd.com/register). **Ne partagez jamais la clé, y compris dans une conversation avec Claude.** Depuis le dossier du projet :
 
 ```sh
-./deploy/create-secrets.sh
 read -rs cle && printf '%s' "$cle" > deploy/secrets/eodhd_token; unset cle
-docker compose run --rm migrate
 ```
 
-La deuxième ligne attend que vous colliez la clé, sans l'afficher ni la garder dans l'historique du terminal.
+La commande attend que vous colliez la clé, sans l'afficher ni la garder dans l'historique du terminal.
 
 EODHD reçoit les symboles que vous suivez, jamais vos quantités ni vos montants. L'offre gratuite se limite à **20 appels par jour** et à **un an d'historique**.
 
 ## 2. Choisir une cotation par instrument
+
+`docker compose run --rm portfolio value --portfolio principal` affiche l'ISIN ou le sigle de chaque position. Pour chacune :
 
 ```sh
 docker compose run --rm prices listing-search IE00BK5BQT80
@@ -31,7 +31,7 @@ La recherche affiche le symbole, la devise et le nom. Vérifiez le nom, puis con
 docker compose run --rm prices prices-update
 ```
 
-Comptez deux appels par instrument, donc dix instruments par jour avec l'offre gratuite. Les actualités utilisent le même quota ([AGENTS_GUIDE.md](AGENTS_GUIDE.md)). Au-delà, relancez le lendemain : les moins à jour passent en premier. Seules les séances terminées sont enregistrées.
+Comptez deux appels par instrument, plus un pour la recherche la première fois : environ six instruments le premier jour, puis dix par jour avec l'offre gratuite. Rechargez ensuite le [tableau de bord](http://localhost:8766). Les actualités utilisent le même quota ([AGENTS_GUIDE.md](AGENTS_GUIDE.md)). Au-delà, relancez le lendemain : les moins à jour passent en premier. Seules les séances terminées sont enregistrées.
 
 ## 4. Consulter
 

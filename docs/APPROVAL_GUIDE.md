@@ -6,13 +6,21 @@ Vous approuvez avec une clé d'accès (passkey) : votre visage, votre empreinte 
 
 ## 1. Démarrer
 
+Sur Mac, double-cliquez sur `deploy/demarrer.command`. Ailleurs :
+
 ```sh
-docker compose --profile tools build
-docker compose run --rm migrate
 docker compose up -d --wait console
 ```
 
-Ouvrez **http://localhost:8765**. L'adresse `127.0.0.1` est refusée : la clé d'accès est liée au nom `localhost`. La console n'est visible que depuis cet ordinateur.
+| Page | Contenu |
+|---|---|
+| <http://localhost:8765> | Propositions, clés d'accès, arrêt d'urgence |
+| <http://localhost:8765/follow-up> | Suivi des ordres et portefeuille simulé |
+| <http://localhost:8765/profile> | Vos limites de risque |
+| <http://localhost:8765/login> | Connexion |
+| <http://localhost:8765/enroll> | Enregistrement d'un appareil |
+
+L'adresse `127.0.0.1` est refusée : la clé d'accès est liée au nom `localhost`. La console n'est visible que depuis cet ordinateur.
 
 ## 2. Enregistrer votre appareil
 

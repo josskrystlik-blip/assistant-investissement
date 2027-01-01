@@ -6,6 +6,7 @@
 - Démarrage sur Mac par double-clic (`deploy/demarrer.command`) et installation sans Docker Desktop, avec Colima.
 - Import par double-clic sur Mac (`deploy/importer.command`) et contrôle guidé, question par question (`ta review`) ; option `--create-if-missing` de `ta import`.
 - Mise à jour par double-clic sur Mac (`deploy/mettre-a-jour.command`), avec sauvegarde d'abord.
+- README réécrit autour de l'usage quotidien, liste des adresses locales, sommaire de la documentation (`docs/README.md`), guides débarrassés des étapes d'installation répétées.
 
 ## 1.0.0rc1 (01/01/2027)
 

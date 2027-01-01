@@ -84,6 +84,23 @@ def test_every_route_and_command_is_documented() -> None:
         assert f"`{command}`" in page, command
 
 
+def test_local_addresses_in_the_documents_exist() -> None:
+    app = create_app(create_engine("postgresql+psycopg://x@127.0.0.1:1/x"), SystemClock(), 8765)
+    pages = {
+        route.path
+        for route in app.routes
+        if isinstance(route, APIRoute) and "GET" in (route.methods or ()) and "{" not in route.path
+    }
+    found = {
+        (port, path or "/")
+        for page in PAGES
+        for port, path in re.findall(
+            r"http://localhost:(\d+)(/[a-z/-]*)?", page.read_text(encoding="utf-8")
+        )
+    }
+    assert found == {("8765", path) for path in pages} | {("8766", "/")}
+
+
 def test_every_requirement_has_its_proof() -> None:
     found = rows(read("docs/REQUIREMENTS_TRACEABILITY.md"), "REQ-")
     assert list(found) == [f"REQ-{number:03}" for number in range(1, 72)]
