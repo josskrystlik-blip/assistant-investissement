@@ -54,9 +54,12 @@ READ_TOOLS = {
     "analyze_instrument",
     "get_signals",
     "get_performance",
+    "get_news",
+    "get_analyses",
 }
 APPROVAL_TOOLS = {
     "propose_order",
+    "submit_analysis",
     "get_pending_orders",
     "get_order_details",
     "approve_order",
@@ -243,7 +246,7 @@ def test_market_tools_say_nothing_of_the_portfolio(agents: Agents) -> None:
         "manual:ETH",
     )
     found = agents.read.ok("analyze_instrument", symbol="ETH")
-    assert (found["sma_20"], found["rsi_14"], found["sma_200"]) == (2500, 50, None)
+    assert (found["sma_20"], found["rsi_14"], found["sma_200"]) == ("2500", "50", None)
     assert not {name for name in found if "weight" in name or "gain" in name}
     assert len(agents.read.ok("get_signals")["signals"]) == 3
     assert "cotation non confirmée" in agents.read.refused("get_market_data", symbol="BTC")

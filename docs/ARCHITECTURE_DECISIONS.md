@@ -47,6 +47,11 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-041 | **Provisoire** : l'agent donne une part visée, le code calcule quantité et montant | L'agent ne voit que des pourcentages ; un seul calcul, testé | Quantité donnée par l'agent : il lui faudrait les montants. À confirmer par l'utilisateur. |
 | ADR-042 | Pourcentages au dixième, sans montant ni quantité, et sans option pour les afficher | Choix de l'utilisateur | Montants réels : transmis au modèle. |
 | ADR-043 | Claude Code s'ouvre dans `assistant/`, sans terminal, fichiers ni Web | Sépare l'usage du développement | Même dossier que le code : accès aux secrets. |
+| ADR-044 | Aucun agent n'a accès au Web : `news-analyst` lit des actualités collectées par le code | Un article piégé ne peut ni appeler une adresse ni faire sortir une donnée ; chaque source est datée | Recherche Web par l'agent, prévue au départ : plus large, mais non traçable et ouverte aux fuites. |
+| ADR-045 | Actualités : EODHD (offre gratuite, déjà choisie), Banque centrale européenne et Réserve fédérale | Sources autorisées, sans nouveau compte | Agrégateurs et extraction de sites : conditions d'usage incertaines. |
+| ADR-046 | Le code refait chaque lecture citée et la compare ; le repère du relevé est l'empreinte de son contenu | Aucune écriture depuis le serveur de lecture ; un chiffre modifié ou périmé est refusé | Enregistrer chaque réponse : le serveur de lecture devrait écrire. |
+| ADR-047 | Un nombre du texte libre doit être une donnée citée | Seul moyen déterministe de refuser un chiffre inventé | Consigne au modèle seulement : non vérifiable. |
+| ADR-048 | Outils ajoutés : `get_news`, `get_analyses` ; corrélations et pertes passées dans `analyze_portfolio` | Nécessaires aux agents demandés | Calcul par l'agent : interdit. |
 
 ## Écarts avec la demande initiale
 

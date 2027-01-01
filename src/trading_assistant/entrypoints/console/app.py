@@ -22,6 +22,7 @@ from sqlalchemy import Connection, Engine
 from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException
 
+from trading_assistant.analysis.adapters.postgres import PostgresAnalysisStore
 from trading_assistant.approval.application.service import ApprovalService
 from trading_assistant.approval.domain.signing import Purpose
 from trading_assistant.decision.adapters.postgres import PostgresProposalStore
@@ -283,6 +284,13 @@ def create_app(engine: Engine, clock: Clock, port: int) -> FastAPI:  # noqa: PLR
                 sheet=sheet,
                 execution=executions(connection).execution(proposal_id),
             )
+
+    @app.get("/analyses/{analysis_id}")
+    def analysis_page(analysis_id: str, _session: logged_in) -> HTMLResponse:
+        with engine.begin() as connection:
+            found = PostgresAnalysisStore(connection).get(analysis_id)
+            names = PostgresProposalStore(connection).instrument_names()
+            return render("analysis.html", analysis=found, name=names.get(found.symbol or ""))
 
     @app.get("/follow-up")
     def follow_up_page(_session: logged_in) -> HTMLResponse:

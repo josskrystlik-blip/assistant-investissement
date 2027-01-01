@@ -35,7 +35,7 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-03 | Rejeu ou double validation | Défi à usage unique, unicité en base, verrou transactionnel, expiration | Faible |
 | T-04 | Écriture directe en base | Droits SQL séparés par service ; signature revérifiée avant usage ; journal chaîné | Moyen si l'administrateur de la machine est compromis |
 | T-05 | Enregistrement d'une fausse clé d'accès | Enrôlement par une commande d'administration locale, hors des agents ; toute clé supplémentaire doit aussi être signée par une clé existante | Faible à moyen |
-| T-06 | Injection dans une actualité | Contenu traité comme donnée ; l'agent d'actualités n'a pas l'outil de proposition ; schémas stricts ; règles hors LLM | Moyen : une analyse peut rester biaisée |
+| T-06 | Injection dans une actualité | Contenu nettoyé et traité comme donnée ; aucun agent n'a accès au Web ; l'agent d'actualités n'a ni le portefeuille ni l'outil de proposition ; schémas stricts ; règles hors LLM | Moyen : une analyse peut rester biaisée |
 | T-07 | Donnée de marché ou position inventée par un LLM | Les chiffres citent un instantané enregistré ; le backend recalcule et rejette tout écart | Faible |
 | T-08 | Console altérée : elle affiche A et fait signer B | Console minimale, sans script tiers, politique de contenu stricte, contenu recalculé côté serveur | Moyen ; l'humain compare avec l'application Trade Republic |
 | T-09 | Erreur de recopie dans Trade Republic | Fiche d'ordre avec ISIN, puis réconciliation avec l'export suivant | Moyen, détecté après coup |
@@ -47,7 +47,7 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 | T-15 | Claude Code modifie le code de sécurité | Environnement de développement séparé de l'exploitation ; revue humaine ; tests de sécurité obligatoires | Moyen |
 | T-16 | Lecture de données par un canal annexe | Conteneurs et comptes séparés ; pas d'accès des agents aux fichiers de secrets | Moyen |
 
-**État au lot L7.** T-01 à T-05, T-08 et T-09 ont leur parade en place, essayée dans `test_approval_postgres.py`, `test_console.py`, `test_execution_postgres.py` et `test_mcp.py`. T-15 et T-16 sont réduites par le dossier `assistant/`, sans terminal ni fichiers. Confirmer ses limites demande désormais une signature. Risques qui restent, à accepter par écrit au lot L11 :
+**État au lot L8.** T-01 à T-05, T-08 et T-09 ont leur parade en place, essayée dans `test_approval_postgres.py`, `test_console.py`, `test_execution_postgres.py` et `test_mcp.py`. T-15 et T-16 sont réduites par le dossier `assistant/`, sans terminal ni fichiers. T-06 est essayée dans `test_agents.py`, sans modèle réel. Confirmer ses limites demande désormais une signature. Risques qui restent, à accepter par écrit au lot L11 :
 
 - **Contrôle de la machine** : un programme qui dispose de Docker ou des fichiers de `deploy/secrets`, Claude Code compris, peut révoquer la clé et en inviter une autre, ou modifier la base en administrateur. Il ne doit donc pas avoir ces accès. La page d'accueil liste les clés, et le journal garde chaque invitation.
 - **Mot de passe de la console seul** : il permettrait d'écrire une fausse réponse en base, que `signatures-verify` détecte. La signature est aussi revérifiée avant toute simulation et avant chaque affichage de la fiche d'ordre.

@@ -45,6 +45,14 @@ class QuotaExceededError(MarketDataError):
     code = "MARKET_DATA_QUOTA"
 
 
+class NewsError(AppError):
+    code = "NEWS"
+
+
+class AnalysisError(AppError):
+    code = "ANALYSIS_REQUEST"
+
+
 class RiskProfileError(AppError):
     code = "RISK_PROFILE"
 

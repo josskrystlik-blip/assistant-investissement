@@ -22,6 +22,8 @@ class _Opinion(_Strict):
     agent: str
     stance: Stance
     summary: str
+    analysis_id: str | None = None
+    analysis_digest: str | None = None
 
 
 class _Justification(_Strict):
@@ -35,7 +37,7 @@ class _Justification(_Strict):
             self.summary,
             tuple(self.risks),
             tuple(self.assumptions),
-            tuple(Opinion(item.agent, item.stance, item.summary) for item in self.opinions),
+            tuple(Opinion(**item.model_dump()) for item in self.opinions),
         )
 
 
@@ -68,6 +70,8 @@ def read_justification(content: str) -> Justification:
 
 def read_request(content: bytes) -> OrderRequest:
     found = _parse(_Request, content)
+    if any(item.analysis_id or item.analysis_digest for item in found.justification.opinions):
+        raise ProposalError("un avis rattaché à une analyse ne vient que de la base")
     return OrderRequest(
         portfolio=found.portfolio,
         account=found.account,

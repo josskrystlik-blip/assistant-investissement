@@ -72,6 +72,12 @@ TABLES = (
     "reconciliation",
     "execution_closure",
     "simulation_reset",
+    "news_fetch",
+    "news_item",
+    "news_mention",
+    "analysis",
+    "analysis_reading",
+    "analysis_news",
 )
 
 

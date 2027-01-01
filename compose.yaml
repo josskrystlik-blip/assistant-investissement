@@ -50,7 +50,8 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_worker, TA_DB_PASSWORD_FILE: /run/secrets/ta_worker }
     secrets: [ta_worker]
 
-  # Seul service relié à Internet : listing-search et prices-update appellent EODHD.
+  # Seul service relié à Internet : listing-search, prices-update et news-update appellent EODHD ;
+  # news-update lit aussi la BCE et la Réserve fédérale.
   prices:
     <<: *app
     entrypoint: [ta]

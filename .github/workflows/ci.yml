@@ -68,6 +68,9 @@ jobs:
           ask() { (cat tests/fixtures/mcp-session.jsonl; echo "$2"; sleep 8) | docker compose run --rm -T "$1"; }
           ask read-mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_portfolio","arguments":{}}}' | grep '"portfolio":"essai"'
           ask approval-mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_pending_orders","arguments":{}}}' | grep '"is_halted":false'
+          analysis='{"agent":"news_analyst","agent_version":"ci","model":"aucun","scope":"PORTFOLIO","stance":"INSUFFICIENT_DATA","horizon":"NOT_APPLICABLE","summary":"Essai.","confidence":"LOW","confidence_reason":"Essai.","limitations":["Essai."]}'
+          ask approval-mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"submit_analysis","arguments":'"$analysis"'}}' | grep '"accepted":true'
+          docker compose run --rm -T portfolio analyses | grep "INSUFFICIENT_DATA"
           reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
           if docker compose run --rm -T --entrypoint python read-mcp -c "$reach"; then exit 1; fi
           if docker compose run --rm -T --entrypoint python approval-mcp -c "$reach"; then exit 1; fi

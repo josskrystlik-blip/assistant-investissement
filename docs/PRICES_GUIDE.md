@@ -31,7 +31,7 @@ La recherche affiche le symbole, la devise et le nom. Vérifiez le nom, puis con
 docker compose run --rm prices prices-update
 ```
 
-Comptez deux appels par instrument, donc dix instruments par jour avec l'offre gratuite. Au-delà, relancez le lendemain : les moins à jour passent en premier. Seules les séances terminées sont enregistrées.
+Comptez deux appels par instrument, donc dix instruments par jour avec l'offre gratuite. Les actualités utilisent le même quota ([AGENTS_GUIDE.md](AGENTS_GUIDE.md)). Au-delà, relancez le lendemain : les moins à jour passent en premier. Seules les séances terminées sont enregistrées.
 
 ## 4. Consulter
 

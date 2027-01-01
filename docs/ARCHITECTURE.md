@@ -56,6 +56,7 @@ Il n'existe **aucune flèche du backend vers Trade Republic**.
 | `portfolio` | Transactions, positions, espèces, valorisation, performance | Appeler un fournisseur |
 | `market_data` | Prix, historique, volumes, indicateurs, fondamentaux, fraîcheur | Recommander |
 | `news` | Collecte, horodatage, déduplication, sources | Interpréter |
+| `analysis` | Vérification des chiffres cités, dépôt des analyses | Influencer une règle de risque |
 | `strategy` | Stratégies isolées, signaux, backtests | Accéder au portefeuille réel en écriture |
 | `risk` | Règles déterministes, limites, verdict motivé | Appeler un LLM |
 | `decision` | Construire la proposition, la soumettre à `risk`, tenir ses états, son empreinte et son expiration | Contourner `risk` |
@@ -83,13 +84,13 @@ flowchart LR
 
 ```
 src/trading_assistant/
-  shared/  portfolio/  market_data/  news/  strategy/
+  shared/  portfolio/  market_data/  news/  analysis/  strategy/
   risk/  decision/  approval/  execution/  audit/
     (chaque module : domain/  application/  ports.py  adapters/)
   entrypoints/
     mcp/  console/  dashboard/  worker/  cli/
 tests/  unit/  integration/  functional/  e2e/  security/
-migrations/   deploy/   docs/   .claude/agents/
+migrations/   deploy/   docs/   assistant/.claude/agents/
 ```
 
 ## 5. Processus et droits
@@ -97,7 +98,7 @@ migrations/   deploy/   docs/   .claude/agents/
 | Processus | Compte SQL | Droits |
 |---|---|---|
 | `read-mcp` | `ta_read` | Lecture ; IBAN et contreparties ne sont jamais importés, le serveur masque montants et quantités |
-| `approval-mcp`, `decision` | `ta_propose` | Lecture ; création de propositions ; rejet ; analyses au lot L8 |
+| `approval-mcp`, `decision` | `ta_propose` | Lecture ; création de propositions et d'analyses ; rejet |
 | `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; simulation, déclaration et rapprochement des ordres |
 | `worker` | `ta_worker` | Import, prix, actualités, expiration |
 | `dashboard` | `ta_read` | Lecture seule |
