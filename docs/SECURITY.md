@@ -46,7 +46,7 @@ Aucun compte de service ne peut modifier ni effacer une ligne. Seul le service `
 
 Les huit catégories demandées sont couvertes : accès non autorisés (T-04, T-08), fuite de secrets (T-11), injection (T-06, T-10), manipulation des propositions (T-02), rejeu et double exécution (T-03), élévation de privilèges (T-04, T-16), altération du journal (T-14).
 
-## 4. Risques restants, à accepter par vous
+## 4. Risques restants, acceptés le 01/01/2027
 
 | ID | Risque | Pourquoi il reste | Votre parade |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Les huit catégories demandées sont couvertes : accès non autorisés (T-04, T-
 | RA-7 | Claude reçoit les noms de vos actifs et leurs poids en pourcentage | Sans eux, aucun avis possible | Ne pas utiliser les agents si cela vous gêne |
 | RA-8 | Une vulnérabilité connue de `pillow` (GHSA-rr9w-vmjp-9cg9) n'avait pas de correctif | Apportée par Streamlit, seulement dans le tableau de bord, qui n'ouvre aucune image | Mettre à jour dès qu'un correctif existe |
 
-Ces risques ne sont **pas** réputés acceptés tant que vous ne l'avez pas dit.
+**L'utilisateur a accepté ces huit risques, RA-1 à RA-8, le 01/01/2027.** Cet accord porte sur le texte ci-dessus : un risque nouveau ou aggravé demandera un nouvel accord. Il n'approuve aucun ordre : chaque ordre demande toujours votre signature. Les parades de la dernière colonne restent à appliquer.
 
 ## 5. Ce qui n'a pas été vérifié
 

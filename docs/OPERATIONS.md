@@ -74,6 +74,9 @@ Après une restauration, réimportez votre dernier export : les mouvements manqu
 | `clé EODHD absente` | [PRICES_GUIDE.md](PRICES_GUIDE.md) §1 |
 | Quota EODHD atteint | Réessayer le lendemain |
 | La page ne s'ouvre pas | Utiliser `localhost`, pas `127.0.0.1` ; `docker compose ps` |
+| `Cannot connect to the Docker daemon` | Démarrer Docker ; sur Mac, `deploy/demarrer.command` s'en charge |
+| `command not found: claude`, ou serveur MCP non connecté | [MCP_TOOLS.md](MCP_TOOLS.md) §1 |
+| Import refusé, « colonnes inattendues » | Réexporter, sans ouvrir le fichier dans un tableur |
 | Code du tableau de bord refusé | Le relire dans `deploy/secrets/dashboard_code` |
 | Clé d'accès perdue | [APPROVAL_GUIDE.md](APPROVAL_GUIDE.md) §2 |
 | Port 8765 ou 8766 déjà pris | Arrêter l'autre programme ; la clé d'accès est liée à ce port |

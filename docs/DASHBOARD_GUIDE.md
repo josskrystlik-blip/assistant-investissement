@@ -4,14 +4,7 @@ Cinq vues pour lire votre portefeuille, sur votre ordinateur seulement. Le table
 
 ## 1. Ouvrir
 
-Une fois, après l'installation de cette version :
-
-```sh
-./deploy/create-secrets.sh
-docker compose --profile tools build
-```
-
-Ensuite :
+Sur Mac, double-cliquez sur `deploy/demarrer.command`. Ailleurs :
 
 ```sh
 docker compose up -d --wait dashboard
@@ -30,6 +23,8 @@ Pour arrêter : `docker compose stop dashboard`.
 | Analyses | Signaux et tendances, vos limites de risque, pires baisses passées, avis des agents, actualités |
 | Propositions | Ordres en attente avec montants, justification, risques et contrôles ; historique des décisions |
 | Performances | Globale, par actif, face à un repère, frais et taxes par année |
+
+Après un import ou une mise à jour des cours, rechargez la page : rien n'est à réinstaller.
 
 « Ajouter mes ordres simulés », sous « Portefeuille affiché », montre le portefeuille simulé.
 

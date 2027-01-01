@@ -34,11 +34,19 @@ docker compose run --rm portfolio health
 docker compose up -d --wait console dashboard
 ```
 
-La console est sur <http://localhost:8765>, le tableau de bord sur <http://localhost:8766>. L'adresse `127.0.0.1` est refusée.
+La console est sur <http://localhost:8765>, le tableau de bord sur <http://localhost:8766>. L'adresse `127.0.0.1` est refusée. Toutes les adresses sont dans le [README](../README.md).
 
 **Tout de suite après**, copiez `deploy/secrets/backup_passphrase` dans votre gestionnaire de mots de passe. Sans cette phrase, vos sauvegardes sont illisibles, pour vous aussi.
 
-Après un redémarrage du Mac, double-cliquez sur `deploy/demarrer.command`. Deux autres fichiers s'utilisent de même : `deploy/importer.command` et `deploy/mettre-a-jour.command`. Pour les avoir sous la main : clic droit, « Créer un alias », puis glissez l'alias sur le Bureau. Ailleurs : `docker compose up -d --wait db console dashboard`.
+Après un redémarrage, relancez l'assistant : `docker compose up -d --wait db console dashboard`. Sur Mac, trois fichiers s'ouvrent par un double-clic :
+
+| Fichier | Effet |
+|---|---|
+| `deploy/demarrer.command` | Démarre tout et ouvre les deux pages |
+| `deploy/importer.command` | Importe un export et contrôle vos soldes |
+| `deploy/mettre-a-jour.command` | Sauvegarde, puis met le programme à jour |
+
+Pour les avoir sous la main : clic droit, « Créer un alias », puis glissez l'alias sur le Bureau.
 
 ## 3. Premiers pas, dans l'ordre
 

@@ -12,14 +12,23 @@ Ils dialoguent par l'entrée et la sortie standard : aucun port ouvert, aucun ac
 ## 1. Installer
 
 1. Installez l'assistant et importez un export ([IMPORT_GUIDE.md](IMPORT_GUIDE.md)), puis démarrez la console ([APPROVAL_GUIDE.md](APPROVAL_GUIDE.md)).
-2. Ouvrez Claude Code **dans le dossier `assistant/`**, pas à la racine du projet :
+2. Installez [Claude Code](https://code.claude.com/docs/en/setup) s'il manque (`claude --version` répond `command not found`). L'application Claude pour Mac ne fournit pas cette commande, et il faut un abonnement payant :
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   Ouvrez ensuite une nouvelle fenêtre du terminal.
+3. Ouvrez Claude Code **dans le dossier `assistant/`**, pas à la racine du projet :
 
    ```sh
    cd assistant
    claude
    ```
 
-3. Acceptez les deux serveurs quand Claude Code le demande.
+4. Acceptez les deux serveurs quand Claude Code le demande, puis tapez `/mcp` : ils doivent être connectés.
+
+Vous n'avez rien d'autre à lancer : Claude Code démarre et arrête ces serveurs, qui n'ont pas d'adresse. La base, elle, doit tourner.
 
 Ce dossier contient `.mcp.json` (les serveurs), `CLAUDE.md` (les consignes) et `.claude/settings.json`, qui retire à Claude le terminal, les fichiers et le Web, et vous demande confirmation avant chaque proposition ou refus. Dans ce dossier, n'accordez pas ces accès : un terminal donnerait à Claude les mots de passe de `deploy/secrets`. Ces réglages sont une protection de plus, pas la barrière principale : celle-ci est dans les droits SQL et la signature.
 

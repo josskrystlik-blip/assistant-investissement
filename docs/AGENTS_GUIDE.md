@@ -2,14 +2,9 @@
 
 Il faut d'abord installer l'accès de Claude Code ([MCP_TOOLS.md](MCP_TOOLS.md) §1) et suivre au moins un cours ([PRICES_GUIDE.md](PRICES_GUIDE.md)).
 
-## 1. Mettre à jour la base
+## 1. Avant la première question
 
-Une seule fois, après l'installation de cette version :
-
-```sh
-docker compose --profile tools build
-docker compose run --rm migrate
-```
+Chargez les cours avec `prices-update`. Sans eux, les poids de vos actifs sont inconnus et presque toutes les réponses restent vides.
 
 ## 2. Collecter les actualités
 
@@ -26,7 +21,12 @@ EODHD reçoit le symbole demandé, rien d'autre sur vous. Les articles restent s
 
 ## 3. Demander une analyse
 
-Dans le dossier `assistant/`, lancez `claude`, puis par exemple :
+```sh
+cd assistant
+claude
+```
+
+Posez ensuite votre question, par exemple :
 
 - « Étudie Ethereum : cours et actualités. »
 - « Quels sont les risques de mon portefeuille ? »
