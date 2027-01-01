@@ -72,6 +72,7 @@ Codes de retour : 0 réussi ; 1 refusé ou en panne ; 2 commande mal écrite ; 3
 | `portfolio` | `show` | Positions, espèces et points ouverts |
 | `portfolio` | `qualify` | Répondre à un point à qualifier |
 | `portfolio` | `control` | Comparer aux valeurs de l'application |
+| `portfolio` | `review` | Qualifier et contrôler, question par question |
 | `portfolio` | `value`, `performance`, `indicators` | Valoriser, mesurer, indicateurs techniques |
 | `portfolio` | `listing-confirm` | Choisir la cotation à suivre |
 | `prices` | `listing-search`, `prices-update`, `prices-import` | Chercher une cotation, compléter ou saisir des cours |
@@ -96,4 +97,4 @@ Aucune commande n'approuve : c'est voulu.
 
 ## 5. Scripts
 
-`deploy/create-secrets.sh`, `deploy/backup.sh`, `deploy/restore.sh` et `deploy/demarrer.command` (Mac) : voir [DEPLOYMENT.md](DEPLOYMENT.md) et [OPERATIONS.md](OPERATIONS.md).
+`deploy/create-secrets.sh`, `deploy/backup.sh`, `deploy/restore.sh` et, sur Mac, `deploy/demarrer.command`, `deploy/importer.command` et `deploy/mettre-a-jour.command` : voir [DEPLOYMENT.md](DEPLOYMENT.md) et [OPERATIONS.md](OPERATIONS.md).

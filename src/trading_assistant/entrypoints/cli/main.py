@@ -20,6 +20,7 @@ from trading_assistant.entrypoints.cli import (
     health,
     market,
     news,
+    review,
     strategy,
 )
 from trading_assistant.portfolio.adapters.manual_csv import CsvImportAdapter
@@ -97,7 +98,9 @@ def _import(connection: Connection, arguments: argparse.Namespace) -> int:
     content = market.read_input(arguments.file)
     adapter = _ADAPTERS[arguments.format]()
     service = _service(connection)
-    if arguments.create:
+    if arguments.create or (
+        arguments.create_if_missing and not service.exists(arguments.portfolio)
+    ):
         service.create(arguments.portfolio, adapter.format_version)
     result = service.import_file(arguments.portfolio, adapter, content)
     if result.already_imported:
@@ -165,8 +168,7 @@ def _control(connection: Connection, arguments: argparse.Namespace) -> int:
     if not found:
         _write("Aucun écart.")
         return 0
-    _write("Écarts (application / reconstruit) :")
-    _write(*(f"  {d.subject} : {d.expected} / {d.rebuilt}" for d in found))
+    review.write_discrepancies(found)
     return 3
 
 
@@ -182,6 +184,9 @@ def _parser() -> argparse.ArgumentParser:
     load.add_argument("file", help="chemin du fichier, ou - pour l'entrée standard")
     load.add_argument("--format", choices=sorted(_ADAPTERS), default="trade-republic")
     load.add_argument("--create", action="store_true", help="créer le portefeuille")
+    load.add_argument(
+        "--create-if-missing", action="store_true", help="créer le portefeuille s'il n'existe pas"
+    )
     load.set_defaults(run=_import)
 
     show = commands.add_parser("show", help="afficher positions, espèces et points ouverts")
@@ -211,6 +216,7 @@ def _parser() -> argparse.ArgumentParser:
     news.add_commands(commands)
     strategy.add_commands(commands)
     health.add_commands(commands)
+    review.add_commands(commands)
     return parser
 
 

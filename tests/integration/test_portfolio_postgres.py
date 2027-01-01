@@ -1,4 +1,4 @@
-"""INT-014 à INT-016, SEC-013 : import atomique, idempotent, droits et commandes."""
+"""INT-014 à INT-016, SEC-013 : import atomique, idempotent, droits, commandes et contrôle guidé."""
 
 import io
 import json
@@ -309,3 +309,63 @@ def test_command_errors_are_clean(
     monkeypatch.setenv("TA_DB_NAME", "postgres")
     capsys.readouterr()
     assert failure("show") == "DATABASE"
+
+
+@pytest.mark.usefixtures("environment")
+def test_guided_review(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    def run(*arguments: str, answers: tuple[str, ...] = ()) -> tuple[int, str]:
+        typed = io.TextIOWrapper(io.BytesIO("".join(f"{a}\n" for a in answers).encode()))
+        monkeypatch.setattr("sys.stdin", typed)
+        code = cli.main([*arguments, "--portfolio", "principal"])
+        assert typed.read() == "", "réponses non lues"
+        return code, capsys.readouterr().out
+
+    for _ in range(2):  # créé une fois, puis réutilisé
+        code, _output = run("import", str(FIXTURES / "export.csv"), "--create-if-missing")
+        assert code == 0
+
+    later = ("",)  # « plus tard »
+    default = ("538,31 €", "0,0401", "2", "3", "")
+    # Interrompu : ni la réponse définitive, ni le contrôle ne sont gardés.
+    code, output = run("review", answers=("0", "oui", "538,31"))
+    assert (code, "aucune réponse n'est enregistrée" in output) == (3, True)
+    assert "État : CONTROL_MISSING, OPEN_ISSUES" in run("show")[1]
+
+    # Rien n'est soufflé avant la réponse.
+    code, output = run("review", answers=(*later, *later, *later))
+    assert code == 3
+    assert "538.31" not in output
+    assert "500" not in output
+
+    # Une valeur ambiguë ou négative est redemandée ; « non » n'enregistre pas la réponse.
+    wrong = ("1.538,31", "538,31", "-1", "0,0401", "2", "3", "xx", "1", "")
+    code, output = run("review", answers=("-1", "0", "non", *wrong, "500", ""))
+    assert code == 3
+    assert output.count("Nombre illisible") == 3
+    assert "XX : 1 / 0" in output
+    assert "État : CONTROL_MISMATCH, OPEN_ISSUES" in output
+
+    code, output = run("review", answers=("0", "oui", *default, "500", ""))
+    assert code == 0, output
+    assert "État : contrôlé" in output
+    assert "rien à faire" in run("review")[1]
+
+
+@pytest.mark.usefixtures("environment")
+def test_guided_review_of_an_unknown_type(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    def review(*answers: str) -> tuple[int, str]:
+        typed = io.TextIOWrapper(io.BytesIO("".join(f"{a}\n" for a in answers).encode()))
+        monkeypatch.setattr("sys.stdin", typed)
+        code = cli.main(["review", "--portfolio", "principal"])
+        return code, capsys.readouterr().out
+
+    unknown = tmp_path / "inconnu.csv"
+    assert b"CUSTOMER_INBOUND" in ROWS[0]
+    unknown.write_bytes(HEADER + ROWS[0].replace(b"CUSTOMER_INBOUND", b"TYPE_INCONNU"))
+    assert cli.main(["import", str(unknown), "--create", "--portfolio", "principal"]) == 0
+    code, output = review("", "")
+    assert "Type inconnu" in output
+    assert (code, output.splitlines()[-1]) == (3, "État : CONTROL_MISSING, OPEN_ISSUES")
+    assert review("oui", "")[1].endswith("État : CONTROL_MISSING\n")
