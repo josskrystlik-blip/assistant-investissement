@@ -8,6 +8,22 @@ Aucune connexion à Trade Republic : vous exportez un fichier, l'outil le lit su
 
 Dans l'application : profil, relevés de compte, export des transactions. Choisissez une période qui part de **l'ouverture du compte**. N'ouvrez pas le fichier dans un tableur : il pourrait le modifier, et l'import le refuserait.
 
+## Le plus simple, sur Mac
+
+Double-cliquez sur `deploy/importer.command`. Une fenêtre vous demande le fichier exporté, puis l'outil l'importe et vous pose les questions des étapes 4 et 5, une par une. Recopiez ce qu'affiche l'application, à la française si vous voulez (`1 234,56`). Entrée remet une question à plus tard.
+
+Les valeurs calculées ne sont pas montrées avant votre réponse : c'est votre lecture qui fait le contrôle. Si vous fermez la fenêtre en route, l'import reste fait et aucune réponse n'est gardée : relancez le fichier.
+
+La première fois, macOS peut demander si Terminal a le droit d'ouvrir le dossier où se trouve l'export : acceptez.
+
+Ailleurs que sur Mac, l'étape 2 importe, puis cette commande pose les mêmes questions :
+
+```sh
+docker compose run --rm portfolio review --portfolio principal
+```
+
+Les étapes 2 à 5 ci-dessous sont les commandes séparées.
+
 ## 2. Importer
 
 La base doit être démarrée et à jour ([DEPLOYMENT.md](DEPLOYMENT.md)).
@@ -16,7 +32,7 @@ La base doit être démarrée et à jour ([DEPLOYMENT.md](DEPLOYMENT.md)).
 docker compose run --rm -T import - --portfolio principal --create < export.csv
 ```
 
-`--create` ne sert que la première fois. Ensuite, réexportez depuis l'ouverture et relancez sans `--create` : seules les nouvelles transactions sont ajoutées. Le fichier est importé en entier ou pas du tout.
+`--create` ne sert que la première fois. Ensuite, réexportez depuis l'ouverture et relancez sans `--create` (ou toujours avec `--create-if-missing`) : seules les nouvelles transactions sont ajoutées. Le fichier est importé en entier ou pas du tout.
 
 ## 3. Consulter
 

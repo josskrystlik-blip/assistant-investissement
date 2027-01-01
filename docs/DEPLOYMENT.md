@@ -38,7 +38,7 @@ La console est sur <http://localhost:8765>, le tableau de bord sur <http://local
 
 **Tout de suite après**, copiez `deploy/secrets/backup_passphrase` dans votre gestionnaire de mots de passe. Sans cette phrase, vos sauvegardes sont illisibles, pour vous aussi.
 
-Après un redémarrage du Mac, double-cliquez sur `deploy/demarrer.command`. Pour l'avoir sous la main : clic droit, « Créer un alias », puis glissez l'alias sur le Bureau. Ailleurs : `docker compose up -d --wait db console dashboard`.
+Après un redémarrage du Mac, double-cliquez sur `deploy/demarrer.command`. Deux autres fichiers s'utilisent de même : `deploy/importer.command` et `deploy/mettre-a-jour.command`. Pour les avoir sous la main : clic droit, « Créer un alias », puis glissez l'alias sur le Bureau. Ailleurs : `docker compose up -d --wait db console dashboard`.
 
 ## 3. Premiers pas, dans l'ordre
 
@@ -54,7 +54,11 @@ Restez en simulation aussi longtemps que vous l'avez décidé avant un premier o
 
 ## 4. Mettre à jour
 
-Sauvegardez d'abord : une mise à jour de la base ne s'annule pas, elle se répare en restaurant.
+**Vos données** (nouvel export, cours) ne demandent jamais de mise à jour : importez, puis rechargez la page du tableau de bord.
+
+**Le programme**, sur Mac : double-cliquez sur `deploy/mettre-a-jour.command`. Il sauvegarde dans `Sauvegardes assistant-investissement`, dans votre dossier personnel, puis fait tout ce qui suit. Votre base, vos mots de passe et votre clé d'accès sont gardés.
+
+Ailleurs, à la main. Sauvegardez d'abord : une mise à jour de la base ne s'annule pas, elle se répare en restaurant.
 
 ```console
 ./deploy/backup.sh /chemin/de/vos/sauvegardes

@@ -4,7 +4,7 @@
 
 | Quand | Quoi |
 |---|---|
-| Chaque semaine, et avant chaque ordre réel | Importer un export récent, puis comparer les soldes ([IMPORT_GUIDE.md](IMPORT_GUIDE.md)) |
+| Chaque semaine, et avant chaque ordre réel | Importer un export récent, puis comparer les soldes : `deploy/importer.command` sur Mac ([IMPORT_GUIDE.md](IMPORT_GUIDE.md)) |
 | Chaque jour de bourse, si vous suivez des cours | `docker compose run --rm prices prices-update` |
 | Après chaque import | Sauvegarder |
 | Chaque mois, et avant une mise à jour | Essayer la restauration (§3) |

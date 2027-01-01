@@ -45,6 +45,7 @@ jobs:
       - run: test "$(docker compose run --rm -T audit-verify)" = "0:$(printf '0%.0s' {1..64})"
       - run: docker compose run --rm -T import - --portfolio essai --create < tests/fixtures/export.csv
       - run: docker compose run --rm -T portfolio show --portfolio essai | grep "IE00BK5BQT80"
+      - run: printf '%s\n' 0 oui 538,31 0,0401 2 3 "" 500 "" | docker compose run --rm -T portfolio review --portfolio essai | grep "État : contrôlé"
       - run: docker compose run --rm -T portfolio listing-confirm ETH --manual
       - run: docker compose run --rm -T prices prices-import - < tests/fixtures/prix.csv
       - run: docker compose run --rm -T portfolio value --portfolio essai | grep "manual:ETH"

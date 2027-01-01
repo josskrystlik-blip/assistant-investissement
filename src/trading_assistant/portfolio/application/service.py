@@ -50,6 +50,7 @@ class PortfolioView:
     blockers: tuple[Blocker, ...]
     last_import_at: datetime | None
     last_movement_at: datetime | None
+    accounts: tuple[str, ...]
 
 
 class PortfolioService:
@@ -64,6 +65,9 @@ class PortfolioService:
         if portfolio is None:
             raise PortfolioError("portefeuille inconnu")
         return portfolio
+
+    def exists(self, name: str) -> bool:
+        return self._store.find(name) is not None
 
     def create(self, name: str, source: str) -> PortfolioRecord:
         self._store.lock()
@@ -138,6 +142,7 @@ class PortfolioService:
             blockers=blockers(movements, answers, self._store.controls(portfolio.id)),
             last_import_at=max((batch.imported_at for batch in batches), default=None),
             last_movement_at=max((m.occurred_at for m in movements), default=None),
+            accounts=tuple(sorted({m.account for m in movements})),
         )
 
     def qualify(self, name: str, reference: str, cost: Money | None, note: str) -> None:
