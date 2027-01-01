@@ -26,7 +26,7 @@
     <div class="pitch">
       <h1>L'outil contrôle. L'ordre, c'est vous qui le passez.</h1>
       <p>Cet assistant personnel reconstruit un portefeuille Trade Republic à partir de l'export officiel, puis soumet chaque idée d'ordre à des règles fixes.</p>
-      <p>Il ne se connecte pas à Trade Republic. Dans cette première version, aucune proposition ne peut encore être approuvée.</p>
+      <p>Il ne se connecte pas à Trade Republic. Vous approuvez avec votre clé d'accès, puis vous saisissez l'ordre vous-même dans l'application.</p>
     </div>
 
     <form class="slip" id="demo" aria-labelledby="slip-title" novalidate>
@@ -67,36 +67,37 @@
     <ol>
       <li><h3>Vous importez</h3><p>Vous exportez vos transactions depuis l'application. L'outil lit le fichier sur votre ordinateur et n'enregistre ni IBAN, ni contrepartie, ni commerce.</p></li>
       <li><h3>Les règles filtrent</h3><p>Quatorze règles vérifient montant, répartition, espèces, volatilité et fraîcheur des cours. Une seule en échec suffit à refuser.</p></li>
-      <li class="later"><h3>Vous approuvez</h3><p>À venir. Vous signerez la proposition exacte avec une clé d'accès. En attendant, la base refuse toute approbation.</p></li>
-      <li class="later"><h3>Vous passez l'ordre</h3><p>À venir. L'outil préparera une fiche. Vous saisirez l'ordre vous-même dans l'application Trade Republic.</p></li>
+      <li><h3>Vous approuvez</h3><p>Vous signez la proposition exacte avec votre visage, votre empreinte ou le code de votre appareil. Un paramètre changé demande une nouvelle signature.</p></li>
+      <li><h3>Vous passez l'ordre</h3><p>Vous recopiez la fiche dans l'application Trade Republic. L'export suivant montre tout écart. En simulation, rien n'est à passer.</p></li>
     </ol>
   </section>
 
   <section class="state" id="etat" aria-labelledby="state-title">
-    <h2 id="state-title">Où en est la version 0.1.0</h2>
+    <h2 id="state-title">Où en est la version 1.0.0rc1</h2>
     <div class="cols">
       <div>
         <h3>Disponible</h3>
         <ul>
-          <li>Positions, prix de revient et espèces par compte, pour les actions, ETF et cryptos</li>
-          <li>Cours de clôture quotidiens, valorisation, performance et indicateurs</li>
+          <li>Positions, cours et performance, pour les actions, ETF et cryptos</li>
           <li>Limites de risque choisies par vous, sans valeur suggérée</li>
-          <li>Propositions au contenu figé dès leur création</li>
-          <li>Journal d'audit chaîné, dont toute modification isolée se détecte</li>
+          <li>Approbation par clé d'accès, simulation et vérification dans votre export</li>
+          <li>Tableau de bord local, en lecture seule</li>
+          <li>Six agents pour Claude Code, qui voient des pourcentages et ne peuvent rien approuver</li>
+          <li>Sept familles de stratégies, essayées sur le passé, coûts compris</li>
+          <li>Sauvegarde chiffrée et restauration vérifiée</li>
         </ul>
       </div>
       <div>
-        <h3>Pas encore</h3>
+        <h3>Pas encore prouvé</h3>
         <ul>
-          <li>Approbation, simulation des ordres et fiche d'ordre</li>
-          <li>Agents d'analyse et actualités</li>
-          <li>Tableau de bord : tout se fait en ligne de commande</li>
-          <li>Stratégies et tests sur données passées</li>
           <li>Import comparé à un compte réel de l'auteur : essayé seulement avec des fichiers fictifs et des exports publics</li>
+          <li>Un ordre réel, de la fiche à l'export</li>
+          <li>Le comportement des agents avec un modèle réel</li>
+          <li>Aucune vérification de sécurité par une personne extérieure</li>
         </ul>
       </div>
     </div>
-    <p>Les 371 tests et l'installation avec Docker et PostgreSQL 18 réussissent dans les <a href="https://github.com/josskrystlik-blip/assistant-investissement/actions/workflows/ci.yml">contrôles automatiques</a>. La suite est décrite dans le <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/BACKLOG.md">plan de développement</a>.</p>
+    <p>C'est une version candidate. Ses tests, son installation et une restauration complète passent dans les <a href="https://github.com/josskrystlik-blip/assistant-investissement/actions/workflows/ci.yml">contrôles automatiques</a>. Les risques restants sont listés dans le <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/SECURITY.md">document de sécurité</a>.</p>
   </section>
 
   <section class="install" id="installer" aria-labelledby="install-title">
@@ -105,9 +106,10 @@
     <pre tabindex="0"><code>git clone https://github.com/josskrystlik-blip/assistant-investissement.git
 cd assistant-investissement
 ./deploy/create-secrets.sh
+docker compose --profile tools build
 docker compose up -d --wait db
 docker compose run --rm migrate</code></pre>
-    <p>Continuez avec les guides : <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/IMPORT_GUIDE.md">importer son portefeuille</a>, <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/PRICES_GUIDE.md">suivre les cours</a> et <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/TRADING_RULES.md">régler ses limites</a>. Ne partagez jamais votre export : il contient votre IBAN et vos opérations.</p>
+    <p>La suite est dans le <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/DEPLOYMENT.md">guide d'installation</a>, puis : <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/IMPORT_GUIDE.md">importer son portefeuille</a>, <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/PRICES_GUIDE.md">suivre les cours</a> et <a href="https://github.com/josskrystlik-blip/assistant-investissement/blob/main/docs/TRADING_RULES.md">régler ses limites</a>. Ne partagez jamais votre export : il contient votre IBAN et vos opérations.</p>
   </section>
 </main>
 

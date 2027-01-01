@@ -10,7 +10,7 @@ Dans l'application : profil, relevés de compte, export des transactions. Choisi
 
 ## 2. Importer
 
-La base doit être démarrée et à jour (voir le [README](../README.md)).
+La base doit être démarrée et à jour ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ```sh
 docker compose run --rm -T import - --portfolio principal --create < export.csv

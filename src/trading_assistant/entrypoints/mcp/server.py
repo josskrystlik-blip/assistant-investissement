@@ -16,7 +16,7 @@ from sqlalchemy.exc import DBAPIError
 from trading_assistant.shared.clock import Clock, SystemClock
 from trading_assistant.shared.config import Settings
 from trading_assistant.shared.errors import AppError
-from trading_assistant.shared.logging import configure_logging
+from trading_assistant.shared.logging import configure_logging, correlated
 from trading_assistant.shared.money import plain
 
 logger = structlog.get_logger()
@@ -44,7 +44,8 @@ class StrictServer(MCPServer):
         }
         if name in known and not arguments.keys() <= known[name].keys():
             raise ToolError("INVALID_ARGUMENT : paramètre inconnu")
-        return await super().call_tool(name, arguments, context)
+        with correlated():
+            return await super().call_tool(name, arguments, context)
 
 
 class Database:

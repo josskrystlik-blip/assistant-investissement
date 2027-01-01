@@ -17,3 +17,6 @@ deploy/secrets/*
 /imports/
 *.csv
 !tests/**/fixtures/*.csv
+# Sauvegardes : chiffrées, mais elles ne se publient pas.
+*.gpg
+*.repere

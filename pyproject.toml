@@ -1,6 +1,6 @@
 [project]
 name = "trading-assistant"
-version = "0.1.0"
+version = "1.0.0rc1"
 description = "Assistant personnel d'analyse d'investissements, à validation humaine obligatoire"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
