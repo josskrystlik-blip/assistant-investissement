@@ -9,7 +9,7 @@ if [ "${1:-}" = --essai ]; then
   compose+=(-p assistant-essai-restauration) # nom réservé à cet usage
   shift
 fi
-[ $# = 1 ] && [ -f "$1" ] || usage
+if [ $# != 1 ] || [ ! -f "$1" ]; then usage; fi
 file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 anchor_file="${file%.gpg}.repere"
 [ -f "$anchor_file" ] || { echo "Repère absent : $anchor_file. Il accompagne chaque sauvegarde." >&2; exit 1; }

@@ -1,7 +1,10 @@
 #!/bin/bash
 # Sauvegarde chiffrée de la base dans un dossier de votre choix. Ne supprime jamais rien.
 set -euo pipefail
-[ $# = 1 ] && [ -d "$1" ] || { echo "Usage : deploy/backup.sh DOSSIER_EXISTANT" >&2; exit 2; }
+if [ $# != 1 ] || [ ! -d "$1" ]; then
+  echo "Usage : deploy/backup.sh DOSSIER_EXISTANT" >&2
+  exit 2
+fi
 folder="$(cd "$1" && pwd)"
 cd "$(dirname "$0")/.."
 umask 077
