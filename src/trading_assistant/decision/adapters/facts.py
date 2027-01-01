@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
 
+from trading_assistant.decision.ports import Subject
 from trading_assistant.market_data.domain.indicators import compute
 from trading_assistant.market_data.ports import MarketDataStore
 from trading_assistant.portfolio.adapters.market_prices import MarketPrices
@@ -28,13 +29,12 @@ class PortfolioFacts:
         self._sources = {Mode.REAL: real, Mode.PAPER: paper}
         self._market = market
 
-    def gather(
-        self, portfolio_id: str, operation: Operation, pending: Sequence[Operation], now: datetime
-    ) -> Facts:
-        portfolios = self._sources[operation.mode]
+    def gather(self, subject: Subject, pending: Sequence[Operation], now: datetime) -> Facts:
+        portfolio_id = subject.portfolio_id
+        portfolios = self._sources[subject.mode]
         movements = portfolios.movements(portfolio_id)
         answers = portfolios.qualifications(portfolio_id)
-        symbols = {m.instrument.symbol for m in movements if m.instrument} | {operation.symbol}
+        symbols = {m.instrument.symbol for m in movements if m.instrument} | {subject.symbol}
         today = now.date()
         histories = {
             symbol: checked_against_trades(symbol, history, movements)
@@ -56,21 +56,21 @@ class PortfolioFacts:
         held = (
             p.quantity
             for p in snapshot.positions
-            if (p.account, p.instrument.symbol) == (operation.account, operation.symbol)
+            if (p.account, p.instrument.symbol) == (subject.account, subject.symbol)
         )
         cash = (
             c.balance
             for c in snapshot.cash
-            if c.account == operation.account and c.balance.currency == ZERO.currency
+            if c.account == subject.account and c.balance.currency == ZERO.currency
         )
-        history = histories.get(operation.symbol)
+        history = histories.get(subject.symbol)
         imports = (batch.imported_at for batch in portfolios.batches(portfolio_id))
         return Facts(
             now=now,
             has_listing=history is not None,
             price=history.closes[-1] if history and history.closes else None,
             price_state=history.state if history else DataState.MISSING,
-            volatility=self._volatility(operation.symbol),
+            volatility=self._volatility(subject.symbol),
             drawdown=-performance.drawdown if isinstance(performance, Performance) else None,
             held=sum(held, ZERO_QUANTITY),
             account_cash=sum(cash, ZERO),

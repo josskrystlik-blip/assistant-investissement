@@ -3,6 +3,7 @@
 ## Non publié
 
 ### Ajouté
+- Lot L7 : serveurs `trading-read-mcp` et `trading-approval-mcp`, quantité calculée à partir d'une part visée, dossier `assistant/` pour Claude Code ; commandes `ta-read-mcp` et `ta-approval-mcp`.
 - Lot L6 : ordres simulés et portefeuille simulé, fiche d'ordre à recopier, déclaration, rapprochement avec l'export, page « Suivi » ; commandes `ta simulate`, `reconcile`, `follow-up`, `paper-show` et `paper-reset`.
 - Lot L5 : console locale d'approbation par clé d'accès, confirmation signée des limites, arrêt d'urgence, revérification des signatures ; commandes `ta-console`, `ta passkey-invite`, `passkeys`, `passkey-revoke`, `signatures-verify` et `halt`.
 

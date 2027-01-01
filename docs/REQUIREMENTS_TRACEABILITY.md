@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L6. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L7. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -12,7 +12,7 @@ Mise à jour : 31/12/2026, lot L6. Pour les exigences « À faire », les chemin
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
 | REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/`, `execution/`, migrations 0005 et 0006 | SEC-001 `test_approval_postgres.py`, `test_execution_postgres.py` ; E2E-001 `test_full_journey.py` | L5, L6 | Vérifiée | ARCHITECTURE.md §7 |
-| REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/`, droits SQL | SEC-002 `test_approval_postgres.py` ; SEC-003 au lot L7 | L5, L7 | En cours | SECURITY_INITIAL_ASSESSMENT.md §4 |
+| REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/`, droits SQL | SEC-002 `test_approval_postgres.py` ; SEC-003 `test_mcp.py` | L5, L7 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §4 |
 | REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `risk/domain/operation.py`, `decision/domain/proposal.py` | UNIT-001 `test_proposal.py`, `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §3 |
 | REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `decision/domain/proposal.py`, `approval/domain/signing.py` | UNIT-002 `test_proposal.py`, SEC-004 `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §6 |
 | REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | aucune interface réelle ; contrat d'import sans réseau | SEC-005 `test_execution_postgres.py`, ARCH-001 `make imports` | L6 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §6 |
@@ -83,10 +83,10 @@ Mise à jour : 31/12/2026, lot L6. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-048 | 8 | `trading-read-mcp` et ses neuf fonctions | MCP | `entrypoints/read_mcp` | INT-030 | L7 | À faire | ARCHITECTURE.md §5 |
-| REQ-049 | 8 | `trading-approval-mcp` et ses six fonctions | MCP | `entrypoints/approval_mcp` | INT-031 | L7 | À faire | ARCHITECTURE.md §7 |
-| REQ-050 | 8 | Séparation des permissions entre serveurs | MCP | comptes SQL | SEC-022 | L7 | À faire | ARCHITECTURE.md §5 |
-| REQ-051 | 8 | Outils documentés : paramètres, réponses, erreurs, permissions | MCP | `docs/MCP_TOOLS.md` | DOC-001 | L7 | À faire | ARCHITECTURE.md §5 |
+| REQ-048 | 8 | `trading-read-mcp` et ses neuf fonctions | MCP | `entrypoints/mcp/read.py` | INT-030 `test_mcp.py` ; `get_signals` sans stratégie jusqu'au lot L10 | L7 | Implémentée | MCP_TOOLS.md §5 |
+| REQ-049 | 8 | `trading-approval-mcp` et ses six fonctions | MCP | `entrypoints/mcp/approval.py`, `decision/domain/sizing.py` | INT-031 `test_mcp.py`, UNIT-034 `test_sizing.py` | L7 | Vérifiée | MCP_TOOLS.md §6 |
+| REQ-050 | 8 | Séparation des permissions entre serveurs | MCP | comptes `ta_read` et `ta_propose`, `compose.yaml` | SEC-022 `test_mcp.py` | L7 | Vérifiée | MCP_TOOLS.md |
+| REQ-051 | 8 | Outils documentés : paramètres, réponses, erreurs, permissions | MCP | `docs/MCP_TOOLS.md` | DOC-001 `test_mcp.py` | L7 | Vérifiée | MCP_TOOLS.md |
 
 ## Tableau de bord
 
@@ -102,7 +102,7 @@ Mise à jour : 31/12/2026, lot L6. Pour les exigences « À faire », les chemin
 |---|---|---|---|---|---|---|---|---|
 | REQ-055 | 12 | Aucun secret dans Git, prompts ou journaux | Transverse | detect-secrets, `shared/logging.py` | SEC-030 `make secrets` ; SEC-031 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
 | REQ-056 | 12 | Aucun identifiant Trade Republic dans le système | Transverse | `shared/config.py` | SEC-032 `test_secrets.py` | L1 | Vérifiée | SECURITY_INITIAL_ASSESSMENT.md §7 |
-| REQ-057 | 12 | Moindre privilège et contrôle d'accès | Transverse | `deploy/postgres/roles.sql`, migration 0001, `compose.yaml` | SEC-033 `test_database_rights.py` ; SEC-022 au lot L7 | L1 | En cours | ARCHITECTURE.md §5 |
+| REQ-057 | 12 | Moindre privilège et contrôle d'accès | Transverse | `deploy/postgres/roles.sql`, migration 0001, `compose.yaml` | SEC-033 `test_database_rights.py` ; SEC-022 `test_mcp.py` | L1, L7 | Vérifiée | ARCHITECTURE.md §5 |
 | REQ-058 | 12 | Chiffrement des données sensibles et sauvegardes | Exploitation | `deploy/` | OPS-001 | L11 | À faire | ARCHITECTURE.md §13 |
 | REQ-059 | 12 | Restauration éprouvée | Exploitation | `docs/OPERATIONS.md` | OPS-002 | L11 | À faire | ARCHITECTURE.md §13 |
 | REQ-060 | 12, 16 | Journal d'audit complet et altération détectable | Audit | `audit/`, migration 0001 | SEC-034 `test_database_rights.py`, `test_audit_chain.py`, `test_audit_postgres.py` | L1 | Vérifiée | DATA_MODEL.md §3 |

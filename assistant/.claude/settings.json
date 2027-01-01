@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "disableClaudeAiConnectors": true,
+  "permissions": {
+    "allow": [
+      "mcp__trading-read-mcp",
+      "mcp__trading-approval-mcp__get_pending_orders",
+      "mcp__trading-approval-mcp__get_order_details",
+      "mcp__trading-approval-mcp__get_approval_history",
+      "mcp__trading-approval-mcp__approve_order"
+    ],
+    "ask": [
+      "mcp__trading-approval-mcp__propose_order",
+      "mcp__trading-approval-mcp__reject_order"
+    ],
+    "deny": [
+      "Bash",
+      "PowerShell",
+      "Read",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

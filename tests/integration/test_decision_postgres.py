@@ -22,7 +22,7 @@ from trading_assistant.decision.adapters.request_json import read_request
 from trading_assistant.decision.application.service import Decision, DecisionService
 from trading_assistant.decision.domain.proposal import Opinion, Stance
 from trading_assistant.decision.domain.state import State
-from trading_assistant.decision.ports import OrderRequest
+from trading_assistant.decision.ports import OrderRequest, Subject
 from trading_assistant.entrypoints import wiring
 from trading_assistant.entrypoints.cli import decision as cli_decision
 from trading_assistant.entrypoints.cli import main as cli
@@ -256,10 +256,8 @@ def test_requests_without_ground_are_refused(environment: Engine) -> None:
     # Sans cours ni qualification, rien n'est vérifiable.
     assert {"R-02", "R-06", "R-07", "R-10", "R-11", "R-12"} <= set(rules(propose(clean_engine)))
     with clean_engine.connect() as connection:
-        operation = propose(clean_engine).record.proposal.operation
-        empty = wiring.facts(connection).gather(
-            "00000000-0000-4000-8000-000000000000", operation, [], NOW
-        )
+        nobody = Subject("00000000-0000-4000-8000-000000000000", Mode.PAPER, "DEFAULT", ETHER)
+        empty = wiring.facts(connection).gather(nobody, [], NOW)
         assert empty.last_import_at is None
 
 

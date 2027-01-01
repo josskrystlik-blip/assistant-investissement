@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "trading-read-mcp": {
+      "command": "docker",
+      "args": ["compose", "run", "--rm", "-T", "read-mcp"]
+    },
+    "trading-approval-mcp": {
+      "command": "docker",
+      "args": ["compose", "run", "--rm", "-T", "approval-mcp"]
+    }
+  }
+}

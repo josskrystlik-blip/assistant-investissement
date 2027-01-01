@@ -11,15 +11,23 @@ from datetime import timedelta
 
 from trading_assistant.audit.application.service import AuditLog
 from trading_assistant.decision.domain.proposal import Event, Proposal, ProposalRecord
+from trading_assistant.decision.domain.sizing import ORDER_COSTS, Aim, size_order
 from trading_assistant.decision.domain.state import OPEN, State, check_transition
-from trading_assistant.decision.ports import GathersFacts, OrderRequest, ProposalStore
+from trading_assistant.decision.ports import (
+    GathersFacts,
+    OrderRequest,
+    ProposalStore,
+    Subject,
+    Target,
+    WeightRequest,
+)
 from trading_assistant.risk.domain.operation import CURRENCY, Operation
 from trading_assistant.risk.domain.profile import RiskProfile
 from trading_assistant.risk.domain.rules import Verdict, evaluate
 from trading_assistant.risk.ports import RiskProfileStore
 from trading_assistant.shared.clock import Clock
 from trading_assistant.shared.errors import HaltedError, ProposalError, RiskProfileError
-from trading_assistant.shared.money import Money, Quantity
+from trading_assistant.shared.money import Money, Quantity, plain
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,12 +64,7 @@ class DecisionService:
 
     def propose(self, request: OrderRequest) -> Decision:
         """Contrôle la demande : elle attend une approbation ou elle est refusée."""
-        self._store.lock()
-        self.require_running()
-        self._expire()
-        profile = self._profile()
-        target = self._store.target(request.portfolio, request.symbol)
-        now = self._clock.now()
+        target = self._start(request.portfolio, request.symbol, request.supersedes_id)
         operation = Operation(
             mode=request.mode,
             account=request.account,
@@ -72,10 +75,54 @@ class DecisionService:
             limit_price=Quantity.of(request.limit_price).value,
             max_amount=Money.of(request.max_amount, CURRENCY),
             estimated_costs=Money.of(request.estimated_costs, CURRENCY),
+            valid_until=self._clock.now() + timedelta(minutes=request.valid_minutes),
+        )
+        return self._submit(target, operation, request, "proposition créée")
+
+    def propose_weight(self, request: WeightRequest) -> Decision:
+        """Calcule la quantité à partir de la part visée, puis suit le même contrôle."""
+        target = self._start(request.portfolio, request.symbol, request.supersedes_id)
+        now = self._clock.now()
+        subject = Subject(target.portfolio_id, request.mode, request.account, request.symbol)
+        limit_price = Quantity.of(request.limit_price).value
+        aim = Aim(
+            request.symbol, target.asset_class, request.side, request.target_weight, limit_price
+        )
+        size = size_order(aim, self._facts.gather(subject, (), now))
+        operation = Operation(
+            mode=request.mode,
+            account=request.account,
+            symbol=request.symbol,
+            asset_class=target.asset_class,
+            side=request.side,
+            quantity=size.quantity,
+            limit_price=limit_price,
+            max_amount=size.max_amount,
+            estimated_costs=ORDER_COSTS,
             valid_until=now + timedelta(minutes=request.valid_minutes),
         )
-        if request.supersedes_id is not None:
-            self._supersede(request.supersedes_id, target.portfolio_id)
+        share = plain(request.target_weight * 100)
+        reason = f"part visée {share} %, quantité et montant calculés par le code"
+        return self._submit(target, operation, request, reason)
+
+    def _start(self, portfolio: str, symbol: str, supersedes_id: str | None) -> Target:
+        self._store.lock()
+        self.require_running()
+        self._expire()
+        target = self._store.target(portfolio, symbol)
+        if supersedes_id is not None:
+            self._supersede(supersedes_id, target.portfolio_id)
+        return target
+
+    def _submit(
+        self,
+        target: Target,
+        operation: Operation,
+        request: OrderRequest | WeightRequest,
+        origin: str,
+    ) -> Decision:
+        profile = self._profile()
+        now = self._clock.now()
         proposal = Proposal(
             id=str(uuid.uuid4()),
             portfolio_id=target.portfolio_id,
@@ -88,7 +135,7 @@ class DecisionService:
         verdict = self._evaluate(proposal, profile)
 
         self._store.add(proposal)
-        draft = Event(State.DRAFT, self._actor, "proposition créée", now)
+        draft = Event(State.DRAFT, self._actor, origin, now)
         self._store.add_event(proposal.id, 1, draft)
         self._store.add_verdict(proposal.id, profile, verdict, now)
         self._audit.record(
@@ -130,7 +177,10 @@ class DecisionService:
             and record.proposal.operation.mode is operation.mode
             and record.proposal.id != proposal.id
         ]
-        facts = self._facts.gather(proposal.portfolio_id, operation, others, self._clock.now())
+        subject = Subject(
+            proposal.portfolio_id, operation.mode, operation.account, operation.symbol
+        )
+        facts = self._facts.gather(subject, others, self._clock.now())
         return evaluate(operation, profile, facts)
 
     def get(self, proposal_id: str) -> ProposalRecord:

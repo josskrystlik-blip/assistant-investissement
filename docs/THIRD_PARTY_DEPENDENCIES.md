@@ -24,7 +24,7 @@ Mise à jour : 31/12/2026, lot L5. Une dépendance n'est installée qu'au lot qu
 | sqlalchemy | 2.1.10 | MIT | Accès aux données typé |
 | alembic | 1.20.1 | MIT | Migrations versionnées |
 | psycopg | 3.3.11 | LGPL-3.0 | Pilote PostgreSQL, utilisé sans modification |
-| mcp | 2.4.1 | MIT | SDK officiel des serveurs MCP |
+| mcp | 2.4.1 | MIT | SDK officiel des serveurs MCP, entrée et sortie standard seulement. Amène un client HTTP et `pyjwt`, non utilisés |
 | webauthn | 3.1.0 | BSD-3 | Vérification des clés d'accès (passkeys) |
 | pandas | 3.1.2 | BSD-3 | Séries temporelles |
 | numpy | 2.6.0 | BSD-3 et autres permissives | Calcul des indicateurs |

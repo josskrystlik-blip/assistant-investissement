@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from typing import Protocol
 
 from trading_assistant.decision.domain.proposal import (
@@ -43,6 +44,32 @@ class OrderRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class WeightRequest:
+    """Demande d'un agent qui ne connaît pas les montants : le code calcule la quantité."""
+
+    portfolio: str
+    account: str
+    mode: Mode
+    side: Side
+    symbol: str
+    target_weight: Decimal
+    limit_price: str
+    valid_minutes: int
+    justification: Justification
+    supersedes_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Subject:
+    """Ce que les faits décrivent : un actif, dans un compte, en réel ou en simulation."""
+
+    portfolio_id: str
+    mode: Mode
+    account: str
+    symbol: str
+
+
+@dataclass(frozen=True, slots=True)
 class StoredVerdict:
     profile_version: int
     evaluated_at: datetime
@@ -51,9 +78,7 @@ class StoredVerdict:
 
 
 class GathersFacts(Protocol):
-    def gather(
-        self, portfolio_id: str, operation: Operation, pending: Sequence[Operation], now: datetime
-    ) -> Facts: ...
+    def gather(self, subject: Subject, pending: Sequence[Operation], now: datetime) -> Facts: ...
 
 
 class ProposalStore(Protocol):

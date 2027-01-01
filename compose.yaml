@@ -69,6 +69,20 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_propose, TA_DB_PASSWORD_FILE: /run/secrets/ta_propose }
     secrets: [ta_propose]
 
+  # Serveurs MCP, lancés par Claude Code (dossier assistant/) sur l'entrée et la sortie standard.
+  # Ni port, ni Internet, ni droit d'approuver : voir docs/MCP_TOOLS.md.
+  read-mcp:
+    <<: *app
+    entrypoint: [ta-read-mcp]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_read, TA_DB_PASSWORD_FILE: /run/secrets/ta_read }
+    secrets: [ta_read]
+
+  approval-mcp:
+    <<: *app
+    entrypoint: [ta-approval-mcp]
+    environment: { TA_DB_HOST: db, TA_DB_USER: ta_propose, TA_DB_PASSWORD_FILE: /run/secrets/ta_propose }
+    secrets: [ta_propose]
+
   # Réponses humaines et consultation : show, qualify, control, listing-confirm, risk-set...
   portfolio:
     <<: *app

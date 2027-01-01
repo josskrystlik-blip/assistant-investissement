@@ -27,6 +27,8 @@ Mécanisme : champ `tools` (liste autorisée) de chaque sous-agent Claude Code. 
 
 Aucun agent ne reçoit `approve_order`, Bash, ni l'écriture de fichiers. **Le seul agent exposé au Web n'a pas accès au portefeuille**, ce qui limite l'effet d'une injection et la fuite de données.
 
+Les deux serveurs existent depuis le lot L7 ([MCP_TOOLS.md](MCP_TOOLS.md)), sauf `submit_analysis`, prévu au lot L8.
+
 ## 3. Fiches
 
 | Agent | Produit | Limites à déclarer |

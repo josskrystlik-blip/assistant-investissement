@@ -43,6 +43,10 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-037 | Une déclaration en écart, ou après expiration, est acceptée et signalée | L'ordre est déjà passé : le refuser le cacherait | Refus : portefeuille et limites faux. |
 | ADR-038 | Rapprochement automatique seulement sans ambiguïté, sinon choix de l'utilisateur | Un rapprochement est définitif | Meilleure correspondance approchée : erreurs silencieuses. |
 | ADR-039 | Simulation et rapprochement écrits par `ta_approve`, pas par `ta_worker` | Ces lignes suivent un geste de l'utilisateur | Compte des tâches planifiées : droit d'écriture inutile. |
+| ADR-040 | Serveurs MCP sur l'entrée et la sortie standard, un conteneur et un compte SQL chacun | Aucun port, aucun jeton à protéger, droits séparés | HTTP local : un autre programme pourrait s'y connecter. |
+| ADR-041 | **Provisoire** : l'agent donne une part visée, le code calcule quantité et montant | L'agent ne voit que des pourcentages ; un seul calcul, testé | Quantité donnée par l'agent : il lui faudrait les montants. À confirmer par l'utilisateur. |
+| ADR-042 | Pourcentages au dixième, sans montant ni quantité, et sans option pour les afficher | Choix de l'utilisateur | Montants réels : transmis au modèle. |
+| ADR-043 | Claude Code s'ouvre dans `assistant/`, sans terminal, fichiers ni Web | Sépare l'usage du développement | Même dossier que le code : accès aux secrets. |
 
 ## Écarts avec la demande initiale
 
