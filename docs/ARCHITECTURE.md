@@ -258,10 +258,10 @@ Un petit moteur quotidien compte les frais, l'écart achat-vente, le glissement,
 
 - Erreurs métier typées avec un code stable, traduites une seule fois par point d'entrée.
 - Journaux JSON avec identifiant de corrélation ; liste de champs masqués.
-- Vérifications de santé : base, âge du dernier import, âge des prix, intégrité du journal.
-- Sauvegarde PostgreSQL chiffrée et quotidienne, restauration testée.
+- Vérifications de santé (`ta health`) : version de la base, intégrité du journal, signatures, âge du dernier import, état des cours.
+- Sauvegarde PostgreSQL chiffrée, lancée ou programmée par l'utilisateur, et restauration testée à chaque modification du code : voir `OPERATIONS.md`.
 - Arrêt d'urgence : un interrupteur bloque toute création et approbation de proposition.
 
 ## 14. Déploiement
 
-Docker Compose sur la machine de l'utilisateur, ports liés à `127.0.0.1`. Les clés d'accès fonctionnent sur `localhost` sans certificat. Un accès depuis le téléphone demanderait un nom de domaine et HTTPS : il est hors V1.
+Voir `DEPLOYMENT.md`. Docker Compose sur la machine de l'utilisateur, ports liés à `127.0.0.1`. Les clés d'accès fonctionnent sur `localhost` sans certificat. Un accès depuis le téléphone demanderait un nom de domaine et HTTPS : il est hors V1.

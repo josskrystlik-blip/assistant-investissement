@@ -2,7 +2,9 @@
 
 import re
 import sys
+import uuid
 from collections.abc import Mapping, MutableMapping
+from contextlib import AbstractContextManager
 from typing import TextIO
 
 import structlog
@@ -41,6 +43,11 @@ def redact(
     for key, value in list(event.items()):
         event[key] = MASK if _SENSITIVE_KEY.search(key) else _redact(value)
     return event
+
+
+def correlated() -> AbstractContextManager[None]:
+    """Relie par un même identifiant toutes les lignes d'une commande ou d'une demande."""
+    return structlog.contextvars.bound_contextvars(correlation_id=uuid.uuid4().hex)
 
 
 def configure_logging(stream: TextIO | None = None) -> None:

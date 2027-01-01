@@ -4,6 +4,8 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from trading_assistant.shared.logging import correlated
+
 MAX_BODY = 65_536
 HEADERS = {
     "Content-Security-Policy": (
@@ -61,4 +63,5 @@ class Guard:
         if refusal is not None:
             await JSONResponse({"error": refusal}, 403)(scope, receive, protected)
             return
-        await self._app(scope, receive, protected)
+        with correlated():
+            await self._app(scope, receive, protected)

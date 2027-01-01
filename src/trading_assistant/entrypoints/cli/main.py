@@ -13,7 +13,15 @@ from sqlalchemy.exc import DBAPIError
 from trading_assistant.audit.adapters.postgres import PostgresAuditStore
 from trading_assistant.audit.application.service import AuditLog
 from trading_assistant.audit.domain.chain import ChainHead
-from trading_assistant.entrypoints.cli import approval, decision, execution, market, news, strategy
+from trading_assistant.entrypoints.cli import (
+    approval,
+    decision,
+    execution,
+    health,
+    market,
+    news,
+    strategy,
+)
 from trading_assistant.portfolio.adapters.manual_csv import CsvImportAdapter
 from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.adapters.trade_republic import TradeRepublicReadAdapter
@@ -23,7 +31,7 @@ from trading_assistant.portfolio.ports import ReadsTransactions
 from trading_assistant.shared.clock import SystemClock, as_utc, iso_utc
 from trading_assistant.shared.config import Settings
 from trading_assistant.shared.errors import AppError
-from trading_assistant.shared.logging import configure_logging
+from trading_assistant.shared.logging import configure_logging, correlated
 from trading_assistant.shared.money import Money, Quantity
 
 _ADAPTERS: dict[str, Callable[[], ReadsTransactions]] = {
@@ -202,11 +210,17 @@ def _parser() -> argparse.ArgumentParser:
     execution.add_commands(commands)
     news.add_commands(commands)
     strategy.add_commands(commands)
+    health.add_commands(commands)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
+    with correlated():
+        return _run(arguments)
+
+
+def _run(arguments: argparse.Namespace) -> int:
     run: Callable[[Connection, argparse.Namespace], int] = arguments.run
     configure_logging()
     # hide_parameters : une erreur SQL ne doit pas recopier de montant dans le journal.

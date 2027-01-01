@@ -36,9 +36,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: ./deploy/create-secrets.sh
-      - run: docker compose up -d --wait db
-      - run: docker compose run --rm migrate
+      - run: shellcheck deploy/*.sh deploy/postgres/*.sh
+      - name: Installer en suivant seulement docs/DEPLOYMENT.md
+        run: |
+          awk '/^```sh$/ { on = 1; next } /^```/ { on = 0 } on' docs/DEPLOYMENT.md > /tmp/installer.sh
+          test "$(grep -c "docker compose" /tmp/installer.sh)" -ge 5
+          bash -euxo pipefail /tmp/installer.sh
       - run: test "$(docker compose run --rm -T audit-verify)" = "0:$(printf '0%.0s' {1..64})"
       - run: docker compose run --rm -T import - --portfolio essai --create < tests/fixtures/export.csv
       - run: docker compose run --rm -T portfolio show --portfolio essai | grep "IE00BK5BQT80"
@@ -96,5 +99,37 @@ jobs:
       - run: docker compose run --rm -T decision halt --reason essai | grep "Arrêt d'urgence actif"
       - run: docker compose run --rm -T decision propose - < tests/fixtures/proposition.json 2>&1 | grep "TRADING_HALTED"
       - run: docker compose run --rm -T portfolio signatures-verify
+      - name: Sauvegarder, tout perdre, restaurer
+        run: |
+          state() { docker compose exec -T db pg_dump -U postgres trading_assistant | grep -vE '^.(un)?restrict '; }
+          refused() { if "$@"; then echo "accepté à tort : $*"; exit 1; fi; }
+          mkdir /tmp/copies && ./deploy/backup.sh /tmp/copies
+          file="$(ls /tmp/copies/*.gpg)"; anchor="${file%.gpg}.repere"
+          state > /tmp/avant.sql
+          test "$(wc -l < /tmp/avant.sql)" -gt 1000
+          # Chiffré : ni nom de table, ni contenu en clair.
+          if grep -aq "movement\|FTSE" "$file"; then exit 1; fi
+          # Une base qui contient des données n'est jamais écrasée.
+          refused ./deploy/restore.sh "$file"
+          # Octet changé, fichier coupé, repère d'un autre journal.
+          mkdir /tmp/faux
+          for name in octet coupe repere; do cp "$file" "/tmp/faux/$name.gpg"; cp "$anchor" "/tmp/faux/$name.repere"; done
+          printf 'X' | dd of=/tmp/faux/octet.gpg bs=1 seek=9000 conv=notrunc status=none
+          truncate -s -500 /tmp/faux/coupe.gpg
+          echo "1:$(printf '0%.0s' {1..64})" > /tmp/faux/repere.repere
+          for name in octet coupe repere; do refused ./deploy/restore.sh --essai "/tmp/faux/$name.gpg"; done
+          # Autre ordinateur : base effacée, tous les mots de passe recréés, sauf la phrase conservée.
+          docker compose down --volumes
+          cp deploy/secrets/backup_passphrase /tmp/phrase
+          find deploy/secrets -type f ! -name README.md -delete
+          ./deploy/create-secrets.sh
+          refused ./deploy/restore.sh "$file"
+          cp /tmp/phrase deploy/secrets/backup_passphrase
+          ./deploy/restore.sh "$file"
+          state > /tmp/apres.sql
+          diff /tmp/avant.sql /tmp/apres.sql
+          ./deploy/restore.sh --essai "$file"
+          diff /tmp/avant.sql <(state)
+          docker compose run --rm -T portfolio show --portfolio essai | grep "IE00BK5BQT80"
       - if: failure()
         run: docker compose logs db console

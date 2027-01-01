@@ -137,6 +137,23 @@ services:
     environment: { TA_DB_HOST: db, TA_DB_USER: ta_admin, TA_DB_PASSWORD_FILE: /run/secrets/ta_admin }
     secrets: [ta_admin]
 
+  # Sauvegarde et restauration chiffrées, lancées par deploy/backup.sh et deploy/restore.sh.
+  backup:
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+    user: postgres
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+    profiles: [tools]
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: [/opt/ta/backup.sh]
+    volumes:
+      - ./deploy/postgres/backup.sh:/opt/ta/backup.sh:ro
+    secrets: [ta_admin, backup_passphrase]
+
 networks:
   internal:
     internal: true # aucune sortie vers Internet
@@ -160,3 +177,4 @@ secrets:
   ta_worker: { file: ./deploy/secrets/ta_worker }
   dashboard_code: { file: ./deploy/secrets/dashboard_code }
   eodhd_token: { file: ./deploy/secrets/eodhd_token }
+  backup_passphrase: { file: ./deploy/secrets/backup_passphrase }

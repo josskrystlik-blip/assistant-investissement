@@ -2,7 +2,12 @@
 
 ## Non publié
 
+## 1.0.0rc1 (01/01/2027)
+
+Version candidate : complète, mais pas encore essayée avec un export, une clé d'accès et un ordre réels.
+
 ### Ajouté
+- Lot L11 : sauvegarde chiffrée et restauration vérifiée (`deploy/backup.sh`, `deploy/restore.sh`), commande `ta health`, identifiant commun aux lignes de journal d'une même demande, essais de sécurité sur toute la surface exposée, guides d'installation, d'exploitation, de sécurité, de test et d'interfaces. Nouveau secret `backup_passphrase` : relancer `deploy/create-secrets.sh` et le copier hors de l'ordinateur. Migration `0009`.
 - Lot L10 : sept familles de stratégies, essai sur le passé avec coûts, volume et dividendes, trois périodes, huit mesures, opportunités ; commandes `ta strategy-set`, `strategy-show` et `backtest`, outil `get_backtests`. Les dividendes viennent des cours ajustés d'EODHD : le prochain `prices-update` relit l'historique. Migration `0008`.
 - Lot L9 : tableau de bord local en lecture seule (`ta-dashboard`), cinq vues, historique de valeur, résultat par instrument, frais par année, comparaison à un repère choisi. Nouveau secret `dashboard_code` : relancer `deploy/create-secrets.sh`.
 - Lot L8 : collecte d'actualités (`news-update`, `news`), six agents, outils `submit_analysis`, `get_news` et `get_analyses`, vérification des chiffres cités, page d'analyse dans la console, corrélations et pertes passées. Migration `0007`.

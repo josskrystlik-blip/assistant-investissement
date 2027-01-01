@@ -4,7 +4,13 @@ Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cr
 
 [Page de présentation](https://josskrystlik-blip.github.io/assistant-investissement/)
 
-État : lot L10. Le portefeuille se reconstruit et se valorise, une proposition passe par des règles fixes, vous l'approuvez avec une clé d'accès, puis elle est simulée ou recopiée par vous et vérifiée dans l'export. Claude Code peut lire le portefeuille en pourcentages et proposer un ordre, sans pouvoir l'approuver. Six agents spécialisés déposent des analyses dont le code vérifie les chiffres ; leur comportement avec un modèle réel reste à évaluer. Un tableau de bord local montre le tout, en lecture seule. Vous pouvez essayer vos propres stratégies sur les cours passés, coûts compris. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
+**Version 1.0.0rc1, candidate.** Le système est complet et ses tests passent. Il reste à l'essayer avec un export, une clé d'accès, une clé EODHD et des agents réels : voir [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) §5.
+
+## Commencer
+
+1. [Installer](docs/DEPLOYMENT.md), puis suivre les premiers pas dans l'ordre.
+2. [Utiliser au quotidien, sauvegarder, réparer](docs/OPERATIONS.md).
+3. [Lire les risques restants](docs/SECURITY.md) avant tout ordre réel.
 
 ## Ce qui existe
 
@@ -17,6 +23,7 @@ Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cr
 - Tableau de bord local à cinq vues, en lecture seule : voir [docs/DASHBOARD_GUIDE.md](docs/DASHBOARD_GUIDE.md).
 - Sept familles de stratégies, essayées sur le passé en trois périodes : voir [docs/STRATEGIES_GUIDE.md](docs/STRATEGIES_GUIDE.md).
 - Deux serveurs MCP pour Claude Code, à ouvrir depuis `assistant/` : voir [docs/MCP_TOOLS.md](docs/MCP_TOOLS.md).
+- Sauvegarde chiffrée, restauration vérifiée et contrôle de santé : voir [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - Types exacts pour les montants et les quantités, horloge injectable, erreurs à code stable.
 - Journal d'audit chaîné dans PostgreSQL, en ajout seul.
 - Comptes SQL séparés par service.
@@ -34,16 +41,7 @@ make check
 
 `TA_TEST_ADMIN_URL` désigne un serveur **réservé aux tests** : ils y créent des comptes et des bases temporaires.
 
-## Démarrer la base
-
-```sh
-./deploy/create-secrets.sh
-docker compose up -d --wait db
-docker compose run --rm migrate
-docker compose run --rm audit-verify
-```
-
-La dernière commande affiche `SEQUENCE:EMPREINTE`. Conservez cette valeur hors de la machine, puis repassez-la avec `--anchor` : c'est le seul moyen de détecter un journal entièrement réécrit.
+Documents techniques : [architecture](docs/ARCHITECTURE.md), [décisions](docs/ARCHITECTURE_DECISIONS.md), [données](docs/DATA_MODEL.md), [interfaces](docs/API.md), [exigences et preuves](docs/REQUIREMENTS_TRACEABILITY.md).
 
 ## Avertissement
 

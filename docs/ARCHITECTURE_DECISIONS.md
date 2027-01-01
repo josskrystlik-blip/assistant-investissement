@@ -61,6 +61,9 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-055 | Décision à la clôture, ordre à la séance suivante, à l'ouverture si elle est connue | Seule l'information disponible sert ; prouvé en changeant tous les cours futurs | Exécution au cours qui a servi à décider. |
 | ADR-056 | Dividendes déduits des cours ajustés d'EODHD | Même monnaie que la cotation et aucun appel de plus | Liste des dividendes : un appel par instrument, montants souvent en dollars. |
 | ADR-057 | Une opportunité est un changement d'avis récent d'une stratégie déjà essayée, montré avec son résultat | Jamais d'avis sans sa preuve, ni de lien direct avec une proposition | Proposition créée automatiquement. |
+| ADR-058 | Sauvegarde par `pg_dump`, chiffrée par GnuPG (AES-256) avec une phrase, dans le conteneur PostgreSQL | Outils éprouvés, aucun code de chiffrement à nous ; un fichier se déchiffre même sans ce projet, et toute altération est détectée | OpenSSL seul, sans contrôle d'intégrité ; copie du volume, liée à la version de PostgreSQL. |
+| ADR-059 | Une restauration n'écrase jamais une base et se termine par la vérification du journal face à son repère et des signatures | Une restauration non vérifiée peut cacher une base altérée ; un essai dans une base temporaire ne risque rien | Restauration par-dessus la base existante. |
+| ADR-060 | Version `1.0.0rc1`, pas `1.0.0` | Export, clé d'accès, clé EODHD et agents réels restent à essayer par l'utilisateur | Annoncer une version finale non éprouvée. |
 
 ## Écarts avec la demande initiale
 
