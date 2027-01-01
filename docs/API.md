@@ -96,4 +96,4 @@ Aucune commande n'approuve : c'est voulu.
 
 ## 5. Scripts
 
-`deploy/create-secrets.sh`, `deploy/backup.sh` et `deploy/restore.sh` : voir [DEPLOYMENT.md](DEPLOYMENT.md) et [OPERATIONS.md](OPERATIONS.md).
+`deploy/create-secrets.sh`, `deploy/backup.sh`, `deploy/restore.sh` et `deploy/demarrer.command` (Mac) : voir [DEPLOYMENT.md](DEPLOYMENT.md) et [OPERATIONS.md](OPERATIONS.md).

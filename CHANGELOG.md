@@ -2,6 +2,9 @@
 
 ## Non publié
 
+### Ajouté
+- Démarrage sur Mac par double-clic (`deploy/demarrer.command`) et installation sans Docker Desktop, avec Colima.
+
 ## 1.0.0rc1 (01/01/2027)
 
 Version candidate : complète, mais pas encore essayée avec un export, une clé d'accès et un ordre réels.

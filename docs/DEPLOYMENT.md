@@ -5,6 +5,7 @@ Tout tourne sur votre ordinateur, avec Docker. Rien n'est accessible depuis Inte
 ## 1. Avant de commencer
 
 - **Docker** avec Docker Compose, et **Git**. Sous Windows, lancez les commandes dans Git Bash ou WSL.
+- **Sur un Mac sous macOS 13**, la version actuelle de Docker Desktop ne s'installe plus. [Colima](https://github.com/abiosoft/colima) le remplace, avec les commandes `docker` et `docker compose`. Vos données sont alors dans `~/.colima` : ne supprimez pas ce dossier et ne lancez jamais `colima delete`.
 - **Le disque chiffré par votre système** : FileVault sur macOS, BitLocker ou « Chiffrement de l'appareil » sous Windows, LUKS sous Linux. La base contient vos montants et n'est pas chiffrée par l'outil lui-même. Il ne peut pas vérifier ce réglage à votre place.
 - **Une clé d'accès** : empreinte, visage, code de l'appareil ou clé physique.
 
@@ -36,6 +37,8 @@ docker compose up -d --wait console dashboard
 La console est sur <http://localhost:8765>, le tableau de bord sur <http://localhost:8766>. L'adresse `127.0.0.1` est refusée.
 
 **Tout de suite après**, copiez `deploy/secrets/backup_passphrase` dans votre gestionnaire de mots de passe. Sans cette phrase, vos sauvegardes sont illisibles, pour vous aussi.
+
+Après un redémarrage du Mac, double-cliquez sur `deploy/demarrer.command`. Pour l'avoir sous la main : clic droit, « Créer un alias », puis glissez l'alias sur le Bureau. Ailleurs : `docker compose up -d --wait db console dashboard`.
 
 ## 3. Premiers pas, dans l'ordre
 
