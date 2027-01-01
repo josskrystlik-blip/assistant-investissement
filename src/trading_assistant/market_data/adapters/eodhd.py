@@ -15,6 +15,9 @@ from trading_assistant.shared.errors import AppError, MarketDataError
 
 __all__ = ["EodhdProvider", "new_client"]
 
+_ROUNDING = Decimal("0.0001")
+_DIVIDEND_STEP = Decimal("0.000001")
+
 
 class EodhdProvider:
     name = "eodhd"
@@ -70,9 +73,26 @@ def _ratio(text: str) -> Decimal:
     return Decimal(new) / Decimal(old)
 
 
+def _dividend(
+    before: Decimal, adjusted_before: Decimal, close: Decimal, adjusted: Decimal
+) -> Decimal | None:
+    """Dividende en euros, retrouvé dans l'écart entre cours réel et cours ajusté.
+
+    La liste des dividendes du fournisseur donne la monnaie du versement, souvent le dollar pour
+    une action cotée en euros ; le cours ajusté, lui, est dans la monnaie de la cotation.
+    """
+    fall = 1 - adjusted_before * close / (before * adjusted)
+    # Les cours ajustés sont arrondis : sous cette marge, l'écart ne prouve aucun versement.
+    margin = _ROUNDING / adjusted_before + _ROUNDING / adjusted
+    if abs(fall) <= margin:
+        return Decimal(0)
+    return (before * fall).quantize(_DIVIDEND_STEP) if 0 < fall < 1 else None
+
+
 def _bars(rows: Sequence[Item], ratios: dict[date, Decimal]) -> list[PriceBar]:
     pending = sorted(ratios.items())
     bars: list[PriceBar] = []
+    previous: Decimal | None = None  # cours ajusté de la séance d'avant
     for row in sorted(rows, key=_day):
         day = _day(row)
         close = _number(row, "close")
@@ -83,6 +103,11 @@ def _bars(rows: Sequence[Item], ratios: dict[date, Decimal]) -> list[PriceBar]:
         while pending and pending[0][0] <= day:
             split *= pending.pop(0)[1]
         volume = _number(row, "volume")
+        adjusted = _number(row, "adjusted_close") or None
+        dividend = None
+        if bars and previous is not None and adjusted is not None:
+            dividend = _dividend(bars[-1].close / split, previous, close, adjusted)
+        previous = adjusted
         bars.append(
             PriceBar(
                 day=day,
@@ -93,6 +118,7 @@ def _bars(rows: Sequence[Item], ratios: dict[date, Decimal]) -> list[PriceBar]:
                 low=_number(row, "low") or None,
                 volume=None if volume is None else int(volume),
                 split=split,
+                dividend=dividend,
             )
         )
     return bars

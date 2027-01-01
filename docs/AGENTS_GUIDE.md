@@ -38,7 +38,7 @@ Dans le dossier `assistant/`, lancez `claude`, puis par exemple :
 | `news-analyst` | Événements datés, sources, risques |
 | `portfolio-analyst` | Répartition, concentration, performance |
 | `risk-manager` | Limites proches, corrélations, pertes passées |
-| `strategy-analyst` | En attente des stratégies du lot L10 |
+| `strategy-analyst` | Compare vos stratégies essayées et juge leur solidité |
 | `execution-analyst` | Prépare une proposition, sans pouvoir l'approuver |
 
 Une analyse complète fait travailler plusieurs agents et consomme donc davantage de votre abonnement Claude.

@@ -102,7 +102,11 @@ Paramètre : `symbol`. Rend les moyennes, le RSI, le MACD, la volatilité, le su
 
 ### `get_signals`
 
-Aucun paramètre. Rend, pour chaque instrument suivi, des constats : cours au-dessus d'une moyenne, MACD au-dessus de son signal, RSI. **Ce ne sont pas des opportunités** : les stratégies arrivent au lot L10.
+Aucun paramètre. Rend, pour chaque instrument suivi, des constats : cours au-dessus d'une moyenne, MACD au-dessus de son signal, RSI. `strategies` donne l'avis du jour de chaque stratégie essayée : détenir ou non, depuis quand, et si ce changement date de moins de cinq séances. **Un constat, pas un conseil.** Sans essai, ou après un changement de plan, la liste est vide.
+
+### `get_backtests`
+
+Aucun paramètre. Rend le dernier essai des stratégies de l'utilisateur : réglage retenu, huit mesures sur les trois périodes, coûts en % du départ, données manquantes, nombre d'essais déjà faits et limites. Un agent ne peut ni choisir une stratégie ni lancer un essai.
 
 ### `get_news`
 
@@ -153,7 +157,3 @@ Permission : clôt une proposition en attente. Paramètres : `id`, `reason`. Dé
 ### `get_approval_history`
 
 Paramètre : `limit` (1 à 100, 20 par défaut). Rend les dernières propositions, la date de votre signature et la suite donnée.
-
-## 7. Pas encore là
-
-Stratégies, tests historiques et opportunités : lot L10.

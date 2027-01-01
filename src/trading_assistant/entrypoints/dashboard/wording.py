@@ -58,6 +58,16 @@ STANCES = {
     "UNFAVORABLE": "Défavorable",
     "INSUFFICIENT_DATA": "Données insuffisantes",
 }
+FAMILIES = {
+    "BUY_AND_HOLD": "Acheter et garder",
+    "MOVING_AVERAGES": "Moyennes mobiles",
+    "RSI": "RSI",
+    "MOMENTUM": "Momentum",
+    "DCA": "Achats programmés (DCA)",
+    "REBALANCING": "Rééquilibrage",
+    "COMBINED": "Règles combinées",
+}
+PERIODS = {"TRAIN": "Entraînement", "VALIDATION": "Validation", "TEST": "Essai final"}
 OUTCOMES = {"PASSED": "Respectée", "FAILED": "Refus", "NOT_APPLICABLE": "Sans objet"}
 
 

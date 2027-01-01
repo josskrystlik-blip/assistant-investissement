@@ -252,7 +252,7 @@ Ils sont exécutés comme sous-agents de Claude Code, avec une liste d'outils pr
 
 ## 12. Backtesting
 
-Un petit moteur quotidien partage le modèle de coûts avec la simulation : frais, écart achat-vente, glissement, disponibilité historique et dividendes. Une décision prise à la clôture ne s'exécute qu'à la séance suivante. Les données sont séparées en entraînement, validation et test. Les résultats sont comparés à `bt` sur des cas communs. Le biais du survivant est signalé dans chaque rapport lorsque les données ne permettent pas de l'éviter.
+Un petit moteur quotidien compte les frais, l'écart achat-vente, le glissement, le volume disponible, les divisions et les dividendes. Comme la simulation, il exécute toujours à un prix défavorable ; ses coûts viennent du plan de l'utilisateur, ceux d'une simulation viennent de la proposition. Une décision prise à la clôture ne s'exécute qu'à la séance suivante. Les données sont séparées en entraînement, validation et test. Les résultats sont comparés à `bt` sur des cas communs. Le biais du survivant est signalé dans chaque rapport lorsque les données ne permettent pas de l'éviter.
 
 ## 13. Erreurs, observabilité, exploitation
 

@@ -60,19 +60,29 @@ def ema(values: Sequence[float], period: int) -> list[float]:
     return result
 
 
-def rsi(closes: Sequence[float], period: int = RSI_PERIOD) -> float | None:
-    """RSI avec le lissage de Wilder."""
+def rsi_series(closes: Sequence[float], period: int = RSI_PERIOD) -> list[float | None]:
+    """RSI de chaque séance avec le lissage de Wilder, d'après les seules séances précédentes."""
+    found: list[float | None] = [None] * min(period, len(closes))
     if len(closes) <= period:
-        return None
+        return found
     changes = [new - old for old, new in pairwise(closes)]
     gain = math.fsum(max(change, 0) for change in changes[:period]) / period
     loss = math.fsum(max(-change, 0) for change in changes[:period]) / period
+    found.append(_strength(gain, loss))
     for change in changes[period:]:
         gain = (gain * (period - 1) + max(change, 0)) / period
         loss = (loss * (period - 1) + max(-change, 0)) / period
-    if gain == loss == 0:
-        return 50.0
-    return 100 * gain / (gain + loss)
+        found.append(_strength(gain, loss))
+    return found
+
+
+def _strength(gain: float, loss: float) -> float:
+    return 50.0 if gain == loss == 0 else 100 * gain / (gain + loss)
+
+
+def rsi(closes: Sequence[float], period: int = RSI_PERIOD) -> float | None:
+    values = rsi_series(closes, period)
+    return values[-1] if values else None
 
 
 def macd(closes: Sequence[float]) -> Macd | None:

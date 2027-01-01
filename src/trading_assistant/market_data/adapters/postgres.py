@@ -84,7 +84,16 @@ class PostgresMarketDataStore:
         ):
             volume = None if row.volume is None else int(row.volume)
             bars[row.symbol].append(
-                PriceBar(row.day, row.close, row.open, row.high, row.low, volume, row.split)
+                PriceBar(
+                    row.day,
+                    row.close,
+                    row.open,
+                    row.high,
+                    row.low,
+                    volume,
+                    row.split,
+                    row.dividend,
+                )
             )
             fetched[row.symbol] = max(row.fetched_at, fetched.get(row.symbol, row.fetched_at))
         return {
@@ -163,7 +172,7 @@ class PostgresMarketDataStore:
         self._connection.execute(
             text("""
                 INSERT INTO price_bar
-                VALUES (:snapshot, :day, :open, :high, :low, :close, :volume, :split)
+                VALUES (:snapshot, :day, :open, :high, :low, :close, :volume, :split, :dividend)
             """),
             [
                 {
@@ -175,6 +184,7 @@ class PostgresMarketDataStore:
                     "close": bar.close,
                     "volume": bar.volume,
                     "split": bar.split,
+                    "dividend": bar.dividend,
                 }
                 for bar in bars
             ],

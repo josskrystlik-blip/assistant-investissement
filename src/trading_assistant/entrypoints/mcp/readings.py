@@ -31,10 +31,17 @@ from trading_assistant.shared.canonical import JsonValue
 from trading_assistant.shared.clock import Clock, iso_utc
 from trading_assistant.shared.errors import AnalysisError, MarketDataError, PortfolioError
 from trading_assistant.shared.money import Money, plain
+from trading_assistant.strategy.adapters.postgres import PostgresStrategyStore
+from trading_assistant.strategy.domain.signals import signals as strategy_signals
 
 _PAST = "Résultats passés : ils ne garantissent rien pour l'avenir."
-_NO_STRATEGY = (
-    "Constats sur le passé, pas des recommandations. Aucune stratégie n'est encore configurée."
+_FINDINGS = "Constats sur le passé, pas des recommandations."
+_NO_RUN = " Aucune stratégie n'a encore été essayée : commandes strategy-set puis backtest."
+_BACKTEST_WARNINGS = (
+    _PAST,
+    "Biais du survivant : vous avez choisi ces instruments aujourd'hui, en sachant qu'ils existent"
+    " encore. Ceux qui ont disparu ne sont pas dans l'essai.",
+    "Les impôts ne sont pas comptés, et les espèces ne rapportent rien pendant l'essai.",
 )
 # Un virement ou un achat par carte ne regarde pas les agents.
 _VISIBLE_CASH = frozenset({"DIVIDEND", "DISTRIBUTION", "DIVIDEND_EQUIVALENT_PAYMENT", "EARNINGS"})
@@ -198,9 +205,64 @@ class Signal(Provenance):
     rsi_14: str | None
 
 
+class StrategySignal(Answer):
+    symbol: str
+    is_held: bool | None = Field(description="Vrai si la stratégie détiendrait cet instrument")
+    since: str | None
+    is_new: bool = Field(description="Avis changé depuis moins de cinq séances")
+    last_day: str | None
+    state: str
+
+
+class StrategySignals(Answer):
+    name: str
+    family: str
+    is_fragile: bool = Field(description="Gagne à l'entraînement et perd ensuite")
+    test_return_percent: str | None
+    instruments: list[StrategySignal]
+
+
 class Signals(ReadingAnswer):
     signals: list[Signal]
-    note: str = _NO_STRATEGY
+    strategies: list[StrategySignals]
+    note: str
+
+
+class BacktestPeriod(Answer):
+    name: str
+    start: str
+    end: str
+    total_return_percent: str | None
+    annualised_return_percent: str | None
+    max_drawdown_percent: str | None
+    volatility_percent: str | None
+    sharpe: str | None
+    sortino: str | None
+    win_rate_percent: str | None
+    profit_factor: str | None
+    order_count: int
+    sale_count: int
+    costs_percent: str | None = Field(description="Frais, écart et glissement, en part du départ")
+    dividends_percent: str | None
+    limited_orders: int
+    orders_without_volume: int
+    unknown_dividends: int
+
+
+class Backtest(Answer):
+    name: str
+    family: str
+    parameters: dict[str, int]
+    variant_count: int = Field(description="Réglages départagés sur l'entraînement")
+    is_fragile: bool = Field(description="Gagne à l'entraînement et perd ensuite")
+    periods: list[BacktestPeriod]
+
+
+class Backtests(ReadingAnswer):
+    ran_at: str | None
+    run_count: int = Field(description="Essais déjà faits : chacun use la période finale")
+    strategies: list[Backtest]
+    warnings: list[str]
 
 
 class NewsLine(Answer):
@@ -434,6 +496,50 @@ def _above(found: Indicators, average: float | None) -> bool | None:
     return None if found.close is None or average is None else found.close > average
 
 
+def _points(ratio: str | None) -> str | None:
+    return percent(None if ratio is None else Decimal(ratio))
+
+
+def _backtest(item: Mapping[str, Any]) -> Backtest:
+    kept = (
+        "name",
+        "start",
+        "end",
+        "order_count",
+        "sale_count",
+        "limited_orders",
+        "orders_without_volume",
+        "unknown_dividends",
+    )
+    return Backtest(
+        name=item["name"],
+        family=item["family"],
+        parameters=item["parameters"],
+        variant_count=item["variant_count"],
+        is_fragile=item["is_fragile"],
+        periods=[
+            BacktestPeriod(
+                **{name: found[name] for name in kept},
+                total_return_percent=_points(found["total_return"]),
+                annualised_return_percent=_points(found["annualised_return"]),
+                max_drawdown_percent=_points(found["max_drawdown"]),
+                volatility_percent=_points(found["volatility"]),
+                sharpe=_hundredths(found["sharpe"]),
+                sortino=_hundredths(found["sortino"]),
+                win_rate_percent=_points(found["win_rate"]),
+                profit_factor=_hundredths(found["profit_factor"]),
+                costs_percent=percent(Decimal(found["fees"]) + Decimal(found["price_costs"])),
+                dividends_percent=_points(found["dividends"]),
+            )
+            for found in item["periods"]
+        ],
+    )
+
+
+def _hundredths(value: str | None) -> str | None:
+    return None if value is None else plain(Decimal(value).quantize(Decimal("0.01")) + 0)
+
+
 class Readings:
     """Un outil par méthode publique, dans la transaction de l'appelant."""
 
@@ -585,6 +691,7 @@ class Readings:
         """Constats techniques pour chaque instrument suivi. Ce ne sont pas des conseils."""
         store = PostgresMarketDataStore(self._connection)
         series = store.series([listing.symbol for listing in store.listings()])
+        strategies = self._strategy_signals(series)
         signals = []
         for _symbol, item in sorted(series.items()):
             found = compute(item)
@@ -599,7 +706,63 @@ class Readings:
                     rsi_14=_rounded(found.rsi_14),
                 )
             )
-        return Signals(signals=signals)
+        note = _FINDINGS + (_NO_RUN if strategies is None else "")
+        return Signals(signals=signals, strategies=strategies or [], note=note)
+
+    def _strategy_signals(self, series: Mapping[str, PriceSeries]) -> list[StrategySignals] | None:
+        """Avis du jour, au réglage retenu par le dernier essai. `None` sans essai."""
+        store = PostgresStrategyStore(self._connection)
+        stored, run = store.current_plan(), store.last_run()
+        if stored is None or run is None:
+            return None
+        report: Any = run.report
+        first_day = date.fromisoformat(report["bounds"][-2])
+        found = []
+        for strategy, tested in zip(stored.plan.strategies, report["strategies"], strict=True):
+            lines = strategy_signals(
+                strategy, tested["parameters"], series, first_day, self._clock.now().date()
+            )
+            if lines is not None:
+                found.append(
+                    StrategySignals(
+                        name=strategy.name,
+                        family=strategy.family.value,
+                        is_fragile=tested["is_fragile"],
+                        test_return_percent=_points(tested["periods"][-1]["total_return"]),
+                        instruments=[
+                            StrategySignal(
+                                symbol=line.symbol,
+                                is_held=line.is_held,
+                                since=line.since.isoformat() if line.since else None,
+                                is_new=line.is_new,
+                                last_day=line.last_day.isoformat() if line.last_day else None,
+                                state=line.state.value,
+                            )
+                            for line in lines
+                        ],
+                    )
+                )
+        return found
+
+    def get_backtests(self) -> Backtests:
+        """Dernier essai des stratégies de l'utilisateur sur les cours passés, coûts compris."""
+        store = PostgresStrategyStore(self._connection)
+        run = store.last_run()
+        if run is None:
+            return Backtests(
+                ran_at=None, run_count=store.run_count(), strategies=[], warnings=[_NO_RUN.strip()]
+            )
+        report: Any = run.report
+        warnings = list(_BACKTEST_WARNINGS)
+        if report["doubtful"]:
+            names = ", ".join(report["doubtful"])
+            warnings.append(f"Cours douteux, variation de plus de moitié en un jour : {names}.")
+        return Backtests(
+            ran_at=iso_utc(run.created_at),
+            run_count=store.run_count(),
+            strategies=[_backtest(item) for item in report["strategies"]],
+            warnings=warnings,
+        )
 
     def get_news(
         self,

@@ -1,6 +1,7 @@
 """Vue performances : globale, par actif, repère et frais."""
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -20,17 +21,25 @@ from trading_assistant.entrypoints.dashboard.board import (
 )
 from trading_assistant.entrypoints.dashboard.wording import (
     DATA_STATES,
+    FAMILIES,
+    PERIODS,
     SCOPES,
+    UNKNOWN,
     day,
+    day_of,
     escape,
     euros,
+    moment_of,
     number,
     percent,
+    points,
 )
+from trading_assistant.entrypoints.mcp.readings import Backtest, BacktestPeriod
 from trading_assistant.market_data.adapters.postgres import PostgresMarketDataStore
 from trading_assistant.market_data.domain.benchmark import compare
 from trading_assistant.portfolio.domain.performance import Performance, Unavailable
 from trading_assistant.shared.money import Money
+from trading_assistant.strategy.adapters.postgres import PostgresStrategyStore
 
 
 def performances(board: Board) -> None:
@@ -53,7 +62,7 @@ def performances(board: Board) -> None:
     st.subheader("Par actif")
     _by_instrument(board)
     st.subheader("Par stratégie")
-    st.info(NO_STRATEGY)
+    _by_strategy(board)
     st.subheader("Frais et coûts")
     _costs(board)
 
@@ -191,6 +200,99 @@ def _distinct(rows: Sequence[tuple[str, float, str]]) -> list[tuple[str, float, 
         seen[name] = seen.get(name, 0) + 1
         found.append((name if seen[name] == 1 else f"{name} ({seen[name]})", length, text))
     return found
+
+
+def _by_strategy(board: Board) -> None:
+    found = board.readings.get_backtests()
+    run = PostgresStrategyStore(board.connection).last_run()
+    if run is None:
+        st.info(NO_STRATEGY)
+        return
+    report: Any = run.report
+    tested: Any = {item["name"]: item for item in report["strategies"]}
+    st.warning(
+        "Essais sur des cours passés, avec un capital fictif : ce n'est pas votre portefeuille."
+    )
+    st.markdown(
+        f"**Essai final, du {day_of(report['bounds'][2])} au {day_of(report['bounds'][3])}**"
+    )
+    table(
+        [
+            {"Stratégie": item.name, **_trial(item.periods[-1])}
+            | {"Fragile": "⚠ oui" if item.is_fragile else "non", "Famille": FAMILIES[item.family]}
+            for item in found.strategies
+        ]
+    )
+    st.caption(
+        f"Essayé le {moment_of(found.ran_at)}. Coûts compris, en part du capital de départ. Essais"
+        f" faits depuis le début : {found.run_count}. Plus vous en faites, moins cette période"
+        " prouve quelque chose : à force d'essayer, une stratégie finit par réussir par hasard."
+    )
+    reference = next(
+        (name for name, item in tested.items() if item["family"] == "BUY_AND_HOLD"), None
+    )
+    others = [name for name in tested if name != reference]
+    chosen = st.selectbox(
+        "Stratégie à tracer", [*others, *([reference] if reference else [])], key="strategy"
+    )
+    names = {chosen: chosen} | ({reference: reference} if reference else {})
+    charts.lines(
+        {
+            name: [
+                (date.fromisoformat(when), float(level) * 100, _level(Decimal(level)))
+                for when, level in tested[name]["curve"]
+            ]
+            for name in names
+        },
+        "Évolution de la stratégie choisie et de « acheter et garder » sur l'essai final",
+        unit="100 au départ",
+    )
+    with st.expander("Entraînement, validation et réglages"):
+        for item in found.strategies:
+            settings = ", ".join(f"{key} {value}" for key, value in item.parameters.items())
+            tried = f", choisi parmi {item.variant_count}" if item.variant_count > 1 else ""
+            st.text(f"{item.name} : {settings or 'sans réglage'}{tried}")
+            table([{"Période": PERIODS[p.name], **_trial(p)} for p in item.periods])
+    with st.expander("Ce que ces essais ne disent pas"):
+        for warning in [*found.warnings, *_gaps(found.strategies)]:
+            st.text(f"• {warning}")
+
+
+def _trial(found: BacktestPeriod) -> Row:
+    """Le plus important d'abord : un petit écran ne montre que les premières colonnes."""
+    return {
+        "Rendement": points(found.total_return_percent),
+        "Pire baisse": points(found.max_drawdown_percent),
+        "Coûts": points(found.costs_percent),
+        "Ordres": str(found.order_count),
+        "Volatilité": points(found.volatility_percent),
+        "Sharpe": _ratio(found.sharpe),
+        "Sortino": _ratio(found.sortino),
+        "Ventes gagnantes": "sans objet"
+        if found.win_rate_percent is None
+        else points(found.win_rate_percent),
+        "Facteur de profit": "sans objet"
+        if found.profit_factor is None
+        else _ratio(found.profit_factor),
+        "Par an": "moins d'un an"
+        if found.annualised_return_percent is None
+        else points(found.annualised_return_percent),
+    }
+
+
+def _ratio(value: str | None) -> str:
+    return UNKNOWN if value is None else number(Decimal(value), 2)
+
+
+def _gaps(strategies: Sequence[Backtest]) -> list[str]:
+    """Ce que les données reçues n'ont pas permis de vérifier."""
+    periods = [period for item in strategies for period in item.periods]
+    found = {
+        "ordres réduits faute de volume": sum(p.limited_orders for p in periods),
+        "ordres au volume inconnu, donc sans limite": sum(p.orders_without_volume for p in periods),
+        "séances sans information de dividende": sum(p.unknown_dividends for p in periods),
+    }
+    return [f"{count} {what}." for what, count in found.items() if count]
 
 
 def _costs(board: Board) -> None:

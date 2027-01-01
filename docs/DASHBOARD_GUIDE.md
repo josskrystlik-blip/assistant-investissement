@@ -56,6 +56,6 @@ TA_BENCHMARK=IE00BK5BQT80
 - **Gain et performance peuvent se contredire.** La performance neutralise le moment de vos versements ; le gain en euros, non.
 - **Par actif** : latent, réalisé et revenus nets. Les frais et taxes y sont déjà comptés.
 - **Frais** : ceux de l'export. L'écart entre prix d'achat et de vente et les frais internes des fonds n'y figurent pas.
-- **Par stratégie** et **opportunités détectées** restent vides jusqu'au lot L10.
+- **Par stratégie** et **opportunités détectées** : vides tant que vous n'avez pas essayé de stratégie ([STRATEGIES_GUIDE.md](STRATEGIES_GUIDE.md)).
 
 Les résultats passés ne garantissent rien pour l'avenir.

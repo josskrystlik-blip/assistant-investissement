@@ -56,6 +56,11 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-050 | Image Docker séparée pour le tableau de bord | Streamlit et ses dépendances restent hors de la console d'approbation et des serveurs MCP | Image unique : plus simple, mais plus de code à côté des signatures. |
 | ADR-051 | Le repère est un instrument suivi, choisi par l'utilisateur ; aucun par défaut | Même source et mêmes contrôles que les autres cours | Indice officiel : données payantes. Repère imposé : choix fait à sa place. |
 | ADR-052 | Actualités, avis et noms passent par du texte brut ou un tableau, jamais par du Markdown | Une image cachée dans un article ferait sortir une donnée | Nettoyer le Markdown : une liste d'exceptions à tenir. |
+| ADR-053 | Stratégies, coûts et périodes viennent d'un fichier de l'utilisateur ; seul son compte SQL l'enregistre et lance un essai | Aucune hypothèse inventée ; un agent ne peut pas essayer jusqu'à trouver un bon résultat | Réglages par défaut ; essai lancé par un agent. |
+| ADR-054 | Entraînement, validation et essai final successifs ; réglage choisi au ratio de Sharpe de l'entraînement seulement ; nombre d'essais affiché | Un résultat qui a servi à choisir ne prouve rien | Meilleur réglage sur tout l'historique. |
+| ADR-055 | Décision à la clôture, ordre à la séance suivante, à l'ouverture si elle est connue | Seule l'information disponible sert ; prouvé en changeant tous les cours futurs | Exécution au cours qui a servi à décider. |
+| ADR-056 | Dividendes déduits des cours ajustés d'EODHD | Même monnaie que la cotation et aucun appel de plus | Liste des dividendes : un appel par instrument, montants souvent en dollars. |
+| ADR-057 | Une opportunité est un changement d'avis récent d'une stratégie déjà essayée, montré avec son résultat | Jamais d'avis sans sa preuve, ni de lien direct avec une proposition | Proposition créée automatiquement. |
 
 ## Écarts avec la demande initiale
 

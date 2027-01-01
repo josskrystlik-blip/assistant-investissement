@@ -53,11 +53,12 @@ erDiagram
 | `qualification` | mouvement, coût éventuel, note | Une réponse définitive par mouvement. Les points ouverts sont recalculés ; un seul interdit les propositions réelles |
 | `control_balance` | compte, date, espèces ; quantités dans `control_position` | Comparé sans tolérance aux valeurs reconstruites à la même date |
 | `source_snapshot` | nature (SEARCH, PRICES), instrument, fournisseur, symbole, obtenu le, empreinte du contenu | Immuable |
-| `price_bar` | relevé, jour, OHLC en euros tels que négociés, volume, division | Unique (relevé, jour). Un cours corrigé s'ajoute ; le plus récent fait foi |
+| `price_bar` | relevé, jour, OHLC en euros tels que négociés, volume, division, dividende | Dividende vide : inconnu. Unique (relevé, jour). Un cours corrigé s'ajoute ; le plus récent fait foi |
 | `news_fetch` | fournisseur, flux, instrument éventuel, date, empreinte | Une ligne par collecte réussie |
 | `news_item` | titre, texte (4 000 caractères au plus), URL, publié le, vu le | URL canonique unique ; la première version lue reste. Instruments dans `news_mention` |
 | `analysis` | agent, portée, instrument, contenu, empreinte | Conforme au schéma JSON. Copie des relevés cités dans `analysis_reading`, actualités dans `analysis_news` |
-| `strategy_run` | stratégie, paramètres, périodes, coûts, métriques | Reproductible : version du code et des données |
+| `strategy_plan` | fichier de l'utilisateur, empreinte, date | Ajout seul, écrit par le compte de l'utilisateur seulement. Le dernier fait foi |
+| `strategy_run` | plan, version du moteur, empreinte des cours, rapport, date | Ajout seul. Mêmes cours, même plan, même version : même rapport |
 | `risk_profile` | version, limites, statut (PLACEHOLDER, CONFIRMED), signature | Ajout seul ; CONFIRMED exige la signature de ces limites ; écrit par le compte de l'utilisateur seulement. La dernière version fait foi |
 | `proposal` | compte, mode, instrument, sens, quantité, prix limite, montant maximum, frais estimés, validité, justification, empreinte, `supersedes_id` | Ajout seul, donc jamais modifiée. Empreinte revérifiée à chaque lecture |
 | `risk_verdict` | proposition, version du profil, résultat, détail par règle, date | Ajout seul |

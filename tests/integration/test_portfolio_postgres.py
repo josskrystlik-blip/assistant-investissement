@@ -223,6 +223,7 @@ WRITERS = {
     ),
     **dict.fromkeys(("news_fetch", "news_item", "news_mention"), ("ta_worker",)),
     **dict.fromkeys(("analysis", "analysis_reading", "analysis_news"), ("ta_propose",)),
+    **dict.fromkeys(("strategy_plan", "strategy_run"), ("ta_approve",)),
 }
 
 

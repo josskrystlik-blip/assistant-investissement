@@ -28,8 +28,7 @@ from trading_assistant.shared.money import Money
 
 PAST = "Résultats passés : ils ne garantissent rien pour l'avenir."
 NO_STRATEGY = (
-    "Aucune stratégie n'est encore configurée : elles arrivent avec le lot L10. Cette partie reste"
-    " donc vide, plutôt que de montrer une estimation."
+    "Aucune stratégie essayée. Écrivez les vôtres et lancez un essai : docs/STRATEGIES_GUIDE.md."
 )
 
 type Row = dict[str, object]

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import streamlit as st
 
-from trading_assistant.entrypoints.dashboard.board import NO_STRATEGY, PAST, Board, table
+from trading_assistant.entrypoints.dashboard.board import NO_STRATEGY, PAST, Board, Row, table
 from trading_assistant.entrypoints.dashboard.wording import (
     CLASSES,
     DATA_STATES,
@@ -17,6 +17,7 @@ from trading_assistant.entrypoints.dashboard.wording import (
     number,
     points,
 )
+from trading_assistant.entrypoints.mcp.readings import Signals
 from trading_assistant.risk.adapters.postgres import PostgresRiskProfileStore
 
 
@@ -48,13 +49,51 @@ def analyses(board: Board) -> None:
         st.info("Aucun instrument suivi. Confirmez une cotation : docs/PRICES_GUIDE.md.")
 
     st.subheader("Opportunités détectées")
-    st.info(NO_STRATEGY)
+    _opportunities(board, signals)
     st.subheader("Risques")
     _risks(board)
     st.subheader("Avis des agents")
     _opinions(board)
     st.subheader("Actualités")
     _news(board)
+
+
+def _opportunities(board: Board, found: Signals) -> None:
+    if not found.strategies:
+        st.info(NO_STRATEGY)
+        return
+    held = {item.position.instrument.symbol for item in board.valuation.positions}
+    rows: list[tuple[bool, Row]] = [
+        (
+            line.is_new,
+            {
+                "Stratégie": item.name,
+                "Nom": board.name(line.symbol),
+                "Avis": {True: "▲ détenir", False: "▼ ne pas détenir", None: UNKNOWN}[line.is_held],
+                "Depuis le": day_of(line.since),
+                "Vous en avez": "oui" if line.symbol in held else "non",
+                "Essai final": points(item.test_return_percent),
+                "Fragile": "⚠ oui" if item.is_fragile else "non",
+                "Dernier cours": day_of(line.last_day),
+                "État": DATA_STATES[line.state],
+            },
+        )
+        for item in found.strategies
+        for line in item.instruments
+    ]
+    recent = [row for is_new, row in rows if is_new]
+    if recent:
+        table(recent)
+    else:
+        st.caption("Aucun changement d'avis depuis cinq séances.")
+    with st.expander("Tous les avis de vos stratégies"):
+        table([row for _, row in rows])
+    st.caption(
+        "Une opportunité est un changement d'avis récent d'une de vos stratégies, pas un conseil."
+        " « Essai final » : ce que la stratégie a rapporté sur des cours passés, coûts compris."
+        " « Fragile » : elle gagne à l'entraînement et perd ensuite."
+        f" {PAST}"
+    )
 
 
 def _side(above: bool | None) -> str:

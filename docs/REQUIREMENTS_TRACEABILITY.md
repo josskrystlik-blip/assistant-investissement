@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 01/01/2027, lot L9. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 01/01/2027, lot L10. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -50,13 +50,13 @@ Mise à jour : 01/01/2027, lot L9. Pour les exigences « À faire », les chemin
 | REQ-027 | 5.1 | Données fondamentales | Market Data | aucun : abonnement payant requis | INT-021 | À planifier | À faire | ARCHITECTURE.md §11 |
 | REQ-028 | 9 | Données manquantes, anciennes ou incertaines signalées | Market Data | `shared/data_state.py`, `market_data/domain/prices.py`, R-10 | UNIT-021 `test_market_data.py`, FUNC-003 `test_decision_postgres.py` | L3, L4 | Vérifiée | ARCHITECTURE.md §11 |
 | REQ-029 | 2, 5.1 | Actualités, résultats, événements économiques et crypto, horodatés et sourcés | News | `news/` ; pas de calendrier des résultats (offre payante) | UNIT-042 `test_news.py`, INT-022 `test_agents.py` | L8 | Implémentée | AGENTS_GUIDE.md §2 |
-| REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals` | FUNC-004 | L10 | À faire | ARCHITECTURE.md §2 |
-| REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain` | UNIT-022 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-032 | 10 | Coûts, liquidité, disponibilité et dividendes dans les backtests | Strategy | `strategy/domain/costs` | UNIT-023, INT-023 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-033 | 10 | Absence d'anticipation ; biais du survivant signalé | Strategy | `strategy/domain/engine` | UNIT-024 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-034 | 10 | Huit métriques demandées | Strategy | `strategy/domain/metrics` | UNIT-025 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-035 | 10 | Séparation entraînement, validation et test | Strategy | `strategy/application` | UNIT-026 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-036 | 10 | Aucune promesse de performance future | Dashboard | avertissement près de chaque performance | FUNC-005 `test_dashboard.py` | L9, L10 | Implémentée | ARCHITECTURE.md §12 |
+| REQ-030 | 2 | Détecter des opportunités | Strategy | `strategy/domain/signals.py`, `get_signals` | FUNC-004 `test_strategies.py` | L10 | Implémentée | STRATEGIES_GUIDE.md §4 |
+| REQ-031 | 10 | Stratégies isolées et configurables | Strategy | `strategy/domain/rules.py`, `strategy/adapters/plan_json.py`, migration 0008 | UNIT-022 `test_strategy.py`, INT-024 `test_strategies.py` | L10 | Vérifiée | STRATEGIES_GUIDE.md §2 |
+| REQ-032 | 10 | Coûts, liquidité, disponibilité et dividendes dans les backtests | Strategy | `strategy/domain/engine.py`, dividendes dans `market_data/adapters/eodhd.py` | UNIT-023 `test_strategy.py`, INT-023 `test_strategy_cross_check.py` | L10 | Vérifiée | STRATEGIES_GUIDE.md §1 |
+| REQ-033 | 10 | Absence d'anticipation ; biais du survivant signalé | Strategy | `strategy/domain/engine.py` ; biais du survivant affiché, non corrigé | UNIT-024 `test_strategy.py`, FUNC-012 `test_strategies.py` | L10 | Vérifiée | STRATEGIES_GUIDE.md §5 |
+| REQ-034 | 10 | Huit métriques demandées | Strategy | `strategy/domain/metrics.py` | UNIT-025 `test_strategy.py`, INT-023 `test_strategy_cross_check.py` | L10 | Vérifiée | STRATEGIES_GUIDE.md §4 |
+| REQ-035 | 10 | Séparation entraînement, validation et test | Strategy | `strategy/domain/evaluation.py` | UNIT-026 `test_strategy.py` | L10 | Vérifiée | STRATEGIES_GUIDE.md §4 |
+| REQ-036 | 10 | Aucune promesse de performance future | Dashboard | avertissement près de chaque performance | FUNC-005 `test_dashboard.py`, FUNC-012 `test_strategies.py` | L9, L10 | Vérifiée | ARCHITECTURE.md §12 |
 
 ## Risque et décision
 
@@ -92,7 +92,7 @@ Mise à jour : 01/01/2027, lot L9. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-052 | 9 | Cinq vues : générale, portefeuille, analyses, propositions, performances | Dashboard | `entrypoints/dashboard` ; par stratégie et opportunités vides jusqu'au lot L10 | FUNC-010, SEC-040 à SEC-043 `test_dashboard.py` | L9 | Implémentée | DASHBOARD_GUIDE.md |
+| REQ-052 | 9 | Cinq vues : générale, portefeuille, analyses, propositions, performances | Dashboard | `entrypoints/dashboard` | FUNC-010, FUNC-012 `test_strategies.py`, SEC-040 à SEC-043 `test_dashboard.py` | L9, L10 | Vérifiée | DASHBOARD_GUIDE.md |
 | REQ-053 | 9 | Valeurs traçables vers leur source ; données manquantes, anciennes ou incertaines affichées | Dashboard | source, date et état de chaque cours | FUNC-011 `test_dashboard.py` | L9 | Vérifiée | DATA_MODEL.md §1 |
 | REQ-054 | 9 | Comparaison à des indices, frais et coûts | Dashboard | `portfolio/domain/results.py`, `market_data/domain/benchmark.py` | UNIT-050 `test_results.py` | L9 | Vérifiée | DATA_MODEL.md §4 |
 
@@ -118,7 +118,7 @@ Mise à jour : 01/01/2027, lot L9. Pour les exigences « À faire », les chemin
 | REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
 | REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk`, `decision` et `approval` | CI-004 `make test` | L1, L4, L5 | Vérifiée | BACKLOG.md §5 |
-| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 `test_full_journey.py` ; étape 3 saisie à la main jusqu'au lot L10 | L6, L8, L10 | En cours | BACKLOG.md §5 |
+| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 `test_full_journey.py` | L6, L8, L10 | Vérifiée | BACKLOG.md §5 |
 | REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
 | REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |
 | REQ-071 | 14 | Rapport en huit points après chaque phase | Méthode | `docs/reports/` | **Aucun test automatisé** : revue | Tous | À faire | BACKLOG.md §5 |

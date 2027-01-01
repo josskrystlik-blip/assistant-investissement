@@ -86,6 +86,13 @@ jobs:
           reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
           if docker compose run --rm -T --entrypoint python read-mcp -c "$reach"; then exit 1; fi
           if docker compose run --rm -T --entrypoint python approval-mcp -c "$reach"; then exit 1; fi
+      - name: Un essai de stratégie, sans rien installer de plus dans l'image
+        run: |
+          (echo "symbol,day,close,currency,split"; for n in $(seq 1 130); do echo "ETH,$(date -u -d "2026-01-01 +$n day" +%F),$((2000 + n)),EUR,"; done) | docker compose run --rm -T prices prices-import -
+          docker compose run --rm -T portfolio strategy-set - < tests/fixtures/strategie-unique.json | grep "Stratégies enregistrées : 1"
+          docker compose run --rm -T portfolio backtest | grep "essai final"
+          if docker compose run --rm -T decision backtest; then exit 1; fi
+          if docker compose run --rm -T --entrypoint python portfolio -c "import bt"; then exit 1; fi
       - run: docker compose run --rm -T decision halt --reason essai | grep "Arrêt d'urgence actif"
       - run: docker compose run --rm -T decision propose - < tests/fixtures/proposition.json 2>&1 | grep "TRADING_HALTED"
       - run: docker compose run --rm -T portfolio signatures-verify
