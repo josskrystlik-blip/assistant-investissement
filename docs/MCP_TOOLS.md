@@ -49,7 +49,7 @@ Claude donne la **part visée** après l'ordre. Le code calcule le reste (`decis
 - Frais : 1 € par ordre. C'est une estimation ; l'application affiche le montant exact.
 - Si le portefeuille n'est pas entièrement valorisé ou si le cours n'est pas récent, la demande est refusée.
 
-Vous voyez la quantité et le montant dans la console, avant d'approuver. **Cette façon de faire est provisoire** : elle attend votre confirmation.
+Vous voyez la quantité et le montant dans la console, avant d'approuver. Cette façon de faire a été confirmée par l'utilisateur le 01/01/2027.
 
 ## 4. Erreurs
 
