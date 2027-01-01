@@ -1,7 +1,7 @@
 """Cours quotidiens tels que négociés, en euros. Aucune valeur manquante n'est estimée."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from itertools import pairwise
@@ -22,7 +22,10 @@ _RECENT_BARS = 10
 
 @dataclass(frozen=True, slots=True)
 class PriceBar:
-    """Séance terminée. `split` vaut 10 pour une division par dix effective ce jour-là."""
+    """Séance terminée. `split` vaut 10 pour une division par dix effective ce jour-là.
+
+    `dividend` est versé par titre détenu la veille, avant impôt ; `None` s'il est inconnu.
+    """
 
     day: date
     close: Decimal
@@ -31,6 +34,7 @@ class PriceBar:
     low: Decimal | None = None
     volume: int | None = None
     split: Decimal = Decimal(1)
+    dividend: Decimal | None = None
 
     def __post_init__(self) -> None:
         numbers = [self.close, self.split, *filter(None, (self.open, self.high, self.low))]
@@ -38,6 +42,8 @@ class PriceBar:
             raise InvalidValueError("cours ou division non positif")
         if self.volume is not None and self.volume < 0:
             raise InvalidValueError("volume négatif")
+        if self.dividend is not None and not (self.dividend.is_finite() and self.dividend >= 0):
+            raise InvalidValueError("dividende négatif")
 
     @property
     def is_coherent(self) -> bool:
@@ -58,6 +64,7 @@ class PriceBar:
             "close": text(self.close),
             "volume": None if self.volume is None else str(self.volume),
             "split": text(self.split),
+            "dividend": text(self.dividend),
         }
 
 
@@ -107,6 +114,13 @@ class PriceSeries:
 
 
 def changed_bars(known: Sequence[PriceBar], received: Sequence[PriceBar]) -> tuple[PriceBar, ...]:
-    """Séances nouvelles ou corrigées par le fournisseur."""
+    """Séances nouvelles ou corrigées par le fournisseur. Un dividende connu n'est pas oublié."""
     current = {bar.day: bar for bar in known}
-    return tuple(bar for bar in received if current.get(bar.day) != bar)
+    changed = []
+    for item in received:
+        old, bar = current.get(item.day), item
+        if old is not None and item.dividend is None:
+            bar = replace(item, dividend=old.dividend)
+        if bar != old:
+            changed.append(bar)
+    return tuple(changed)

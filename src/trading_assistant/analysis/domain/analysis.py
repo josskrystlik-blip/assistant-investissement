@@ -65,7 +65,9 @@ CITABLE: Mapping[Agent, frozenset[str]] = {
     Agent.RISK: frozenset(
         {"get_portfolio", "get_cash_balance", "analyze_portfolio", "get_market_data"}
     ),
-    Agent.STRATEGY: frozenset({"get_signals", "get_performance", "get_market_data"}),
+    Agent.STRATEGY: frozenset(
+        {"get_signals", "get_backtests", "get_performance", "get_market_data"}
+    ),
     Agent.EXECUTION: frozenset({"get_portfolio", "get_cash_balance", "get_market_data"}),
 }
 

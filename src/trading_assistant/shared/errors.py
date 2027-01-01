@@ -53,6 +53,10 @@ class AnalysisError(AppError):
     code = "ANALYSIS_REQUEST"
 
 
+class StrategyError(AppError):
+    code = "STRATEGY"
+
+
 class RiskProfileError(AppError):
     code = "RISK_PROFILE"
 

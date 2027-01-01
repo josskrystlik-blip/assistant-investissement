@@ -24,6 +24,8 @@ from trading_assistant.portfolio.application.reporting import PortfolioReporting
 from trading_assistant.risk.adapters.postgres import PostgresRiskProfileStore
 from trading_assistant.risk.application.service import RiskProfileService
 from trading_assistant.shared.clock import Clock
+from trading_assistant.strategy.adapters.postgres import PostgresStrategyStore
+from trading_assistant.strategy.application.service import StrategyService
 
 # Une clé d'accès est liée à ce nom : la console ne s'ouvre qu'avec lui, jamais avec 127.0.0.1.
 RP_ID = "localhost"
@@ -68,6 +70,16 @@ def decisions(connection: Connection, clock: Clock, actor: str) -> DecisionServi
         PostgresProposalStore(connection),
         PostgresRiskProfileStore(connection),
         facts(connection),
+        audit_log(connection, clock),
+        clock,
+        actor,
+    )
+
+
+def strategies(connection: Connection, clock: Clock, actor: str) -> StrategyService:
+    return StrategyService(
+        PostgresStrategyStore(connection),
+        PostgresMarketDataStore(connection),
         audit_log(connection, clock),
         clock,
         actor,

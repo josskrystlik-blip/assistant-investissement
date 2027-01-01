@@ -1,0 +1,21 @@
+{
+  "assumptions": {
+    "capital": null,
+    "fee_per_order": null,
+    "spread": null,
+    "slippage": null,
+    "max_volume_share": null,
+    "fractional": null,
+    "risk_free_rate": null
+  },
+  "split": { "train": "0.5", "validation": "0.25" },
+  "strategies": [
+    { "name": "Garder", "family": "BUY_AND_HOLD", "weights": { "IE00BK5BQT80": null } },
+    {
+      "name": "Tendance",
+      "family": "MOVING_AVERAGES",
+      "instruments": ["IE00BK5BQT80"],
+      "parameters": { "short": [10, 20], "long": 50 }
+    }
+  ]
+}

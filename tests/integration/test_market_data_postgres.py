@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -98,7 +99,8 @@ def test_prices_are_completed_and_corrections_kept(clean_engine: Engine) -> None
     load(clean_engine, EXPORT)
     follow(clean_engine, APPLE)
     old = PriceBar(date(2026, 3, 27), Decimal(50), Decimal(49), Decimal(51), Decimal(48), 7)
-    first = FakeProvider({f"{APPLE}.EU": [old, PriceBar(date(2026, 3, 30), Decimal(52))]})
+    known = PriceBar(date(2026, 3, 30), Decimal(52), dividend=Decimal(1))
+    first = FakeProvider({f"{APPLE}.EU": [old, known]})
     assert update(clean_engine, first) == [UpdateResult(APPLE, 2, date(2026, 3, 30))]
     assert first.calls == [(f"{APPLE}.EU", YESTERDAY - timedelta(days=400), YESTERDAY)]
 
@@ -111,11 +113,28 @@ def test_prices_are_completed_and_corrections_kept(clean_engine: Engine) -> None
     with clean_engine.connect() as connection:
         found = PostgresMarketDataStore(connection).series([APPLE, WORLD])
         assert set(found) == {APPLE}
-        assert found[APPLE].bars == (old, corrected, last)
+        # Une correction qui ne dit rien du dividende n'efface pas celui déjà connu.
+        assert found[APPLE].bars == (old, replace(corrected, dividend=Decimal(1)), last)
         assert found[APPLE].fetched_at == later
         assert connection.scalar(text("SELECT count(*) FROM price_bar")) == 4
     # À jour : aucun appel n'est consommé.
     assert update(clean_engine, FakeProvider({})) == [UpdateResult(APPLE, 0, YESTERDAY)]
+
+
+def test_old_prices_are_read_again_to_learn_their_dividends(clean_engine: Engine) -> None:
+    load(clean_engine, EXPORT)
+    follow(clean_engine, APPLE)
+    days = [date(2026, 3, 26), date(2026, 3, 27), date(2026, 3, 30)]
+    before = [PriceBar(day, Decimal(50)) for day in days]
+    update(clean_engine, FakeProvider({f"{APPLE}.EU": before}))
+    complete = [before[0], *(replace(bar, dividend=Decimal(0)) for bar in before[1:])]
+    again = FakeProvider({f"{APPLE}.EU": complete})
+    assert update(clean_engine, again, NOW + timedelta(hours=1))[0].new_bars == 2
+    assert again.calls[0][1] == YESTERDAY - timedelta(days=400)
+    # Une fois les dividendes connus, seules les dernières séances sont relues.
+    last = FakeProvider({f"{APPLE}.EU": complete[1:]})
+    assert update(clean_engine, last, NOW + timedelta(hours=2))[0].new_bars == 0
+    assert last.calls[0][1] == date(2026, 3, 23)
 
 
 def test_failures_and_quota_do_not_lose_what_was_received(clean_engine: Engine) -> None:

@@ -31,6 +31,7 @@ ta-approval-mcp = "trading_assistant.entrypoints.mcp.approval:main"
 dashboard = ["streamlit>=1.69,<2"]
 dev = [
   { include-group = "dashboard" },
+  "bt>=1.4,<2",
   "detect-secrets>=1.5",
   "hypothesis>=6.179",
   "import-linter>=2.18",
@@ -67,7 +68,7 @@ mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["pandas"]
+module = ["pandas", "bt"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -98,7 +99,7 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Le domaine ne connaît ni base, ni web, ni configuration"
 type = "forbidden"
-source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application", "trading_assistant.risk.domain", "trading_assistant.risk.ports", "trading_assistant.risk.application", "trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application", "trading_assistant.approval.domain", "trading_assistant.approval.ports", "trading_assistant.approval.application", "trading_assistant.execution.domain", "trading_assistant.execution.ports", "trading_assistant.execution.application", "trading_assistant.news.domain", "trading_assistant.news.ports", "trading_assistant.news.application", "trading_assistant.analysis.domain", "trading_assistant.analysis.ports", "trading_assistant.analysis.application"]
+source_modules = ["trading_assistant.shared.canonical", "trading_assistant.shared.clock", "trading_assistant.shared.errors", "trading_assistant.shared.money", "trading_assistant.audit.domain", "trading_assistant.portfolio.domain", "trading_assistant.portfolio.ports", "trading_assistant.portfolio.application", "trading_assistant.market_data.domain", "trading_assistant.market_data.ports", "trading_assistant.market_data.application", "trading_assistant.risk.domain", "trading_assistant.risk.ports", "trading_assistant.risk.application", "trading_assistant.decision.domain", "trading_assistant.decision.ports", "trading_assistant.decision.application", "trading_assistant.approval.domain", "trading_assistant.approval.ports", "trading_assistant.approval.application", "trading_assistant.execution.domain", "trading_assistant.execution.ports", "trading_assistant.execution.application", "trading_assistant.news.domain", "trading_assistant.news.ports", "trading_assistant.news.application", "trading_assistant.analysis.domain", "trading_assistant.analysis.ports", "trading_assistant.analysis.application", "trading_assistant.strategy.domain", "trading_assistant.strategy.ports", "trading_assistant.strategy.application"]
 forbidden_modules = ["alembic", "fastapi", "httpx", "jinja2", "mcp", "psycopg", "pydantic", "pydantic_settings", "sqlalchemy", "starlette", "streamlit", "structlog", "uvicorn", "webauthn"]
 
 [[tool.importlinter.contracts]]
@@ -196,21 +197,32 @@ type = "layers"
 layers = ["trading_assistant.entrypoints", "trading_assistant.analysis.adapters", "trading_assistant.analysis.application", "trading_assistant.analysis.ports", "trading_assistant.analysis.domain", "trading_assistant.shared"]
 
 [[tool.importlinter.contracts]]
-name = "Le risque et la décision ignorent les analyses et les actualités"
+name = "Le risque et la décision ignorent les analyses, les actualités et les stratégies"
 type = "forbidden"
 source_modules = ["trading_assistant.risk", "trading_assistant.decision", "trading_assistant.approval", "trading_assistant.execution"]
-forbidden_modules = ["trading_assistant.analysis", "trading_assistant.news"]
+forbidden_modules = ["trading_assistant.analysis", "trading_assistant.news", "trading_assistant.strategy"]
+
+[[tool.importlinter.contracts]]
+name = "Couches des stratégies"
+type = "layers"
+layers = ["trading_assistant.entrypoints", "trading_assistant.strategy.adapters", "trading_assistant.strategy.application", "trading_assistant.strategy.ports", "trading_assistant.strategy.domain", "trading_assistant.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Une stratégie ne connaît que les cours : ni portefeuille, ni proposition, ni ordre"
+type = "forbidden"
+source_modules = ["trading_assistant.strategy"]
+forbidden_modules = ["trading_assistant.portfolio", "trading_assistant.risk", "trading_assistant.decision", "trading_assistant.approval", "trading_assistant.execution", "trading_assistant.analysis", "trading_assistant.news"]
 
 [[tool.importlinter.contracts]]
 name = "Les serveurs MCP n'appellent ni l'approbation, ni l'exécution, ni la console"
 type = "forbidden"
 source_modules = ["trading_assistant.entrypoints.mcp"]
-forbidden_modules = ["trading_assistant.approval.application", "trading_assistant.approval.adapters.webauthn", "trading_assistant.execution.application", "trading_assistant.entrypoints.console", "trading_assistant.entrypoints.cli", "webauthn", "httpx"]
+forbidden_modules = ["trading_assistant.approval.application", "trading_assistant.approval.adapters.webauthn", "trading_assistant.execution.application", "trading_assistant.strategy.application", "trading_assistant.entrypoints.console", "trading_assistant.entrypoints.cli", "webauthn", "httpx"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "Le tableau de bord n'appelle aucun service qui écrit ni aucun site"
 type = "forbidden"
 source_modules = ["trading_assistant.entrypoints.dashboard"]
-forbidden_modules = ["trading_assistant.approval", "trading_assistant.audit", "trading_assistant.decision.application", "trading_assistant.execution", "trading_assistant.risk.application", "trading_assistant.market_data.application", "trading_assistant.news.application", "trading_assistant.analysis.application", "trading_assistant.entrypoints.console", "trading_assistant.entrypoints.cli", "webauthn", "httpx"]
+forbidden_modules = ["trading_assistant.approval", "trading_assistant.audit", "trading_assistant.decision.application", "trading_assistant.execution", "trading_assistant.risk.application", "trading_assistant.market_data.application", "trading_assistant.news.application", "trading_assistant.analysis.application", "trading_assistant.strategy.application", "trading_assistant.entrypoints.console", "trading_assistant.entrypoints.cli", "webauthn", "httpx"]
 allow_indirect_imports = true

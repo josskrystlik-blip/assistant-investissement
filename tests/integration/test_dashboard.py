@@ -206,7 +206,7 @@ def test_the_analyses_keep_foreign_text_inert(ready: Engine, reader: Open, agent
     agents.approval.ok("submit_analysis", **market_analysis(agents, summary=HOSTILE))
     page = reader().view("Analyses")
     words = page.words
-    assert "Aucune stratégie n'est encore configurée" in words
+    assert "Aucune stratégie essayée" in words
     assert "Limites provisoires" in words
     assert HOSTILE in [item.value for item in page.page.text]
     # Ni gras, ni image, ni lien : ces textes ne passent jamais par le Markdown.

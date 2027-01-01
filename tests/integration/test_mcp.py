@@ -54,6 +54,7 @@ READ_TOOLS = {
     "analyze_instrument",
     "get_signals",
     "get_performance",
+    "get_backtests",
     "get_news",
     "get_analyses",
 }

@@ -3,6 +3,7 @@
 ## Non publié
 
 ### Ajouté
+- Lot L10 : sept familles de stratégies, essai sur le passé avec coûts, volume et dividendes, trois périodes, huit mesures, opportunités ; commandes `ta strategy-set`, `strategy-show` et `backtest`, outil `get_backtests`. Les dividendes viennent des cours ajustés d'EODHD : le prochain `prices-update` relit l'historique. Migration `0008`.
 - Lot L9 : tableau de bord local en lecture seule (`ta-dashboard`), cinq vues, historique de valeur, résultat par instrument, frais par année, comparaison à un repère choisi. Nouveau secret `dashboard_code` : relancer `deploy/create-secrets.sh`.
 - Lot L8 : collecte d'actualités (`news-update`, `news`), six agents, outils `submit_analysis`, `get_news` et `get_analyses`, vérification des chiffres cités, page d'analyse dans la console, corrélations et pertes passées. Migration `0007`.
 - Lot L7 : serveurs `trading-read-mcp` et `trading-approval-mcp`, quantité calculée à partir d'une part visée, dossier `assistant/` pour Claude Code ; commandes `ta-read-mcp` et `ta-approval-mcp`.

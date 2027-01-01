@@ -1,10 +1,11 @@
 """E2E-001 : le parcours demandé en neuf étapes, par les commandes et la console réelles.
 
-L'étape 3, la détection d'une opportunité, viendra avec les agents (lot L8) et les stratégies
-(lot L10). Ici, l'opportunité est écrite à la main dans un fichier de proposition.
+L'étape 3 essaie une stratégie et lit l'opportunité qu'elle détecte. Le passage de l'opportunité à
+la proposition reste un choix : ici, l'utilisateur écrit la proposition.
 """
 
 import json
+from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
 
@@ -26,12 +27,27 @@ from tests.integration.test_portfolio_postgres import service as portfolio_servi
 from trading_assistant.entrypoints.cli import decision as cli_decision
 from trading_assistant.entrypoints.cli import main as cli
 from trading_assistant.entrypoints.cli import market as cli_market
+from trading_assistant.entrypoints.cli import strategy as cli_strategy
+from trading_assistant.entrypoints.mcp.readings import Readings
 from trading_assistant.portfolio.domain.control import ControlBalance
 from trading_assistant.shared.clock import FixedClock
 
 __all__ = ["browser", "ready", "user"]
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 WHERE = ("--portfolio", "principal")
+TREND = {
+    "name": "Tendance",
+    "family": "MOVING_AVERAGES",
+    "instruments": ["ETH"],
+    "parameters": {"short": 1, "long": 20},
+}
+
+
+def _history() -> Iterator[str]:
+    """Ethereum à 2 500 €, avec un creux qui finit la veille de l'essai."""
+    for age in range(150, 0, -1):
+        day = NOW.date() - timedelta(days=age)
+        yield f"ETH,{day},{2400 if 2 <= age <= 4 else 2500},EUR,\n"
 
 
 @pytest.mark.parametrize("mode", ["PAPER", "REAL"])
@@ -45,7 +61,7 @@ def test_nine_steps(  # noqa: PLR0915, PLR0917, PLR0913
 ) -> None:
     assert environment is user.admin
     clock = FixedClock(NOW)
-    for module in (cli, cli_decision, cli_market):
+    for module in (cli, cli_decision, cli_market, cli_strategy):
         monkeypatch.setattr(module, "_CLOCK", clock)
 
     def run(*arguments: str) -> tuple[int, str]:
@@ -63,8 +79,24 @@ def test_nine_steps(  # noqa: PLR0915, PLR0917, PLR0913
     assert run("indicators", "ETH")[0] == 0
     # Les limites sont confirmées par signature, une fois pour toutes.
     assert user.sign_button(user.http.get("/profile").text).status_code == 200
-    # 3 et 4. Opportunité, ici saisie à la main, puis proposition. 5. Contrôle du risque.
+    # 3. Une stratégie essayée sur le passé change d'avis : c'est l'opportunité.
     request = json.loads((FIXTURES / "proposition.json").read_bytes()) | {"mode": mode}
+    clock.instant = NOW + timedelta(seconds=1)
+    prices = tmp_path / "cours.csv"
+    prices.write_text("symbol,day,close,currency,split\n" + "".join(_history()), encoding="utf-8")
+    assert run("prices-import", str(prices))[0] == 0
+    plan = json.loads((FIXTURES / "strategie-unique.json").read_bytes()) | {"strategies": [TREND]}
+    strategies = tmp_path / "strategies.json"
+    strategies.write_text(json.dumps(plan), encoding="utf-8")
+    assert run("strategy-set", str(strategies))[0] == 0
+    assert "essai final" in run("backtest")[1]
+    with environment.connect() as connection:
+        (found,) = Readings(connection, clock).get_signals().strategies
+    assert [line.symbol for line in found.instruments if line.is_new and line.is_held] == [
+        request["symbol"]
+    ]
+    clock.instant = NOW
+    # 4. Proposition. 5. Contrôle du risque.
     path = tmp_path / "proposition.json"
     path.write_text(json.dumps(request), encoding="utf-8")
     code, output = run("propose", str(path))

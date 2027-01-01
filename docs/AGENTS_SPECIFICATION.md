@@ -22,7 +22,7 @@ Mécanisme : champ `tools` (liste autorisée) de chaque sous-agent Claude Code. 
 | News Analyst | `get_news`, `analyze_instrument` | `submit_analysis` | Non |
 | Portfolio Analyst | `get_portfolio`, `get_positions`, `get_cash_balance`, `get_transactions`, `analyze_portfolio`, `get_performance` | `submit_analysis` | Non |
 | Risk Manager | `get_portfolio`, `get_cash_balance`, `analyze_portfolio`, `get_market_data` | `submit_analysis` | Non |
-| Strategy Analyst | `get_signals`, `get_performance`, `get_market_data` | `submit_analysis` | Non |
+| Strategy Analyst | `get_signals`, `get_backtests`, `get_performance`, `get_market_data` | `submit_analysis` | Non |
 | Execution Analyst | `get_portfolio`, `get_cash_balance`, `get_market_data`, `get_analyses` | `submit_analysis`, `get_pending_orders`, `get_order_details`, `propose_order` | Non |
 
 Aucun agent ne reçoit `approve_order`, Bash, ni l'écriture de fichiers. **Aucun agent n'accède au Web.** Le seul qui lit des textes externes n'a pas les outils du portefeuille, ce qui limite l'effet d'une injection. Le code vérifie aussi les outils que chaque rôle peut citer ; le rôle, lui, est déclaré par l'agent.

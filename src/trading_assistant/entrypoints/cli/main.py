@@ -13,7 +13,7 @@ from sqlalchemy.exc import DBAPIError
 from trading_assistant.audit.adapters.postgres import PostgresAuditStore
 from trading_assistant.audit.application.service import AuditLog
 from trading_assistant.audit.domain.chain import ChainHead
-from trading_assistant.entrypoints.cli import approval, decision, execution, market, news
+from trading_assistant.entrypoints.cli import approval, decision, execution, market, news, strategy
 from trading_assistant.portfolio.adapters.manual_csv import CsvImportAdapter
 from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.adapters.trade_republic import TradeRepublicReadAdapter
@@ -201,6 +201,7 @@ def _parser() -> argparse.ArgumentParser:
     approval.add_commands(commands)
     execution.add_commands(commands)
     news.add_commands(commands)
+    strategy.add_commands(commands)
     return parser
 
 

@@ -95,6 +95,8 @@ def test_impossible_bars() -> None:
             PriceBar(**({"day": TODAY, "close": Decimal(1)} | values))  # type: ignore[arg-type]
     with pytest.raises(InvalidValueError):
         PriceBar(TODAY, Decimal("NaN"))
+    with pytest.raises(InvalidValueError):
+        PriceBar(TODAY, Decimal(1), dividend=Decimal(-1))
 
 
 # Clôtures de l'exemple de RSI de J. Welles Wilder repris par StockCharts, RSI attendu : 70,53.
@@ -188,6 +190,32 @@ def test_provider_prices_are_exact_and_carry_their_splits() -> None:
     assert requests[0].url.path == "/api/eod/APC.XETRA"
     assert requests[0].url.params["from"] == "2026-06-01"
     assert requests[1].url.path == "/api/splits/APC.XETRA"
+
+
+def row(day: int, close: float, adjusted: float | None) -> dict[str, object]:
+    return ROW | {"date": f"2026-06-{day:02}", "close": close, "adjusted_close": adjusted}
+
+
+@pytest.mark.parametrize(
+    ("rows", "split", "dividend"),
+    [
+        # 2 € détachés le 2 juin sur un cours de 100 € : avant, le cours ajusté perd 2 %.
+        ([row(1, 100, 98), row(2, 99, 99)], "1/1", Decimal(2)),
+        ([row(1, 100, 100), row(2, 99, 99)], "1/1", Decimal(0)),
+        ([row(1, 33.333, 33.3331), row(2, 30, 30)], "1/1", Decimal(0)),  # simple arrondi
+        # Division par dix le même jour : 0,20 € par nouveau titre.
+        ([row(1, 100, 9.8), row(2, 9.9, 9.9)], "10/1", Decimal("0.2")),
+        ([row(1, 100, None), row(2, 99, 99)], "1/1", None),
+        ([row(1, 100, 110), row(2, 99, 99)], "1/1", None),  # incohérent : rien n'est deviné
+    ],
+)
+def test_dividends_come_from_the_adjusted_close(
+    rows: list[object], split: str, dividend: Decimal | None
+) -> None:
+    found, _ = provider(reply(rows), reply([{"date": "2026-06-02", "split": split}]))
+    first, second = found.daily_bars("X.F", *JUNE).bars
+    assert first.dividend is None  # rien à quoi le comparer
+    assert second.dividend == dividend
 
 
 def test_a_shortened_history_is_reported() -> None:

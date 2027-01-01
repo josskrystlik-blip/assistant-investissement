@@ -1,0 +1,55 @@
+{
+  "assumptions": {
+    "capital": "10000",
+    "fee_per_order": "1",
+    "spread": "0.002",
+    "slippage": "0.001",
+    "max_volume_share": "0.01",
+    "fractional": true,
+    "risk_free_rate": "0.02"
+  },
+  "split": { "train": "0.5", "validation": "0.25" },
+  "strategies": [
+    { "name": "Garder", "family": "BUY_AND_HOLD", "weights": { "S1": "0.5", "S2": "0.5" } },
+    {
+      "name": "Moyennes",
+      "family": "MOVING_AVERAGES",
+      "instruments": ["S1", "S2"],
+      "parameters": { "short": [5, 10], "long": [20, 50] }
+    },
+    {
+      "name": "RSI",
+      "family": "RSI",
+      "instruments": ["S1", "C3"],
+      "parameters": { "period": 14, "low": 30, "high": 70 }
+    },
+    {
+      "name": "Momentum",
+      "family": "MOMENTUM",
+      "instruments": ["S1", "S2", "C3"],
+      "parameters": { "lookback": 30, "top": 1, "every_months": 1 }
+    },
+    {
+      "name": "Achats programmés",
+      "family": "DCA",
+      "weights": { "S1": "1" },
+      "parameters": { "instalments": 3, "every_months": 1 }
+    },
+    {
+      "name": "Rééquilibrage",
+      "family": "REBALANCING",
+      "weights": { "S1": "0.6", "C3": "0.4" },
+      "parameters": { "every_months": 1 }
+    },
+    {
+      "name": "Règles combinées",
+      "family": "COMBINED",
+      "instruments": ["S1", "S2"],
+      "min_votes": 1,
+      "members": [
+        { "family": "MOVING_AVERAGES", "parameters": { "short": 20, "long": 50 } },
+        { "family": "RSI", "parameters": { "period": 14, "low": 30, "high": 70 } }
+      ]
+    }
+  ]
+}

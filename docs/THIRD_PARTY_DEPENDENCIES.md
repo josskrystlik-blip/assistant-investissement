@@ -45,7 +45,7 @@ Mise à jour : 31/12/2026, lot L5. Une dépendance n'est installée qu'au lot qu
 | mypy | 2.5.0 | MIT | Typage strict |
 | import-linter | 2.18 | BSD-2 | Interdit au domaine d'importer l'infrastructure |
 | pip-audit | 2.10.1 | Apache-2.0 | Vulnérabilités, à chaque CI |
-| bt | 1.4.1 | MIT | Contre-vérification des backtests |
+| bt | 1.4.1 | MIT | Contre-vérification des backtests, dans les tests seulement. Amène ffn, scipy, scikit-learn et matplotlib, absents des images Docker |
 
 ## 4. Écartées
 

@@ -78,6 +78,8 @@ TABLES = (
     "analysis",
     "analysis_reading",
     "analysis_news",
+    "strategy_plan",
+    "strategy_run",
 )
 
 

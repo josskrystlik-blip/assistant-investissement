@@ -25,6 +25,7 @@ from trading_assistant.shared.errors import MarketDataError, QuotaExceededError
 _ONE_DAY = timedelta(days=1)
 _OVERLAP = timedelta(days=7)  # relit les dernières séances, que le fournisseur corrige parfois
 _MIN_HISTORY = timedelta(days=400)  # de quoi calculer une moyenne sur 200 séances
+_COMPLETE = timedelta(days=300)  # période où un dividende inconnu fait tout relire
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,7 +104,10 @@ class MarketDataService:
                 continue
             oldest = yesterday - _MIN_HISTORY
             wanted = min(first_trades.get(listing.symbol, oldest), oldest)
-            start = wanted if last is None else last - _OVERLAP
+            recent = [bar for bar in known[1:] if bar.day > yesterday - _COMPLETE]
+            # Cours reçus avant la prise en compte des dividendes : même coût en appels.
+            is_partial = any(bar.dividend is None for bar in recent)
+            start = wanted if last is None or is_partial else last - _OVERLAP
             try:
                 received = provider.daily_bars(listing.provider_symbol, start, yesterday)
             except MarketDataError as error:
