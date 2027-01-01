@@ -28,7 +28,7 @@ Mise à jour : 31/12/2026, lot L5. Une dépendance n'est installée qu'au lot qu
 | webauthn | 3.1.0 | BSD-3 | Vérification des clés d'accès (passkeys) |
 | pandas | 3.1.2 | BSD-3 | Séries temporelles |
 | numpy | 2.6.0 | BSD-3 et autres permissives | Calcul des indicateurs |
-| streamlit | 1.69.0 | Apache-2.0 | Tableau de bord en lecture seule |
+| streamlit | 1.69.0 | Apache-2.0 | Tableau de bord en lecture seule, dans une image à part. Amène altair (BSD-3, graphiques), pandas, numpy, pyarrow, protobuf et pillow |
 | httpx | 0.29.0 | BSD-3 | Appels aux fournisseurs de données |
 | exchange-calendars | 4.13.5 | Apache-2.0 | Jours et heures d'ouverture des marchés |
 | structlog | 26.1.0 | MIT ou Apache-2.0 | Journaux structurés et masquage des secrets |
@@ -63,7 +63,7 @@ Mise à jour : 31/12/2026, lot L5. Une dépendance n'est installée qu'au lot qu
 
 **pillow 13.0.0**, dépendance indirecte de Streamlit : `GHSA-rr9w-vmjp-9cg9` (CVE-2026-137940), plantage possible lors d'une division ImageMath sur une image TIFF piégée. Aucune version corrigée n'est indiquée à ce jour.
 
-**Exposition jugée faible** : le tableau de bord n'acceptera aucun envoi d'image et n'utilise pas ImageMath. Mesure : exception documentée dans la CI, revue à chaque mise à jour, conteneur redémarrable.
+**Exposition jugée faible** : le tableau de bord n'accepte aucun envoi d'image et n'utilise pas ImageMath. Mesures du lot L9 : exception nommée dans `make audit`, à retirer dès qu'un correctif paraît ; pillow absent de la console et des serveurs MCP ; conteneur sans Internet. Revérifié le 01/01/2027 : toujours sans correctif.
 
 ## 6. Politique
 

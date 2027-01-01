@@ -56,10 +56,19 @@ class CashBalance:
 
 
 @dataclass(frozen=True, slots=True)
+class Disposal:
+    """Sortie de titres, avec la part du coût qui part avec eux."""
+
+    movement: Movement
+    cost: Money | None
+
+
+@dataclass(frozen=True, slots=True)
 class Snapshot:
     positions: tuple[Position, ...]
     cash: tuple[CashBalance, ...]
     issues: tuple[Issue, ...]
+    disposals: tuple[Disposal, ...]
 
 
 @dataclass(slots=True)
@@ -101,6 +110,7 @@ class _Ledger:
     pairs: _Pairs
     holdings: dict[tuple[str, str], _Holding] = field(default_factory=dict)
     cash: dict[tuple[str, str], Money] = field(default_factory=dict)
+    disposals: list[Disposal] = field(default_factory=list)
 
     def _holding(self, account: str, instrument: Instrument) -> _Holding:
         holding = self.holdings.setdefault((account, instrument.symbol), _Holding(instrument))
@@ -123,7 +133,7 @@ class _Ledger:
         elif movement.quantity.value > 0:
             holding.add(movement.quantity, self._entry_cost(movement))
         else:
-            holding.remove(-movement.quantity)
+            self.disposals.append(Disposal(movement, holding.remove(-movement.quantity)))
 
     def _entry_cost(self, movement: Movement) -> Money | None:
         if movement.category is Category.TRADING:
@@ -201,4 +211,5 @@ def rebuild(
         ),
         cash=tuple(CashBalance(place[0], ledger.cash[place]) for place in sorted(ledger.cash)),
         issues=tuple(i for i in issues if i is not None and i.movement.reference not in costs),
+        disposals=tuple(ledger.disposals),
     )

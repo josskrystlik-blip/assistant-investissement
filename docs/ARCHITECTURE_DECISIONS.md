@@ -52,6 +52,10 @@ Statut de toutes les décisions : **validées avec l'architecture le 31/12/2026.
 | ADR-046 | Le code refait chaque lecture citée et la compare ; le repère du relevé est l'empreinte de son contenu | Aucune écriture depuis le serveur de lecture ; un chiffre modifié ou périmé est refusé | Enregistrer chaque réponse : le serveur de lecture devrait écrire. |
 | ADR-047 | Un nombre du texte libre doit être une donnée citée | Seul moyen déterministe de refuser un chiffre inventé | Consigne au modèle seulement : non vérifiable. |
 | ADR-048 | Outils ajoutés : `get_news`, `get_analyses` ; corrélations et pertes passées dans `analyze_portfolio` | Nécessaires aux agents demandés | Calcul par l'agent : interdit. |
+| ADR-049 | Le tableau de bord demande un code local de 256 bits, et n'accepte que le nom `localhost` | Les montants y sont affichés ; un autre compte de la machine ou un site ouvert à côté ne doit pas les lire | Clé d'accès, comme la console : réservée à ce qui engage. Aucun contrôle : montants lisibles par tout programme local. |
+| ADR-050 | Image Docker séparée pour le tableau de bord | Streamlit et ses dépendances restent hors de la console d'approbation et des serveurs MCP | Image unique : plus simple, mais plus de code à côté des signatures. |
+| ADR-051 | Le repère est un instrument suivi, choisi par l'utilisateur ; aucun par défaut | Même source et mêmes contrôles que les autres cours | Indice officiel : données payantes. Repère imposé : choix fait à sa place. |
+| ADR-052 | Actualités, avis et noms passent par du texte brut ou un tableau, jamais par du Markdown | Une image cachée dans un article ferait sortir une donnée | Nettoyer le Markdown : une liste d'exceptions à tenir. |
 
 ## Écarts avec la demande initiale
 

@@ -14,6 +14,8 @@ secrets:
 test:
 	uv run pytest --cov
 	uv run coverage report --include='*/risk/*,*/decision/*,*/approval/*,*/execution/*,*/entrypoints/mcp/*,*/analysis/*' --fail-under=100
+# GHSA-rr9w-vmjp-9cg9 : pillow, sans correctif publié, apporté par Streamlit et absent des autres
+# images. Le tableau de bord n'ouvre aucune image. À retirer dès qu'une version corrige.
 audit:
 	uv export -q --frozen --no-emit-project -o /tmp/ta-requirements.txt
-	uv run pip-audit --disable-pip --require-hashes -r /tmp/ta-requirements.txt
+	uv run pip-audit --disable-pip --require-hashes --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r /tmp/ta-requirements.txt

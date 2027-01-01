@@ -9,11 +9,14 @@ from trading_assistant.portfolio.domain.ledger import CashBalance, rebuild
 from trading_assistant.portfolio.domain.market import PriceHistory, checked_against_trades
 from trading_assistant.portfolio.domain.movement import Movement
 from trading_assistant.portfolio.domain.performance import (
+    DayValue,
     Performance,
     Scope,
     Unavailable,
+    daily_values,
     measure,
 )
+from trading_assistant.portfolio.domain.results import Results, YearCosts, costs_by_year, results
 from trading_assistant.portfolio.domain.valuation import Valuation, value_portfolio
 from trading_assistant.portfolio.ports import PortfolioRecord, ReadsPortfolio, ReadsPrices
 from trading_assistant.shared.clock import Clock
@@ -65,6 +68,21 @@ class PortfolioReporting:
         portfolio, movements = self._load(name)
         snapshot = rebuild(movements, self._store.qualifications(portfolio.id))
         return value_portfolio(snapshot, self._histories(movements))
+
+    def results(self, name: str) -> Results:
+        """Ce que chaque instrument a rapporté ou coûté depuis le début."""
+        portfolio, movements = self._load(name)
+        snapshot = rebuild(movements, self._store.qualifications(portfolio.id))
+        return results(movements, snapshot, value_portfolio(snapshot, self._histories(movements)))
+
+    def costs(self, name: str) -> Sequence[YearCosts]:
+        return costs_by_year(self._load(name)[1])
+
+    def history(self, name: str) -> tuple[DayValue, ...] | Unavailable:
+        portfolio, movements = self._load(name)
+        answers = self._store.qualifications(portfolio.id)
+        yesterday = self._clock.now().date() - timedelta(days=1)
+        return daily_values(movements, answers, self._histories(movements), end=yesterday)
 
     def performance(
         self, name: str, start: date | None = None, end: date | None = None

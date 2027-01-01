@@ -84,6 +84,8 @@ Positions, prix de revient et espèces sont **recalculés** depuis les transacti
 - **Espèces** : somme des montants, frais et taxes, tous signés, par compte et par devise. À confirmer sur un export de l'utilisateur.
 - **Valeur** : quantité multipliée par la dernière clôture connue, avec sa date et son état.
 - **Performance** : pondérée par le temps (comparaison à un indice) et par les flux (résultat personnel, à partir d'un an). Deux périmètres : `TOTAL`, espèces comprises, et `INVESTED`, titres seuls. Absente si un cours manque ou si un point reste à qualifier.
+- **Résultat par instrument** : latent, réalisé (produit de la vente moins part du coût moyen) et revenus nets. Inconnu si une de ces parts l'est. La somme, avec les intérêts et frais sans instrument, égale le gain global.
+- **Repère** : évolution d'un instrument suivi sur la même période, divisions de titres corrigées, dividendes non comptés.
 
 ## 5. Conservation
 

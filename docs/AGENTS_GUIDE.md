@@ -7,7 +7,7 @@ Il faut d'abord installer l'accès de Claude Code ([MCP_TOOLS.md](MCP_TOOLS.md) 
 Une seule fois, après l'installation de cette version :
 
 ```sh
-docker compose build
+docker compose --profile tools build
 docker compose run --rm migrate
 ```
 

@@ -7,7 +7,7 @@ Vous approuvez avec une clé d'accès (passkey) : votre visage, votre empreinte 
 ## 1. Démarrer
 
 ```sh
-docker compose build
+docker compose --profile tools build
 docker compose run --rm migrate
 docker compose up -d --wait console
 ```
