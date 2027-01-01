@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L8. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 01/01/2027, lot L9. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -56,7 +56,7 @@ Mise à jour : 31/12/2026, lot L8. Pour les exigences « À faire », les chemin
 | REQ-033 | 10 | Absence d'anticipation ; biais du survivant signalé | Strategy | `strategy/domain/engine` | UNIT-024 | L10 | À faire | ARCHITECTURE.md §12 |
 | REQ-034 | 10 | Huit métriques demandées | Strategy | `strategy/domain/metrics` | UNIT-025 | L10 | À faire | ARCHITECTURE.md §12 |
 | REQ-035 | 10 | Séparation entraînement, validation et test | Strategy | `strategy/application` | UNIT-026 | L10 | À faire | ARCHITECTURE.md §12 |
-| REQ-036 | 10 | Aucune promesse de performance future | Dashboard | avertissement | FUNC-005 | L10 | À faire | ARCHITECTURE.md §12 |
+| REQ-036 | 10 | Aucune promesse de performance future | Dashboard | avertissement près de chaque performance | FUNC-005 `test_dashboard.py` | L9, L10 | Implémentée | ARCHITECTURE.md §12 |
 
 ## Risque et décision
 
@@ -92,9 +92,9 @@ Mise à jour : 31/12/2026, lot L8. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-052 | 9 | Cinq vues : générale, portefeuille, analyses, propositions, performances | Dashboard | `entrypoints/dashboard` | FUNC-010 | L9 | À faire | BACKLOG.md §5 |
-| REQ-053 | 9 | Valeurs traçables vers leur source | Dashboard | `source_snapshot` | FUNC-011 | L9 | À faire | DATA_MODEL.md §1 |
-| REQ-054 | 9 | Comparaison à des indices, frais et coûts | Dashboard | `portfolio/domain/performance` | UNIT-050 | L9 | À faire | DATA_MODEL.md §4 |
+| REQ-052 | 9 | Cinq vues : générale, portefeuille, analyses, propositions, performances | Dashboard | `entrypoints/dashboard` ; par stratégie et opportunités vides jusqu'au lot L10 | FUNC-010, SEC-040 à SEC-043 `test_dashboard.py` | L9 | Implémentée | DASHBOARD_GUIDE.md |
+| REQ-053 | 9 | Valeurs traçables vers leur source ; données manquantes, anciennes ou incertaines affichées | Dashboard | source, date et état de chaque cours | FUNC-011 `test_dashboard.py` | L9 | Vérifiée | DATA_MODEL.md §1 |
+| REQ-054 | 9 | Comparaison à des indices, frais et coûts | Dashboard | `portfolio/domain/results.py`, `market_data/domain/benchmark.py` | UNIT-050 `test_results.py` | L9 | Vérifiée | DATA_MODEL.md §4 |
 
 ## Sécurité et exploitation
 

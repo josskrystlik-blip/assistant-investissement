@@ -1,5 +1,5 @@
 x-app: &app
-  build: .
+  build: { context: ., target: app }
   image: trading-assistant:local
   read_only: true
   tmpfs: [/tmp]
@@ -108,6 +108,28 @@ services:
       interval: 3s
       retries: 20
 
+  # Votre tableau de bord, sur http://localhost:8766 et sur cette machine seulement. Lecture seule.
+  dashboard:
+    <<: *app
+    build: { context: ., target: dashboard }
+    image: trading-assistant-dashboard:local
+    command: [ta-dashboard]
+    environment:
+      HOME: /tmp # le reste du conteneur n'accepte aucune écriture
+      TA_DB_HOST: db
+      TA_DB_USER: ta_read
+      TA_DB_PASSWORD_FILE: /run/secrets/ta_read
+      TA_DASHBOARD_BIND: 0.0.0.0 # dans le conteneur ; la publication ci-dessous est locale
+      TA_DASHBOARD_CODE_FILE: /run/secrets/dashboard_code
+      TA_BENCHMARK: ${TA_BENCHMARK:-} # votre choix : voir docs/DASHBOARD_GUIDE.md
+    secrets: [ta_read, dashboard_code]
+    networks: [internal, dashboard]
+    ports: ["127.0.0.1:8766:8766"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8766/_stcore/health', timeout=3)"]
+      interval: 3s
+      retries: 30
+
   # Réservé à l'utilisateur, jamais aux agents : passkey-invite, passkeys, passkey-revoke.
   keys:
     <<: *app
@@ -121,6 +143,9 @@ networks:
   # Publie le port de la console sur la machine, sans lui ouvrir Internet.
   console:
     driver_opts: { com.docker.network.bridge.enable_ip_masquerade: "false" }
+  # De même pour le tableau de bord, séparé de la console.
+  dashboard:
+    driver_opts: { com.docker.network.bridge.enable_ip_masquerade: "false" }
   outbound: {}
 
 volumes:
@@ -133,4 +158,5 @@ secrets:
   ta_propose: { file: ./deploy/secrets/ta_propose }
   ta_approve: { file: ./deploy/secrets/ta_approve }
   ta_worker: { file: ./deploy/secrets/ta_worker }
+  dashboard_code: { file: ./deploy/secrets/dashboard_code }
   eodhd_token: { file: ./deploy/secrets/eodhd_token }

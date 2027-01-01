@@ -3,6 +3,7 @@
 ## Non publié
 
 ### Ajouté
+- Lot L9 : tableau de bord local en lecture seule (`ta-dashboard`), cinq vues, historique de valeur, résultat par instrument, frais par année, comparaison à un repère choisi. Nouveau secret `dashboard_code` : relancer `deploy/create-secrets.sh`.
 - Lot L8 : collecte d'actualités (`news-update`, `news`), six agents, outils `submit_analysis`, `get_news` et `get_analyses`, vérification des chiffres cités, page d'analyse dans la console, corrélations et pertes passées. Migration `0007`.
 - Lot L7 : serveurs `trading-read-mcp` et `trading-approval-mcp`, quantité calculée à partir d'une part visée, dossier `assistant/` pour Claude Code ; commandes `ta-read-mcp` et `ta-approval-mcp`.
 - Lot L6 : ordres simulés et portefeuille simulé, fiche d'ordre à recopier, déclaration, rapprochement avec l'export, page « Suivi » ; commandes `ta simulate`, `reconcile`, `follow-up`, `paper-show` et `paper-reset`.

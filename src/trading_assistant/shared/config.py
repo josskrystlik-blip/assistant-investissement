@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     # Dans un conteneur, écouter partout est nécessaire : seul 127.0.0.1 publie ce port.
     console_bind: str = "127.0.0.1"
     console_port: int = Field(default=8765, ge=1024, le=65535)
+    dashboard_bind: str = "127.0.0.1"
+    dashboard_port: int = Field(default=8766, ge=1024, le=65535)
+    dashboard_code_file: Path | None = None
+    # Instrument suivi, choisi par l'utilisateur pour se comparer. Aucun par défaut.
+    benchmark: str = ""
 
     def database_url(self) -> URL:
         password = self.db_password.get_secret_value() if self.db_password else None
@@ -34,6 +39,12 @@ class Settings(BaseSettings):
             port=self.db_port,
             database=self.db_name,
         )
+
+    def dashboard_code(self) -> str:
+        """Code demandé à l'ouverture du tableau de bord, ou rien s'il n'est pas configuré."""
+        if self.dashboard_code_file is None:
+            return ""
+        return self.dashboard_code_file.read_text(encoding="utf-8").strip()
 
     def eodhd_key(self) -> SecretStr | None:
         """Clé du fournisseur de prix, ou rien si elle n'est pas configurée."""

@@ -77,3 +77,9 @@ class HaltedError(AppError):
 
 class ExecutionError(AppError):
     code = "EXECUTION_REQUEST"
+
+
+class AccessError(AppError):
+    """Service lancé avec un autre compte SQL que le sien."""
+
+    code = "ACCESS_DENIED"

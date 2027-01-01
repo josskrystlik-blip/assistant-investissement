@@ -53,6 +53,8 @@ La protection la plus forte de la V1 est **structurelle** : aucun composant ne d
 - **Mot de passe de la console seul** : il permettrait d'écrire une fausse réponse en base, que `signatures-verify` détecte. La signature est aussi revérifiée avant toute simulation et avant chaque affichage de la fiche d'ordre.
 - **Nom `localhost` partagé** : un cookie ne distingue pas les ports. Un autre service local pourrait lire le jeton de session, donc consulter ou refuser, mais pas approuver.
 
+**Ajout du lot L9.** Le tableau de bord affiche les montants réels : il est publié sur `127.0.0.1`, demande un code, refuse tout autre nom que `localhost` et toute page d'un autre site, et lit la base avec `ta_read` dans une transaction en lecture seule. Statistiques d'usage de Streamlit, envoi de fichiers et menu d'export vers un site externe sont coupés. Essais : `test_dashboard.py`. Limite : qui lit vos fichiers lit aussi ce code.
+
 ## 5. Limite importante de Claude Code
 
 La documentation de Claude Code indique que ses règles de permission sur les commandes Bash **ne constituent pas une frontière de sécurité** et recommande un bac à sable au niveau du système. Une règle `deny` est ajoutée en complément (`assistant/.claude/settings.json`), mais la sécurité ne reposera pas dessus : elle reposera sur la séparation des conteneurs, les droits SQL et la signature WebAuthn.

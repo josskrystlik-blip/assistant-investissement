@@ -101,10 +101,10 @@ migrations/   deploy/   docs/   assistant/.claude/agents/
 | `approval-mcp`, `decision` | `ta_propose` | Lecture ; création de propositions et d'analyses ; rejet |
 | `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; simulation, déclaration et rapprochement des ordres |
 | `worker` | `ta_worker` | Import, prix, actualités, expiration |
-| `dashboard` | `ta_read` | Lecture seule |
+| `dashboard` | `ta_read` | Lecture seule, dans une transaction en lecture seule ; affiche les montants après un code d'accès |
 | migrations, `keys` | `ta_admin` | Déploiement ; invitation et révocation des clés d'accès |
 
-Seul le service `prices` a un réseau sortant. La console publie son port sur `127.0.0.1` seulement, par un réseau sans accès à Internet. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
+Seul le service `prices` a un réseau sortant. La console et le tableau de bord publient chacun leur port sur `127.0.0.1` seulement, par deux réseaux séparés sans accès à Internet. Le tableau de bord a sa propre image, seule à contenir Streamlit. Les agents n'ont accès ni aux conteneurs, ni aux secrets, ni à la base.
 
 ## 6. Cycle de vie d'une proposition
 

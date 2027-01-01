@@ -62,6 +62,10 @@ def test_no_trade_republic_credential_in_the_settings() -> None:
         "eodhd_token_file",
         "console_bind",
         "console_port",
+        "dashboard_bind",
+        "dashboard_port",
+        "dashboard_code_file",
+        "benchmark",
     }
     assert set(Settings.model_fields) == allowed
 

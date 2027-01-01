@@ -58,6 +58,18 @@ jobs:
           docker compose port console 8765 | grep -x "127.0.0.1:8765"
           reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
           if docker compose exec -T console python -c "$reach"; then exit 1; fi
+      - run: docker compose up -d --wait dashboard
+      - name: Le tableau de bord est local, sans Internet, en lecture seule, et à part
+        run: |
+          docker compose port dashboard 8766 | grep -x "127.0.0.1:8766"
+          reach="import socket; socket.create_connection(('1.1.1.1', 443), 5)"
+          if docker compose exec -T dashboard python -c "$reach"; then exit 1; fi
+          if docker compose exec -T dashboard touch /app/x; then exit 1; fi
+          docker compose exec -T dashboard python -c "import streamlit"
+          if docker compose exec -T console python -c "import streamlit"; then exit 1; fi
+          socket() { curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: $1" -H "Origin: http://$1" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==" http://127.0.0.1:8766/_stcore/stream || true; }
+          test "$(socket localhost:8766)" = 101
+          test "$(socket mal.example:8766)" = 403
           docker compose run --rm -T --entrypoint python prices -c "$reach"
       - run: docker compose run --rm -T keys passkey-invite | grep "http://localhost:8765/enroll"
       - run: "! docker compose run --rm -T portfolio passkey-invite"

@@ -52,6 +52,15 @@ class Performance:
     drawdown: Decimal  # baisse encore en cours à la fin, négative ou nulle
     annualised: float | None  # seulement à partir d'un an
     money_weighted: float | None  # taux annuel, seulement à partir d'un an
+    # Indice de la mesure pondérée par le temps, à 1 le jour de départ.
+    curve: tuple[tuple[date, Decimal], ...] = field(repr=False)
+
+    def since(self, day: date) -> tuple[tuple[date, Decimal], ...]:
+        """Même indice, ramené à 1 au premier jour mesuré à partir de `day`."""
+        kept = [point for point in self.curve if point[0] >= day]
+        if not kept or kept[0][1] <= 0:
+            return ()
+        return tuple((when, (level / kept[0][1]).quantize(_RATIO_STEP)) for when, level in kept)
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,10 +71,18 @@ class Unavailable:
     reasons: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class DayValue:
+    day: date
+    value: Money | None  # inconnue si un cours manque
+    contributed: Money | None  # apports moins retraits depuis le début
+
+
 @dataclass(slots=True)
 class _Day:
     day: date
     value: Money | None = None  # inconnue si un cours manque
+    is_flow_known: bool = True  # faux si des titres transférés n'ont pas de cours
     inflow: Money = _ZERO
     outflow: Money = _ZERO
     missing: set[str] = field(default_factory=set)
@@ -94,6 +111,39 @@ def measure(  # noqa: PLR0913
 ) -> Performance | Unavailable:
     """Sans `start`, part du premier jour à partir duquel tous les cours sont connus."""
     movements = [m for m in movements if m.occurred_at.date() <= end]
+    reasons = _obstacles(movements, qualifications)
+    if reasons:
+        return Unavailable(scope, reasons)
+    days = _daily(movements, qualifications, histories, scope, end)
+    return _summarise(scope, days, start)
+
+
+def daily_values(
+    movements: Sequence[Movement],
+    qualifications: Sequence[Qualification],
+    histories: Mapping[str, PriceHistory],
+    *,
+    end: date,
+) -> tuple[DayValue, ...] | Unavailable:
+    """Valeur de chaque jour, espèces comprises, face à ce qui a été versé."""
+    movements = [m for m in movements if m.occurred_at.date() <= end]
+    reasons = _obstacles(movements, qualifications)
+    if reasons:
+        return Unavailable(Scope.TOTAL, reasons)
+    contributed: Money | None = _ZERO
+    found = []
+    for day in _daily(movements, qualifications, histories, Scope.TOTAL, end)[1:]:
+        if contributed is not None and day.is_flow_known:
+            contributed += day.inflow - day.outflow
+        else:
+            contributed = None
+        found.append(DayValue(day.day, day.value, contributed))
+    return tuple(found)
+
+
+def _obstacles(
+    movements: Sequence[Movement], qualifications: Sequence[Qualification]
+) -> tuple[str, ...]:
     reasons = []
     if not movements:
         reasons.append("aucun mouvement")
@@ -101,10 +151,7 @@ def measure(  # noqa: PLR0913
         reasons.append("mouvements dans une autre devise que l'euro")
     if rebuild(movements, qualifications).issues:
         reasons.append("points à qualifier ouverts")
-    if reasons:
-        return Unavailable(scope, tuple(reasons))
-    days = _daily(movements, qualifications, histories, scope, end)
-    return _summarise(scope, days, start)
+    return tuple(reasons)
 
 
 def _summarise(scope: Scope, days: Sequence[_Day], start: date | None) -> Performance | Unavailable:
@@ -126,6 +173,7 @@ def _summarise(scope: Scope, days: Sequence[_Day], start: date | None) -> Perfor
     index = peak = Decimal(1)
     drawdown = Decimal(0)
     previous = _known(kept[0])
+    curve = [(kept[0].day, index)]
     for day in kept[1:]:
         value = _known(day)
         base, result = previous + day.inflow, value + day.outflow
@@ -136,6 +184,7 @@ def _summarise(scope: Scope, days: Sequence[_Day], start: date | None) -> Perfor
         peak = max(peak, index)
         drawdown = min(drawdown, index / peak - 1)
         previous = value
+        curve.append((day.day, index.quantize(_RATIO_STEP)))
 
     start_value, end_value = _known(kept[0]), _known(kept[-1])
     flows = sum((day.inflow - day.outflow for day in kept[1:]), _ZERO)
@@ -154,6 +203,7 @@ def _summarise(scope: Scope, days: Sequence[_Day], start: date | None) -> Perfor
         drawdown=(index / peak - 1).quantize(_RATIO_STEP),
         annualised=float(index) ** (_YEAR / length) - 1 if long_enough else None,
         money_weighted=_annual_rate(kept) if long_enough else None,
+        curve=tuple(curve),
     )
 
 
@@ -212,6 +262,7 @@ def _daily(
                 symbol = movement.instrument.symbol
                 quantities[symbol] = quantities.get(symbol, ZERO_QUANTITY) + movement.quantity
             day.add_flow(_flow(movement, costs, scope, price))
+        day.is_flow_known = not day.missing
         if scope is Scope.TOTAL:
             # Un virement entre deux comptes de l'utilisateur ne doit pas compter.
             day.net()

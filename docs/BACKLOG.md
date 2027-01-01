@@ -96,5 +96,5 @@ Entre J3 et J4, une période d'observation en simulation est nécessaire. **Sa d
 | Q-06 | Données gratuites au départ, ou EODHD à 19,99 $/mois ? | **Répondu le 31/12/2026** : EODHD, offre gratuite. À revoir avant l'usage réel |
 | Q-07 | Vos dix limites de risque (`docs/TRADING_RULES.md` §1) | Usage réel, pas la simulation |
 | Q-08 | Création d'un dépôt GitHub privé ? | L1 |
-| Q-09 | Quels indices de référence ? | L9 |
+| Q-09 | Quels indices de référence ? | **À choisir par l'utilisateur** : tout instrument suivi convient (`docs/DASHBOARD_GUIDE.md` §3). Aucun par défaut |
 | Q-10 | Durée d'observation en simulation avant le réel assisté ? | J4 |
