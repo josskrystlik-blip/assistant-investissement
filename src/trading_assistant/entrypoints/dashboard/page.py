@@ -11,7 +11,12 @@ from trading_assistant.shared.config import Settings
 from trading_assistant.shared.logging import configure_logging
 
 
-@st.cache_resource
+def _close(started: tuple[Engine, Options]) -> None:
+    started[0].dispose()
+
+
+# Sans cette fermeture, vider le cache abandonnerait des connexions encore ouvertes.
+@st.cache_resource(on_release=_close)
 def _start() -> tuple[Engine, Options]:
     configure_logging()
     settings = Settings()
