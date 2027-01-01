@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Suivi{% endblock %}
+{% block content %}
+{% if not portfolios %}<h1>Suivi</h1><p class="empty">Aucun portefeuille importé.</p>{% endif %}
+{% for portfolio in portfolios %}
+<h1>Portefeuille <bdi>{{ portfolio.name }}</bdi></h1>
+<h2>Ordres réels approuvés</h2>
+{% if portfolio.report.items %}
+<ul class="cards">
+{% for item in portfolio.report.items %}
+{% set order = item.expected.proposal.operation %}
+<li><a href="/proposals/{{ item.expected.proposal.id }}">
+  {{ m.status(item.status) }}
+  <strong>{{ m.side(order.side) }} {{ order.quantity.value|decimal }} × <bdi>{{ names[order.symbol] }}</bdi></strong>
+  <span>Approuvé le {{ m.time(item.expected.approved_at) }}{% if item.deviations %}. <span class="failed">Écarts à regarder</span>{% endif %}{% if item.candidates %}. {{ item.candidates|length }} transaction{{ "s" if item.candidates|length > 1 }} à rapprocher{% endif %}</span>
+</a></li>
+{% endfor %}
+</ul>
+{% else %}<p class="empty">Aucun ordre réel approuvé.</p>{% endif %}
+{% if portfolio.report.outside %}
+<h2>Achats et ventes sans proposition</h2>
+<p class="hint">Depuis votre premier ordre approuvé : plans d'investissement ou ordres passés directement.</p>
+<ul>{% for item in portfolio.report.outside %}<li><bdi>{{ item.instrument.name }}</bdi>, {{ m.movement(item) }}</li>{% endfor %}</ul>
+{% endif %}
+<h2>Portefeuille simulé</h2>
+{% if portfolio.problem %}<p class="notice bad">{{ portfolio.problem }}</p>
+{% elif not portfolio.simulated %}<p class="empty">Aucun ordre simulé. Il est identique au portefeuille réel.</p>
+{% else %}
+<p>Votre portefeuille réel, plus {{ portfolio.simulated|length }} ordre{{ "s" if portfolio.simulated|length > 1 }} simulé{{ "s" if portfolio.simulated|length > 1 }}. Rien n'a été acheté ni vendu.</p>
+<div class="scroll"><table>
+<thead><tr><th>Instrument</th><th>Compte</th><th>Quantité</th><th>Valeur</th></tr></thead>
+<tbody>{% for item in portfolio.paper.positions %}<tr><td><bdi>{{ item.position.instrument.name }}</bdi></td><td>{{ item.position.account }}</td><td>{{ item.position.quantity.value|decimal }}</td><td>{{ m.cents(item.value) if item.value is not none else "cours inconnu" }}</td></tr>{% endfor %}
+<tr><td>Espèces</td><td></td><td></td><td>{{ m.cents(portfolio.paper.cash) }}</td></tr>
+<tr><th>Total{{ "" if portfolio.paper.is_complete else " incomplet" }}</th><td></td><td></td><th>{{ m.cents(portfolio.paper.total) }}</th></tr></tbody>
+</table></div>
+{% endif %}
+{% endfor %}
+{% endblock %}

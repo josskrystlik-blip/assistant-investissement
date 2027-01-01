@@ -175,6 +175,20 @@ class PostgresProposalStore:
         )
         return self._records(rows.all())
 
+    def unsettled(self, portfolio_id: str) -> Sequence[ProposalRecord]:
+        rows = self._connection.scalars(
+            text("""
+                SELECT x.proposal_id FROM execution x JOIN proposal p ON p.id = x.proposal_id
+                 WHERE p.portfolio_id = :portfolio AND x.evidence = 'DECLARED'
+                   AND NOT EXISTS (
+                       SELECT 1 FROM reconciliation r WHERE r.proposal_id = x.proposal_id)
+                   AND NOT EXISTS (
+                       SELECT 1 FROM execution_closure c WHERE c.proposal_id = x.proposal_id)
+            """),
+            {"portfolio": uuid.UUID(portfolio_id)},
+        )
+        return self._records(rows.all())
+
     def recent(self, limit: int) -> Sequence[ProposalRecord]:
         rows = self._connection.scalars(
             text("SELECT id FROM proposal ORDER BY created_at DESC, id LIMIT :limit"),

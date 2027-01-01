@@ -56,3 +56,9 @@ th, td { padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); ve
 .prose { white-space: pre-line; overflow-wrap: anywhere; unicode-bidi: isolate; }
 .digest { overflow-wrap: anywhere; font-size: .8rem; }
 [hidden] { display: none; }
+.sheet { background: var(--card); border: 2px solid var(--main); border-radius: 8px; padding: 0 1.25rem .5rem; margin: 1.5rem 0; }
+.sheet h2 { margin-top: 1rem; }
+.sheet li { margin: .5rem 0; }
+label.choice { display: flex; align-items: center; gap: .5rem; flex-basis: 100%; color: var(--ink); }
+label.choice input { min-height: 0; }
+section + form, form + form, dl + form { margin-top: 1.5rem; }

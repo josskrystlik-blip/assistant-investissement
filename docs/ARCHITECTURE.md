@@ -98,8 +98,8 @@ migrations/   deploy/   docs/   .claude/agents/
 |---|---|---|
 | `read-mcp` | `ta_read` | Lecture sur des vues sans IBAN ni contrepartie |
 | `approval-mcp`, `decision` | `ta_propose` | Lecture ; création d'analyses et de propositions ; rejet |
-| `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; déclaration d'exécution (lot L6) |
-| `worker` | `ta_worker` | Import, prix, actualités, expiration, simulation, réconciliation |
+| `console` | `ta_approve` | Lecture ; défis, signatures et approbations ; simulation, déclaration et rapprochement des ordres |
+| `worker` | `ta_worker` | Import, prix, actualités, expiration |
 | `dashboard` | `ta_read` | Lecture seule |
 | migrations, `keys` | `ta_admin` | Déploiement ; invitation et révocation des clés d'accès |
 
@@ -170,10 +170,11 @@ sequenceDiagram
   U->>W: geste passkey
   W->>K: signature
   K->>K: vérifie signature, empreinte, délai, unicité, risque
-  K-->>W: APPROVED et fiche d'ordre
+  K-->>W: APPROVED
   alt mode PAPER
     K->>K: simulation, puis EXECUTED (SIMULATED)
   else mode REAL
+    K-->>W: fiche d'ordre, signature revérifiée
     U->>T: passe l'ordre lui-même
     U->>W: déclare l'exécution
     W->>K: EXECUTED (DECLARED)
@@ -204,7 +205,9 @@ sequenceDiagram
 - Clé d'idempotence : `transaction_id`, catégorie et type de ligne. Une transaction déjà connue dont un montant a changé refuse le fichier. Réimporter le même fichier ne change rien.
 - L'import est atomique. Colonne, catégorie ou valeur inattendue : tout le fichier est refusé. Type inconnu dans une catégorie connue : compté selon ses signes et mis « à qualifier ». Rien n'est ignoré en silence.
 - `ta_worker` importe ; `ta_approve` enregistre les réponses et les contrôles de l'utilisateur ; `ta_read` et `ta_propose` ne font que lire.
-- Le rapprochement compare instrument, sens, quantité, montant et date. Les plans d'investissement et le Saveback sont classés « hors proposition ».
+- Le rapprochement automatique exige le même compte, le même instrument, le même sens, la quantité exacte, une date compatible et une correspondance unique. Les autres cas sont tranchés par l'utilisateur. Prix, montant et retard sont comparés ensuite et tout écart est affiché.
+- Il se lance à l'ouverture de la console ou par `ta reconcile`, dans une transaction distincte de l'import, avec le compte `ta_approve`.
+- Un ordre déclaré compte dans les contrôles de risque jusqu'à son rapprochement ou sa clôture. Les plans d'investissement et le Saveback sont classés « hors proposition ».
 
 ## 9. Moteur de risque
 

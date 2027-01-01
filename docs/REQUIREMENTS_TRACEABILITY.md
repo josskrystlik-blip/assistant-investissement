@@ -1,6 +1,6 @@
 # Traçabilité des exigences
 
-Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemins et tests sont **prévus**.
+Mise à jour : 31/12/2026, lot L6. Pour les exigences « À faire », les chemins et tests sont **prévus**.
 
 **Statuts** : À faire, En cours, Implémentée, Vérifiée. Une exigence ne devient « Vérifiée » qu'avec la preuve d'un test réussi.
 **§ source** renvoie à la section du cahier des charges. **Référence** renvoie à un document du dossier `docs/`.
@@ -11,11 +11,11 @@ Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemin
 
 | ID | § source | Exigence | Composant | Implémentation prévue | Tests prévus | Lot | Statut | Référence |
 |---|---|---|---|---|---|---|---|---|
-| REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/`, migration 0005 | SEC-001 `test_approval_postgres.py` ; E2E-001 au lot L6 | L5 | En cours | ARCHITECTURE.md §7 |
+| REQ-001 | 2 | Aucune transaction réelle sans validation humaine explicite | Approval | `approval/`, `execution/`, migrations 0005 et 0006 | SEC-001 `test_approval_postgres.py`, `test_execution_postgres.py` ; E2E-001 `test_full_journey.py` | L5, L6 | Vérifiée | ARCHITECTURE.md §7 |
 | REQ-002 | 2 | Aucun contournement par agent, MCP, tâche planifiée ou API | Approval, MCP | `approval/`, `entrypoints/`, droits SQL | SEC-002 `test_approval_postgres.py` ; SEC-003 au lot L7 | L5, L7 | En cours | SECURITY_INITIAL_ASSESSMENT.md §4 |
 | REQ-003 | 2 | Proposition précise : instrument, sens, quantité, montant maximum, validité | Decision | `risk/domain/operation.py`, `decision/domain/proposal.py` | UNIT-001 `test_proposal.py`, `test_risk.py` | L4 | Vérifiée | TRADING_RULES.md §3 |
 | REQ-004 | 2 | Toute modification invalide l'approbation | Approval | `decision/domain/proposal.py`, `approval/domain/signing.py` | UNIT-002 `test_proposal.py`, SEC-004 `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §6 |
-| REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | `execution/ports` | SEC-005 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
+| REQ-005 | 4 | Aucun code d'exécution réelle ; interface d'ordre non enregistrable | Execution | aucune interface réelle ; contrat d'import sans réseau | SEC-005 `test_execution_postgres.py`, ARCH-001 `make imports` | L6 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §6 |
 | REQ-006 | 7 | États contrôlés, aucune transition non prévue | Decision | `decision/domain/state.py`, migration 0004 | UNIT-003 `test_proposal.py`, INT-001 `test_decision_postgres.py` | L4 | Vérifiée | ARCHITECTURE.md §6 |
 | REQ-007 | 7 | Proposition approuvée non modifiable | Decision | migrations 0004 et 0005, ajout seul | INT-002 `test_portfolio_postgres.py`, SEC-004 `test_approval_postgres.py` | L4 | Vérifiée | DATA_MODEL.md §3 |
 | REQ-008 | 8 | Utilisateur authentifié par une action explicite sur une interface de confiance | Approval | `entrypoints/console`, `approval/` | SEC-006 `test_console.py`, `test_approval_postgres.py` | L5 | Implémentée | ARCHITECTURE.md §7 |
@@ -24,7 +24,7 @@ Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemin
 | REQ-011 | 5.1, 8 | Protection contre les doubles validations et doublons | Approval, Risk | R-13 ; clé primaire d'`approval` | UNIT-004 `test_risk.py`, SEC-009 `test_approval_postgres.py` | L5 | Vérifiée | DATA_MODEL.md §3 |
 | REQ-012 | 5.1, 7 | Expiration des propositions | Decision | `decision/application/service.py`, à chaque page et proposition | UNIT-005, INT-003 `test_decision_postgres.py`, `test_approval_postgres.py` | L5 | Vérifiée | ARCHITECTURE.md §6 |
 | REQ-013 | 5.1 | Historique des validations | Approval | `proposal_event`, `approval`, `signature`, journal d'audit | INT-004 `test_approval_postgres.py` | L5 | Vérifiée | DATA_MODEL.md §3 |
-| REQ-014 | 11 | Aucune double exécution d'une proposition | Execution | contrainte unique `execution` | SEC-010 | L6 | À faire | DATA_MODEL.md §3 |
+| REQ-014 | 11 | Aucune double exécution d'une proposition | Execution | clé primaire d'`execution`, migration 0006 | SEC-010 `test_execution_postgres.py` | L6 | Vérifiée | DATA_MODEL.md §3 |
 
 ## Portefeuille et intégration
 
@@ -38,9 +38,9 @@ Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemin
 | REQ-020 | 16 | Actions, ETF et cryptos correctement représentés | Portfolio | `portfolio/domain/instrument.py` | UNIT-012 `test_portfolio_ledger.py`, INT-015 `test_portfolio_postgres.py` | L2 | Vérifiée | TRADING_PLATFORM_INTEGRATION.md §5 |
 | REQ-021 | 5.2 | Imports idempotents et atomiques | Portfolio | `portfolio/application/service.py`, migration 0002 | INT-016 `test_portfolio_postgres.py` | L2 | Vérifiée | ARCHITECTURE.md §8 |
 | REQ-022 | 5.1 | Valorisation, répartition et performance | Portfolio | `portfolio/domain/valuation.py`, `performance.py` | UNIT-013 `test_portfolio_value.py`, INT-053 `test_market_data_postgres.py` | L3 | Implémentée | DATA_MODEL.md §4 |
-| REQ-023 | 2, 5.1 | Suivi et réconciliation des opérations | Execution | `execution/application/reconcile` | INT-017, E2E-001 | L6 | À faire | ARCHITECTURE.md §8 |
-| REQ-024 | 4 | Simulation des ordres | Execution | `PaperTradingAdapter` | UNIT-014, FUNC-001 | L6 | À faire | TRADING_PLATFORM_INTEGRATION.md §6 |
-| REQ-025 | 4 | Exécution réelle par l'humain dans l'application | Execution | fiche d'ordre | FUNC-002 | L6 | À faire | ARCHITECTURE.md §7 |
+| REQ-023 | 2, 5.1 | Suivi et réconciliation des opérations | Execution | `execution/domain/reconciliation.py`, `execution/application/service.py` | INT-017 `test_execution_postgres.py`, E2E-001 `test_full_journey.py` ; export de l'utilisateur à essayer | L6 | Implémentée | ARCHITECTURE.md §8 |
+| REQ-024 | 4 | Simulation des ordres | Execution | `execution/adapters/paper.py` | UNIT-014 `test_execution.py`, FUNC-001 `test_execution_postgres.py` | L6 | Vérifiée | EXECUTION_GUIDE.md §1 |
+| REQ-025 | 4 | Exécution réelle par l'humain dans l'application | Execution | fiche d'ordre de la console | FUNC-002 `test_full_journey.py` ; ordre réel jamais essayé | L6 | Implémentée | EXECUTION_GUIDE.md §2 |
 
 ## Marché, actualités et stratégies
 
@@ -118,7 +118,7 @@ Mise à jour : 31/12/2026, lot L5. Pour les exigences « À faire », les chemin
 | REQ-065 | 5.2 | Typage strict et configuration externalisée | Transverse | MyPy, pydantic-settings | CI-003 `make types`, `test_shared.py` | L1 | Vérifiée | ARCHITECTURE.md §3 |
 | REQ-066 | 5.2 | Erreurs centralisées et observabilité | Transverse | `shared/errors.py`, `shared/logging.py` | UNIT-060 `test_secrets.py` ; INT-040 à venir (API) | L1 | En cours | ARCHITECTURE.md §13 |
 | REQ-067 | 11 | Couverture : 90 % critique, 80 % globale, 100 % autorisation | CI | 90 % global, 100 % sur `risk`, `decision` et `approval` | CI-004 `make test` | L1, L4, L5 | Vérifiée | BACKLOG.md §5 |
-| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 | L6 | À faire | BACKLOG.md §5 |
+| REQ-068 | 11 | Parcours E2E en neuf étapes | CI | `tests/e2e` | E2E-001 `test_full_journey.py` ; étape 3 saisie à la main jusqu'aux lots L8 et L10 | L6, L8, L10 | En cours | BACKLOG.md §5 |
 | REQ-069 | 13 | Documentation complète et à jour | Documentation | `docs/` | **Aucun test automatisé** : revue | L11 | À faire | BACKLOG.md §5 |
 | REQ-070 | 16 | Système déployable et reproductible | Exploitation | Docker Compose | OPS-003 | L11 | À faire | ARCHITECTURE.md §14 |
 | REQ-071 | 14 | Rapport en huit points après chaque phase | Méthode | `docs/reports/` | **Aucun test automatisé** : revue | Tous | À faire | BACKLOG.md §5 |

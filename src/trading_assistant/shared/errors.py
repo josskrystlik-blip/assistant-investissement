@@ -65,3 +65,7 @@ class ApprovalError(AppError):
 
 class HaltedError(AppError):
     code = "TRADING_HALTED"
+
+
+class ExecutionError(AppError):
+    code = "EXECUTION_REQUEST"

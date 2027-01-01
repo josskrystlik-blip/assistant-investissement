@@ -13,8 +13,8 @@ from trading_assistant.portfolio.domain.market import checked_against_trades
 from trading_assistant.portfolio.domain.movement import ZERO_QUANTITY
 from trading_assistant.portfolio.domain.performance import Performance, Scope, measure
 from trading_assistant.portfolio.domain.valuation import value_portfolio
-from trading_assistant.portfolio.ports import PortfolioStore
-from trading_assistant.risk.domain.operation import ZERO, Operation
+from trading_assistant.portfolio.ports import ReadsPortfolio
+from trading_assistant.risk.domain.operation import ZERO, Mode, Operation
 from trading_assistant.risk.domain.rules import Facts, Holding
 from trading_assistant.shared.data_state import DataState
 
@@ -22,15 +22,18 @@ _VOLATILITY_STEP = Decimal("0.000001")
 
 
 class PortfolioFacts:
-    def __init__(self, portfolios: PortfolioStore, market: MarketDataStore) -> None:
-        self._portfolios = portfolios
+    def __init__(
+        self, real: ReadsPortfolio, paper: ReadsPortfolio, market: MarketDataStore
+    ) -> None:
+        self._sources = {Mode.REAL: real, Mode.PAPER: paper}
         self._market = market
 
     def gather(
         self, portfolio_id: str, operation: Operation, pending: Sequence[Operation], now: datetime
     ) -> Facts:
-        movements = self._portfolios.movements(portfolio_id)
-        answers = self._portfolios.qualifications(portfolio_id)
+        portfolios = self._sources[operation.mode]
+        movements = portfolios.movements(portfolio_id)
+        answers = portfolios.qualifications(portfolio_id)
         symbols = {m.instrument.symbol for m in movements if m.instrument} | {operation.symbol}
         today = now.date()
         histories = {
@@ -61,7 +64,7 @@ class PortfolioFacts:
             if c.account == operation.account and c.balance.currency == ZERO.currency
         )
         history = histories.get(operation.symbol)
-        imports = (batch.imported_at for batch in self._portfolios.batches(portfolio_id))
+        imports = (batch.imported_at for batch in portfolios.batches(portfolio_id))
         return Facts(
             now=now,
             has_listing=history is not None,
@@ -86,7 +89,7 @@ class PortfolioFacts:
             ),
             blockers=tuple(
                 code.value
-                for code in blockers(movements, answers, self._portfolios.controls(portfolio_id))
+                for code in blockers(movements, answers, portfolios.controls(portfolio_id))
             ),
             last_import_at=max(imports, default=None),
             pending=tuple(pending),

@@ -4,7 +4,7 @@ Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cr
 
 [Page de présentation](https://josskrystlik-blip.github.io/assistant-investissement/)
 
-État : lot L5. Le portefeuille se reconstruit et se valorise, une proposition passe par des règles fixes, puis vous l'approuvez avec une clé d'accès. Il n'y a pas encore d'exécution simulée ni d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
+État : lot L6. Le portefeuille se reconstruit et se valorise, une proposition passe par des règles fixes, vous l'approuvez avec une clé d'accès, puis elle est simulée ou recopiée par vous et vérifiée dans l'export. Il n'y a pas encore d'agent. Voir [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Ce qui existe
 
@@ -12,6 +12,7 @@ Assistant personnel d'analyse d'un portefeuille Trade Republic (actions, ETF, cr
 - Cours quotidiens, valorisation, répartition, performance et indicateurs : voir [docs/PRICES_GUIDE.md](docs/PRICES_GUIDE.md).
 - Limites de risque choisies par l'utilisateur et propositions contrôlées : voir [docs/TRADING_RULES.md](docs/TRADING_RULES.md).
 - Console locale où l'utilisateur approuve chaque proposition avec son visage, son empreinte ou le code de son appareil : voir [docs/APPROVAL_GUIDE.md](docs/APPROVAL_GUIDE.md).
+- Simulation, fiche d'ordre à recopier et vérification dans l'export : voir [docs/EXECUTION_GUIDE.md](docs/EXECUTION_GUIDE.md).
 - Types exacts pour les montants et les quantités, horloge injectable, erreurs à code stable.
 - Journal d'audit chaîné dans PostgreSQL, en ajout seul.
 - Comptes SQL séparés par service.

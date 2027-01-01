@@ -236,26 +236,42 @@ class ApprovalService:
 
     def verify_all(self) -> int:
         """Revérifie chaque signature conservée et l'objet de chaque approbation."""
-        keys = {key.id: key for key in self._store.all_keys()}
-        found = {signature.challenge.id: signature for signature in self._store.signatures()}
-        for signature in found.values():
-            self._authenticator.verify_signature(
-                signature.response,
-                signature.challenge.value,
-                keys[signature.key_id].public_key,
-                0,
-            )
+        signatures = {item.challenge.id: item for item in self._store.signatures()}
+        for signature in signatures.values():
+            self._check_signature(signature)
         for approval in self._store.approvals():
-            signed = found[approval.signature_id].challenge
-            record = self._decisions.get(approval.proposal_id)
-            expected = _approval_subject(record, approval.profile_version)
-            if (signed.purpose, signed.target, dict(signed.subject)) != (
-                Purpose.APPROVE,
-                approval.proposal_id,
-                expected,
-            ):
-                raise ApprovalError(f"approbation {approval.proposal_id} sans signature valable")
-        return len(found)
+            self._check_subject(approval, signatures[approval.signature_id])
+        return len(signatures)
+
+    def verify(self, proposal_id: str) -> None:
+        """Revérifie l'approbation d'une proposition, juste avant de s'en servir."""
+        approval = next(
+            (item for item in self._store.approvals() if item.proposal_id == proposal_id), None
+        )
+        if approval is None:
+            raise ApprovalError("proposition sans approbation signée")
+        signature = next(
+            item for item in self._store.signatures() if item.challenge.id == approval.signature_id
+        )
+        self._check_signature(signature)
+        self._check_subject(approval, signature)
+
+    def _check_signature(self, signature: Signature) -> None:
+        key = next(key for key in self._store.all_keys() if key.id == signature.key_id)
+        self._authenticator.verify_signature(
+            signature.response, signature.challenge.value, key.public_key, 0
+        )
+
+    def _check_subject(self, approval: Approval, signature: Signature) -> None:
+        record = self._decisions.get(approval.proposal_id)
+        expected = _approval_subject(record, approval.profile_version)
+        signed = signature.challenge
+        if (signed.purpose, signed.target, dict(signed.subject)) != (
+            Purpose.APPROVE,
+            approval.proposal_id,
+            expected,
+        ):
+            raise ApprovalError(f"approbation {approval.proposal_id} sans signature valable")
 
     # Défis
 

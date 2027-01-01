@@ -17,7 +17,6 @@ from tests.integration.test_portfolio_postgres import EXPORT, HELD, load
 from tests.integration.test_portfolio_postgres import service as portfolio_service
 from trading_assistant.audit.adapters.postgres import PostgresAuditStore
 from trading_assistant.audit.application.service import AuditLog
-from trading_assistant.decision.adapters.facts import PortfolioFacts
 from trading_assistant.decision.adapters.postgres import PostgresProposalStore
 from trading_assistant.decision.adapters.request_json import read_request
 from trading_assistant.decision.application.service import Decision, DecisionService
@@ -30,7 +29,6 @@ from trading_assistant.entrypoints.cli import main as cli
 from trading_assistant.market_data.adapters.postgres import PostgresMarketDataStore
 from trading_assistant.market_data.application.service import MarketDataService
 from trading_assistant.market_data.domain.prices import PriceBar
-from trading_assistant.portfolio.adapters.postgres import PostgresPortfolioStore
 from trading_assistant.portfolio.domain.control import ControlBalance
 from trading_assistant.portfolio.domain.instrument import AssetClass, Instrument
 from trading_assistant.risk.adapters.postgres import PostgresRiskProfileStore
@@ -61,7 +59,7 @@ def decisions(connection: Connection, now: datetime = NOW) -> DecisionService:
     return DecisionService(
         PostgresProposalStore(connection),
         PostgresRiskProfileStore(connection),
-        PortfolioFacts(PostgresPortfolioStore(connection), PostgresMarketDataStore(connection)),
+        wiring.facts(connection),
         audit(connection, now),
         FixedClock(now),
         "agent-test",
@@ -259,10 +257,9 @@ def test_requests_without_ground_are_refused(environment: Engine) -> None:
     assert {"R-02", "R-06", "R-07", "R-10", "R-11", "R-12"} <= set(rules(propose(clean_engine)))
     with clean_engine.connect() as connection:
         operation = propose(clean_engine).record.proposal.operation
-        facts = PortfolioFacts(
-            PostgresPortfolioStore(connection), PostgresMarketDataStore(connection)
+        empty = wiring.facts(connection).gather(
+            "00000000-0000-4000-8000-000000000000", operation, [], NOW
         )
-        empty = facts.gather("00000000-0000-4000-8000-000000000000", operation, [], NOW)
         assert empty.last_import_at is None
 
 

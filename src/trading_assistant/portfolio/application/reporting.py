@@ -13,13 +13,13 @@ from trading_assistant.portfolio.domain.performance import (
     measure,
 )
 from trading_assistant.portfolio.domain.valuation import Valuation, value_portfolio
-from trading_assistant.portfolio.ports import PortfolioRecord, PortfolioStore, ReadsPrices
+from trading_assistant.portfolio.ports import PortfolioRecord, ReadsPortfolio, ReadsPrices
 from trading_assistant.shared.clock import Clock
 from trading_assistant.shared.errors import PortfolioError
 
 
 class PortfolioReporting:
-    def __init__(self, store: PortfolioStore, prices: ReadsPrices, clock: Clock) -> None:
+    def __init__(self, store: ReadsPortfolio, prices: ReadsPrices, clock: Clock) -> None:
         self._store = store
         self._prices = prices
         self._clock = clock
